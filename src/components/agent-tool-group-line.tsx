@@ -1,9 +1,8 @@
-import { createElement, memo, useEffect, type Ref } from 'react';
-import { StyleSheet, View, useWindowDimensions, type ViewInstance } from 'react-native';
+import { createElement, memo, type Ref } from 'react';
+import { StyleSheet, View, type ViewInstance } from 'react-native';
 import { Text, useThemeTokens } from '@osuki-dev/ui';
 import { useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { PressableScale } from '@/components/pressable-scale';
 import { ThinkingIndicator } from '@/components/agent-thinking-indicator';
@@ -11,23 +10,13 @@ import { usePaneChatColors } from '@/components/pane-chat-blocks';
 import { TOOL_ICONS } from '@/components/embedded-terminal-tool-block';
 import { useTranscriptPlate } from '@/hooks/use-transcript-plate';
 import { useMonoFontFamily } from '@/hooks/use-user-fonts';
-import {
-  DisclosureDownIcon,
-  EditFileIcon,
-  ReasoningIcon,
-  TaskListIcon,
-  TerminalIcon,
-  ToolIcon,
-} from '@/icons';
+import { EditFileIcon, ReasoningIcon, TaskListIcon, TerminalIcon, ToolIcon } from '@/icons';
 import type { TimelineItem } from '@/lib/agent-protocol';
 import type { ToolGroupSummary } from '@/lib/agent-tool-groups';
 import { basename, classifyTool, extractTarget, toolInputRecord } from '@/lib/agent-tool-output';
 import { formatToolDuration } from '@/lib/tool-call-detail';
-import { timing } from '@/lib/motion';
+import { withAlpha } from '@/lib/color';
 import { TRANSCRIPT_GRID } from '@/constants/transcript-grid';
-
-/** Wide enough to keep the count and badges on the call's own line. */
-const ONE_LINE_MIN_WIDTH = 600;
 
 function firstLine(text: string): string {
   return text.trim().split('\n')[0] ?? '';
@@ -72,8 +61,9 @@ function useLatestLabel(item: TimelineItem | undefined) {
 /**
  * A folded run of tool calls: the newest call live (a pulse while anything in
  * the run is still under way), how many calls it holds and what they came to.
- * Phones put the count and badges on a second line under the call; a tablet
- * keeps one line.
+ * One line, starting where a plain tool row starts; the whole row is the tap
+ * target, and an open group reads as open from its tinted row and the calls
+ * under it rather than from a disclosure arrow.
  */
 export const AgentToolGroupLine = memo(function AgentToolGroupLine({
   testID,
@@ -101,8 +91,6 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
   const colors = usePaneChatColors();
   const plate = useTranscriptPlate('raised');
   const mono = useMonoFontFamily();
-  const { width } = useWindowDimensions();
-  const oneLine = width >= ONE_LINE_MIN_WIDTH;
   const label = useLatestLabel(latest);
   const tint = summary.latestFailed ? theme.colors.danger : colors.accent;
   const running = summary.running !== undefined && !stopped;
@@ -110,16 +98,8 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
   const count = t`${plural(calls, { one: '# tool call', other: '# tool calls' })}`;
   const failedLabel = t`${failed} failed`;
 
-  const chevron = useSharedValue(open ? 1 : 0);
-  useEffect(() => {
-    chevron.set(withTiming(open ? 1 : 0, timing()));
-  }, [open, chevron]);
-  const chevronStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${chevron.get() * 180}deg` }],
-  }));
-
   const meta = (
-    <View style={[styles.meta, !oneLine && styles.metaBelow]}>
+    <View style={styles.meta}>
       {awaiting ? (
         <Text
           testID="agent-tool-group-awaiting"
@@ -181,11 +161,15 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
         .join(' · ')}
       onPress={onToggle}
       style={styles.pressable}>
-      <View ref={headerRef} collapsable={false} style={[styles.plate, plate]}>
+      <View
+        ref={headerRef}
+        collapsable={false}
+        style={[
+          styles.plate,
+          plate,
+          open && { backgroundColor: withAlpha(theme.colors.primary, 0.12) },
+        ]}>
         <View style={styles.row}>
-          <Animated.View style={[styles.chevron, chevronStyle]}>
-            <DisclosureDownIcon size={12} color={theme.colors.textMuted} />
-          </Animated.View>
           <View style={styles.icon}>{createElement(label.icon, { size: 13, color: tint })}</View>
           <Text
             variant="caption"
@@ -203,9 +187,8 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
             {label.target}
           </Text>
           {running ? <ThinkingIndicator size={12} color={theme.colors.warning} /> : null}
-          {oneLine ? meta : null}
+          {meta}
         </View>
-        {oneLine ? null : meta}
       </View>
     </PressableScale>
   );
@@ -215,19 +198,16 @@ const styles = StyleSheet.create({
   pressable: { alignSelf: 'stretch' },
   plate: {
     alignSelf: 'stretch',
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
-    paddingVertical: 7,
+    paddingVertical: 5,
     paddingHorizontal: TRANSCRIPT_GRID.inset,
     borderRadius: 10,
-    gap: 4,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  chevron: { width: 12, alignItems: 'center' },
-  icon: { width: 14, alignItems: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: TRANSCRIPT_GRID.markerGap },
+  icon: { width: TRANSCRIPT_GRID.markerWidth, alignItems: 'center' },
   verb: { flexShrink: 0 },
   target: { flex: 1, minWidth: 0 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
-  metaBelow: { paddingLeft: 12 + 6 + 14 + 6, flexWrap: 'wrap' },
   failedBadge: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 },
 });
