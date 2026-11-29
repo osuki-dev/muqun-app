@@ -216,9 +216,7 @@ test('a mirror in another routing session cannot merge or retire a same-ID Home 
           serverId: 'desk',
           sessionId,
           checkedAtMs: 5_000,
-          agents: [
-            { id: 'p1', paneId: 'p1', name: 'Other shell', hasAgent: false, status: 'idle' },
-          ],
+          agents: [{ id: 'p1', paneId: 'p1', name: 'Other agent', hasAgent: true, status: 'idle' }],
         },
       },
     });

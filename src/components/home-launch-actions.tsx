@@ -52,6 +52,7 @@ import { useAppearanceProfile } from '@/components/appearance-profile-provider';
 import { settleAfter } from '@/lib/compiler-safe-control-flow';
 import { HOME_CONTINUE_REFRESH_MS, homeRefreshDue } from '@/lib/home-refresh-schedule';
 import { useServerChannels } from '@/stores/server-channels';
+import { terminalBackendName } from '@/lib/terminal-backend-copy';
 
 /** Minimum row height shared by phone and Pad; labels can grow with text size. */
 const DOCK_ROW_HEIGHT = 40;
@@ -466,7 +467,7 @@ export function HomeLaunchActions({
             {...common}
             compact={utilityCompact}
             title={t`New terminal`}
-            caption={entry.backend}
+            caption={entry.backend ? terminalBackendName(entry.backend) : undefined}
             icon={
               <TerminalWindowIcon
                 size={dock ? 18 : utilityCompact ? 16 : 22}

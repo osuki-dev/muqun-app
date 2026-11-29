@@ -14,7 +14,6 @@ import {
 } from './home-server-model';
 import type { HomeThreadTarget } from './home-thread';
 import {
-  MAX_SERVER_AGENTS,
   SERVER_AGENTS_STALE_AFTER_MS,
   type ServerAgent,
   type ServerAgentsIndex,
@@ -418,6 +417,9 @@ export function homeContinueEntries({
       nowMs: snapshot?.checkedAtMs ?? 0,
     });
     for (const { key, agent, spokenCaption, pendingUserInput } of model.rows) {
+      // The list is a computer's agent sessions. A plain terminal is reached
+      // from Home's Terminal tiles or the task that owns it, never as a row.
+      if (!agent.hasAgent) continue;
       const visited = recents.find(
         ({ target }) =>
           target.kind === 'gateway-terminal' &&
@@ -452,29 +454,12 @@ export function homeContinueEntries({
   }
   for (const entry of recents) {
     const target = entry.target;
-    if (
-      connectionShortcutsElsewhere &&
-      target.kind === 'ssh-host' &&
-      hostIds.includes(target.hostId)
-    )
-      continue;
-    if (
-      target.kind === 'ssh-host'
-        ? !hostIds.includes(target.hostId)
-        : !serverIds.includes(target.serverId)
-    )
-      continue;
-    if (target.kind !== 'ssh-host' && reachabilityByServer[target.serverId] === 'offline') continue;
-    if (
-      target.kind === 'agent-session' &&
-      isGone(target.serverId, target.asid, homeTargetAgentId(target))
-    )
-      continue;
-    if (
-      target.kind === 'gateway-terminal' &&
-      supersededTerminalRecent(target, snapshots[target.serverId], paneMode)
-    )
-      continue;
+    // A remembered terminal or SSH shell is not an agent session. A terminal
+    // still running an agent is listed from the pane mirror above instead.
+    if (target.kind !== 'agent-session') continue;
+    if (!serverIds.includes(target.serverId)) continue;
+    if (reachabilityByServer[target.serverId] === 'offline') continue;
+    if (isGone(target.serverId, target.asid, homeTargetAgentId(target))) continue;
     const matching =
       listed && target.kind === 'agent-session' && target.serverId === listed.serverId
         ? [...unclaimed.values()].filter(
@@ -692,39 +677,12 @@ function withHomeThreadRows(
   }
 }
 
-type GatewayTerminalTarget = Extract<HomeTarget, { kind: 'gateway-terminal' }>;
-
 /** Only a snapshot of the same routing session can claim a remembered pane. */
 function snapshotCoversSession(
   snapshot: ServerAgentsSnapshot | undefined,
   sessionId: string
 ): boolean {
   return snapshot?.sessionId === sessionId;
-}
-
-/**
- * Whether a remembered terminal is already accounted for by the server's pane
- * snapshot: either its pane is a snapshot row (which carries the visit), or
- * the snapshot is for the same Herdr session and the pane is gone from it
- * (provable only when the snapshot was not cut at `MAX_SERVER_AGENTS`).
- * A pane the pane filter hides, or one in another session, keeps its recent
- * row -- the user went there, so Continue offers it back. A snapshot written
- * before it recorded its session cannot prove that any remembered pane is
- * the same one, so it keeps those recent destinations.
- */
-export function supersededTerminalRecent(
-  target: GatewayTerminalTarget,
-  candidate: ServerAgentsSnapshot | undefined,
-  paneMode: HomeServerPaneMode
-): boolean {
-  const snapshot = candidate?.serverId === target.serverId ? candidate : undefined;
-  if (!snapshot) return false;
-  if (snapshot.sessionId === undefined) return false;
-  if (snapshot.sessionId !== target.sessionId) return false;
-  const pane = snapshot.agents.find((agent) => agent.paneId === target.paneId);
-  // A full snapshot was cut at the mirror's cap, so a missing pane may be open.
-  if (!pane) return snapshot.agents.length < MAX_SERVER_AGENTS;
-  return paneMode === 'all' || pane.hasAgent;
 }
 
 /** A generated placeholder title is no title; the row then falls back to its caption. */
