@@ -58,7 +58,8 @@ type AnimatedViewProps = ComponentProps<typeof Animated.View>;
 const VOICE_HOLD_MS = 500;
 const COMPOSER_ACTION_SIZE = 44;
 /** The recorder's field height: at least the room for its controls, at most five lines. */
-const clampVoiceHeight = (height: number) => Math.min(190, Math.max(96, height));
+// Dictation keeps the field's own height; only transcribed words grow it.
+const clampVoiceHeight = (height: number) => Math.min(190, height);
 const voiceHoldCenter = COMPOSER_ACTION_SIZE / 2;
 const voiceHoldRing = Skia.PathBuilder.Make()
   .addCircle(voiceHoldCenter, voiceHoldCenter, 17)
@@ -331,7 +332,7 @@ export function TerminalComposer({
           fieldRadius,
           { backgroundColor: outsideBackground ? 'transparent' : backgroundColor },
           { paddingBottom: fieldBottomInset },
-          voiceActive && { minHeight: clampVoiceHeight(voiceHeight) },
+          voiceActive && voiceHeight > 0 && { minHeight: voiceHeight },
         ]}>
         {!voiceActive && !outsideBackground ? fieldBackground : null}
         {fieldHeader}
