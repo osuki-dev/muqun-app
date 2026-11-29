@@ -40,6 +40,7 @@ export function SettingsTerminal() {
 
   const agentDefaultView = useAppSettings((state) => state.agentDefaultView);
   const showTerminalKeyRow = useAppSettings((state) => state.showTerminalKeyRow);
+  const groupToolCalls = useAppSettings((state) => state.groupToolCalls);
   const terminalTextSize = useAppSettings((state) => state.terminalTextSize);
   const update = useAppSettings((state) => state.update);
 
@@ -50,6 +51,12 @@ export function SettingsTerminal() {
         detail={t`Show Esc, Tab, Ctrl and navigation keys above input.`}
         value={showTerminalKeyRow}
         onValueChange={(value) => void update({ showTerminalKeyRow: value })}
+      />
+      <SettingsToggleRow
+        label={t`Group tool calls`}
+        detail={t`Tool calls between two messages fold into one line that shows the latest call; tap it for the full list.`}
+        value={groupToolCalls}
+        onValueChange={(value) => void update({ groupToolCalls: value })}
       />
       {/* Behind a flag rather than deleted: the setting still works and still
           decides what a pane opens in, it is just no longer asked about here.

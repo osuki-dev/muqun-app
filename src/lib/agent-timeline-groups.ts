@@ -12,6 +12,11 @@ export interface TimelineRenderGroup {
   items: TimelineItem[];
   /** The timeline item directly before this group, for tool-output dedup. */
   prevItem?: TimelineItem;
+  /**
+   * A run of the agent's activity between two messages (see
+   * `timelineItemClass`), folded under one line when it holds more than one call.
+   */
+  fold?: true;
 }
 
 /**

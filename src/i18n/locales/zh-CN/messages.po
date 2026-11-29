@@ -93,11 +93,6 @@ msgstr "{0, plural, other {# 分钟}}"
 msgid "{0, plural, one {# more line} other {# more lines}}"
 msgstr "{0, plural, other {还有 # 行}}"
 
-#. placeholder {0}: entries.length
-#: src/components/agent-message-block.tsx
-msgid "{0, plural, one {# operation} other {# operations}}"
-msgstr "{0, plural, other {# 项工具操作}}"
-
 #. placeholder {0}: need.count
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "{0, plural, one {# request waiting} other {# requests waiting}}"
@@ -327,6 +322,10 @@ msgstr "{backgroundCount} 个正在后台运行"
 msgid "{behind} behind"
 msgstr "落后 {behind}"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "{calls, plural, one {# tool call} other {# tool calls}}"
+msgstr "{calls, plural, other {# 次工具调用}}"
+
 #: src/components/agent-assignment-bar.tsx
 msgid "{commandName} · sending to"
 msgstr "{commandName}·发送给"
@@ -363,6 +362,10 @@ msgstr "已完成 {done}/{0}"
 #: src/app/settings-stage-diagnostics.tsx
 msgid "{dpr} of the device's {device}"
 msgstr "{dpr}（设备为 {device}）"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "{failed} failed"
+msgstr "{failed} 个失败"
 
 #: src/components/settings-fleet-peers.tsx
 msgid "{from} still lists an older {name}. Remove that entry on {from}."
@@ -1305,6 +1308,10 @@ msgstr "采集设置已变更"
 #: src/components/pane-history-sheet.tsx
 msgid "Capture restarted"
 msgstr "采集已重新开始"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Changed"
+msgstr "已更改"
 
 #: src/i18n/labels.ts
 msgctxt "git change group"
@@ -3398,6 +3405,10 @@ msgstr "分组"
 msgid "Group {0}. Long press for actions."
 msgstr "分组 {0}。长按显示操作"
 
+#: src/components/settings-terminal.tsx
+msgid "Group tool calls"
+msgstr "合并工具调用"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Guided AGENTS.md setup"
@@ -4197,6 +4208,10 @@ msgstr "Muqun Gateway 正在运行，但连不上它所在电脑上的 Herdr"
 #: src/lib/terminal-backend-copy.ts
 msgid "Muqun Gateway is running, but it cannot reach the {backend} backend on its computer"
 msgstr "Muqun Gateway 正在运行，但连不上它所在电脑上的 {backend} 后端"
+
+#: src/lib/terminal-backend-copy.ts
+msgid "Muqun Gateway is running, but its terminal is not responding yet"
+msgstr "Muqun Gateway 正在运行，但它的终端暂时没有响应"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Muqun has no fonts of its own. Add one and it is kept on this device."
@@ -6036,6 +6051,10 @@ msgstr "将回滚到这里"
 msgid "Rotate simulator"
 msgstr "旋转模拟器"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "Run"
+msgstr "运行"
+
 #: src/i18n/labels.ts
 msgid "Run a command"
 msgstr "执行命令"
@@ -6591,6 +6610,10 @@ msgstr "显示电脑列表"
 msgid "Show the editor keyboard"
 msgstr "显示编辑器键盘"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "Show the first failed call"
+msgstr "查看第一个失败的调用"
+
 #: src/components/agent-tool-card.tsx
 msgid "Show the rest of this output"
 msgstr "显示其余输出"
@@ -7135,6 +7158,7 @@ msgstr "任务参数"
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
+#: src/components/agent-tool-group-line.tsx
 #: src/components/home-computer-cards.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/server-tasks-sheet.tsx
@@ -7164,6 +7188,7 @@ msgstr "临时文件"
 #: src/components/settings-server-capabilities.tsx
 #: src/components/task-row.tsx
 #: src/i18n/labels.ts
+#: src/lib/terminal-backend-copy.ts
 msgid "Terminal"
 msgstr "终端"
 
@@ -7822,6 +7847,7 @@ msgid "This workspace has no groups yet."
 msgstr "这个工作区还没有分组"
 
 #: src/components/agent-reasoning-block.tsx
+#: src/components/agent-tool-group-line.tsx
 msgid "Thought"
 msgstr "思考过程"
 
@@ -7875,6 +7901,10 @@ msgstr "工具"
 #: src/components/tool-call-detail-sheet.tsx
 msgid "Tool call"
 msgstr "工具调用"
+
+#: src/components/settings-terminal.tsx
+msgid "Tool calls between two messages fold into one line that shows the latest call; tap it for the full list."
+msgstr "两条消息之间的工具调用合并为一行，显示最新的调用；轻点可展开完整列表"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Toolchains"
@@ -8240,8 +8270,8 @@ msgid "Use system font"
 msgstr "使用系统字体"
 
 #: src/components/session-map.tsx
-msgid "Use the {name} session, {kind}"
-msgstr "使用会话 {name}，{kind}"
+msgid "Use the {name} session"
+msgstr "使用会话 {name}"
 
 #: src/components/theme-link-import.tsx
 msgid "Use the repository URL, then enter its branch and theme file below"
@@ -8316,6 +8346,10 @@ msgstr "已关闭语音转文字"
 msgid "Wait"
 msgstr "等待"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Wait a moment, then tap Retry"
+msgstr "请稍等片刻，然后轻点“重试”"
+
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Wait for {duration}"
 msgstr "等待 {duration}"
@@ -8327,6 +8361,10 @@ msgstr "等待任务"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "请等待本轮结束后再选择模型"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Waiting for approval"
+msgstr "等待确认审批"
 
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Waiting for completion…"
@@ -8398,6 +8436,7 @@ msgstr "由哪台电脑汇总？"
 msgid "While you were away"
 msgstr "离开期间"
 
+#: src/components/agent-tool-group-line.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/home-stage/stage-subtitle.tsx
 #: src/i18n/labels.ts

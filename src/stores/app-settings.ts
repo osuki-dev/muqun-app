@@ -52,6 +52,8 @@ type PersistedSettings = {
   cacheCleanupIntervalDays: CacheCleanupIntervalDays;
   cacheCleanupEnabledAt: number;
   cacheCleanupLastSuccessAt: number;
+  /** Fold each run of an agent's tool calls between messages into one row. */
+  groupToolCalls: boolean;
   hapticsEnabled: boolean;
   // The sole appearance preference: also derives global chrome and motion.
   // Theme choice remains independent and owns only colours and artwork.
@@ -109,6 +111,7 @@ const defaults: PersistedSettings = {
   cacheCleanupIntervalDays: 10,
   cacheCleanupEnabledAt: 0,
   cacheCleanupLastSuccessAt: 0,
+  groupToolCalls: true,
   hapticsEnabled: true,
   homeLayout: DEFAULT_HOME_LAYOUT,
   themeEffectsEnabled: true,
@@ -235,6 +238,9 @@ function parseSettings(value: string): Partial<PersistedSettings> {
       ...(isCacheCleanupTimestamp(parsed.cacheCleanupLastSuccessAt)
         ? { cacheCleanupLastSuccessAt: parsed.cacheCleanupLastSuccessAt }
         : {}),
+      ...(typeof parsed.groupToolCalls === 'boolean'
+        ? { groupToolCalls: parsed.groupToolCalls }
+        : {}),
       ...(typeof parsed.hapticsEnabled === 'boolean'
         ? { hapticsEnabled: parsed.hapticsEnabled }
         : {}),
@@ -306,6 +312,7 @@ function pickPersisted(state: AppSettingsState): PersistedSettings {
     cacheCleanupIntervalDays: state.cacheCleanupIntervalDays,
     cacheCleanupEnabledAt: state.cacheCleanupEnabledAt,
     cacheCleanupLastSuccessAt: state.cacheCleanupLastSuccessAt,
+    groupToolCalls: state.groupToolCalls,
     hapticsEnabled: state.hapticsEnabled,
     homeLayout: state.homeLayout,
     themeEffectsEnabled: state.themeEffectsEnabled,

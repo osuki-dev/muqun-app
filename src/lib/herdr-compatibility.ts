@@ -87,6 +87,11 @@ export function explainDisconnected(kind: string | undefined): string {
       'running and that the gateway can find the tmux program, then try again.'
     );
   }
+  if (kind === 'herdr-core') {
+    // The Gateway's built-in terminal, which it starts itself: nothing for the
+    // reader to start, and its internal name is not theirs to know.
+    return "Muqun Gateway's terminal is not responding yet. Wait a moment, then try again.";
+  }
   if (kind !== undefined && kind !== 'herdr') {
     return (
       `Muqun Gateway cannot reach the ${kind} backend on this server. ` +

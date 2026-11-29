@@ -2,15 +2,22 @@ import { isPdfFile } from '@/lib/session-assets';
 import { useAppearanceProfile } from '@/components/appearance-profile-provider';
 import type { ToolExpansionIntent } from '@/components/embedded-terminal-tool-block';
 import { goalContinuationSummary } from '@/lib/agent-goal-message';
-import { Fragment, memo, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import { useThemeTokens, useToast, Text } from '@osuki-dev/ui';
 import { PressableScale } from '@/components/pressable-scale';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { plural } from '@lingui/core/macro';
 import {
   AgentIcon,
-  DoneIcon,
   DisclosureDownIcon,
   TimeIcon,
   CopyIcon,
@@ -106,9 +113,18 @@ import {
   type TimelineItem,
   type ToolPart,
 } from '@/lib/agent-session';
-import { usePermissionDecider, usePermissionForToolCall } from '@/stores/agent-permissions';
+import {
+  useAgentPermissionStore,
+  usePermissionDecider,
+  usePermissionForToolCall,
+} from '@/stores/agent-permissions';
 import type { TimelineRenderGroup } from '@/lib/agent-timeline-groups';
-import { groupRoutineToolEntries, type RoutineToolEntry } from '@/lib/agent-tool-groups';
+import {
+  expansionToolId,
+  summarizeToolGroup,
+  type ToolGroupSummary,
+} from '@/lib/agent-tool-groups';
+import { AgentToolGroupLine } from '@/components/agent-tool-group-line';
 import { AGENT_TYPE } from '@/constants/agent-type';
 import { TRANSCRIPT_GRID, TRANSCRIPT_HANG } from '@/constants/transcript-grid';
 
@@ -1138,6 +1154,8 @@ function renderTimelinePart(
     actions: AgentToolActions;
     readOnly: boolean;
     streaming?: boolean;
+    /** Open this call and bring it into view (a group's failure badge). */
+    reveal?: boolean;
   }
 ): ReactNode {
   const part = item.part;
@@ -1154,6 +1172,7 @@ function renderTimelinePart(
           markdownStyle={options.markdownStyle}
           actions={options.actions}
           readOnly={options.readOnly}
+          reveal={options.reveal === true}
         />
       );
     case 'shell':
@@ -1166,6 +1185,7 @@ function renderTimelinePart(
           markdownStyle={options.markdownStyle}
           actions={options.actions}
           readOnly={options.readOnly}
+          reveal={options.reveal === true}
         />
       );
     case 'diff':
@@ -1228,11 +1248,13 @@ const ToolPartCard = memo(function ToolPartCard({
   markdownStyle,
   actions,
   readOnly,
+  reveal = false,
 }: {
   part: ToolPart;
   markdownStyle: MarkdownStyle;
   actions: AgentToolActions;
   readOnly: boolean;
+  reveal?: boolean;
 }) {
   const runInBackground = actions.onRunInBackground;
   const handleRunInBackground = useMemo(
@@ -1284,86 +1306,12 @@ const ToolPartCard = memo(function ToolPartCard({
         {...(handleOpenDetail ? { onOpenDetail: handleOpenDetail } : {})}
         stopped={actions.turnStopped === true}
         onExpand={handleExpand}
+        reveal={reveal}
       />
       {attachedPermission && handleDecision ? (
         <AgentPermissionCard attached request={attachedPermission} onDecision={handleDecision} />
       ) : null}
     </>
-  );
-});
-
-/** Several quiet, completed calls behind one disclosure row. */
-const AgentToolGroup = memo(function AgentToolGroup({
-  entries,
-  markdownStyle,
-  actions,
-  readOnly,
-}: {
-  entries: readonly RoutineToolEntry[];
-  markdownStyle: MarkdownStyle;
-  actions: AgentToolActions;
-  readOnly: boolean;
-}) {
-  const { t } = useLingui();
-  const theme = useThemeTokens();
-  const plate = useTranscriptPlate();
-  const [expanded, setExpanded] = useState(false);
-  const toolNames = useMemo(
-    () => [...new Set(entries.map((entry) => entry.item.part.name))].join(' · '),
-    [entries]
-  );
-  const title = t`${plural(entries.length, { one: '# operation', other: '# operations' })}`;
-  const chevronProgress = useSharedValue(expanded ? 1 : 0);
-  useEffect(() => {
-    chevronProgress.value = withTiming(expanded ? 1 : 0, timing('micro'));
-  }, [expanded, chevronProgress]);
-  const chevronStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${chevronProgress.value * 180}deg` }],
-  }));
-
-  return (
-    <View style={styles.toolGroup}>
-      <PressableScale
-        testID={`agent-tool-group-${entries[0].item.id}`}
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        accessibilityLabel={[title, toolNames].filter(Boolean).join(', ')}
-        onPress={() => setExpanded((previous) => !previous)}
-        style={[styles.toolGroupHeader, plate]}>
-        <View style={styles.marker}>
-          <StackIcon size={13} color={theme.colors.textMuted} />
-        </View>
-        <View style={styles.toolGroupCopy}>
-          <Text variant="caption" weight="semibold" color={theme.colors.text}>
-            {title}
-          </Text>
-          <Text
-            variant="caption"
-            color={theme.colors.textSubtle}
-            numberOfLines={1}
-            style={styles.toolGroupNames}>
-            {toolNames}
-          </Text>
-        </View>
-        <DoneIcon size={12} color={theme.colors.success} />
-        <Animated.View style={chevronStyle}>
-          <DisclosureDownIcon size={12} color={theme.colors.textMuted} />
-        </Animated.View>
-      </PressableScale>
-      {expanded ? (
-        <Animated.View entering={fadeIn('micro')} style={styles.toolGroupItems}>
-          {entries.map((entry) => (
-            <ToolPartCard
-              key={entry.item.id}
-              part={entry.item.part}
-              markdownStyle={markdownStyle}
-              actions={actions}
-              readOnly={readOnly}
-            />
-          ))}
-        </Animated.View>
-      ) : null}
-    </View>
   );
 });
 
@@ -1719,59 +1667,36 @@ function AgentGenerationFooter({
   );
 }
 
-/**
- * One assistant or system message, laid out the way OpenCode's own output is:
- * every part in order inside a single block — the reasoning as short collapsed
- * `Thought · Xs` rows, the tool calls as quiet shells, the file diffs, the one
- * dim line a switch or a skill gets, and finally the text the thinking
- * produced.
- */
-export const AgentAssistantMessage = memo(function AgentAssistantMessage({
-  group,
-  showReasoning,
-  reasoningLive = false,
-  streamingItemId,
-  actions = NO_TOOL_ACTIONS,
-  readOnly = false,
-}: {
-  group: TimelineRenderGroup;
+/** A fold row's open state and actions, held per session by the transcript store. */
+export interface AgentToolGroupControls {
+  open: boolean;
+  /** A call to open and bring into view, set by the failure badge. */
+  revealItemId: string | undefined;
+  toggle: () => void;
+  reveal: (itemId: string) => void;
+  revealed: () => void;
+}
+
+interface DrawOptions {
   showReasoning: boolean;
-  reasoningLive?: boolean;
-  /** Exact live part identity; earlier text in the same message stays settled. */
-  streamingItemId?: string;
   markdownStyle: MarkdownStyle;
-  actions?: AgentToolActions;
-  /** Historical/peek surfaces show content without permission controls. */
-  readOnly?: boolean;
-}) {
-  const plate = useTranscriptPlate();
-  const markdownStyle = usePaneChatMarkdownStyle();
+  actions: AgentToolActions;
+  readOnly: boolean;
+  plate: ReturnType<typeof useTranscriptPlate>;
+  prevItem: TimelineItem | undefined;
+  streamingItemId?: string;
+  revealItemId?: string;
+}
 
-  // The parts this message actually paints, in order. `showReasoning` hides
-  // the model's private reasoning the same way it did for the flat list.
-  /**
-   * The parts this message paints, in order, with the thinking merged.
-   *
-   * `approval` and `form` are owned by the permission and form surfaces;
-   * `reasoning` is folded into runs by `buildTimelineEntries`, and
-   * `showReasoning` hides those runs the same way it hid the pills.
-   */
-  const entries = useMemo(() => {
-    const drawn = group.items.filter(
-      (it) => it.part.type !== 'approval' && it.part.type !== 'form'
-    );
-    const built = buildTimelineEntries(drawn, reasoningLive);
-    return showReasoning ? built : built.filter((entry) => entry.kind !== 'reasoning');
-  }, [group.items, showReasoning, reasoningLive]);
-  const displayEntries = useMemo(() => groupRoutineToolEntries(entries), [entries]);
-
-  if (entries.length === 0) return null;
-
-  // One plate per row, never a plate inside a plate. A thought block is a
-  // row of its own with no plate under it: its pill is already a surface, and
-  // its body brings one when it opens; the prose it led to starts a fresh
-  // plate. A tool card, a diff, a shell or a todo list carries its own surface
-  // and is laid out as a row of its own between them.
+/**
+ * The rows a run of entries paints, in order. One plate per row, never a plate
+ * inside a plate. A thought block is a row of its own with no plate under it:
+ * its pill is already a surface, and its body brings one when it opens; the
+ * prose it led to starts a fresh plate. A tool card, a diff, a shell or a todo
+ * list carries its own surface and is laid out as a row of its own between them.
+ */
+function drawEntries(entries: readonly TimelineEntry[], options: DrawOptions): ReactNode[] {
+  const { actions, plate } = options;
   const rows: ReactNode[] = [];
   let run: ReactNode[] = [];
   let runKey = '';
@@ -1794,22 +1719,7 @@ export const AgentAssistantMessage = memo(function AgentAssistantMessage({
     runHasOnlyAudio = true;
     runNeedsMediaWidth = false;
   };
-  displayEntries.forEach((displayEntry) => {
-    if (displayEntry.kind === 'tool-group') {
-      flush();
-      rows.push(
-        <View key={displayEntry.key} style={styles.toolRow}>
-          <AgentToolGroup
-            entries={displayEntry.entries}
-            markdownStyle={markdownStyle}
-            actions={actions}
-            readOnly={readOnly}
-          />
-        </View>
-      );
-      return;
-    }
-    const { entry, sourceIndex } = displayEntry;
+  entries.forEach((entry, index) => {
     if (entry.kind === 'reasoning') {
       flush();
       rows.push(
@@ -1820,12 +1730,13 @@ export const AgentAssistantMessage = memo(function AgentAssistantMessage({
       return;
     }
     const drawn = renderTimelinePart(entry.item, {
-      showReasoning,
-      markdownStyle,
-      prevItem: previousItemAt(entries, sourceIndex) ?? group.prevItem,
+      showReasoning: options.showReasoning,
+      markdownStyle: options.markdownStyle,
+      prevItem: previousItemAt(entries, index) ?? options.prevItem,
       actions,
-      readOnly,
-      streaming: entry.item.id === streamingItemId,
+      readOnly: options.readOnly,
+      streaming: entry.item.id === options.streamingItemId,
+      reveal: entry.item.id === options.revealItemId,
     });
     if (drawn === null) return;
     if (STANDALONE_PART_TYPES.has(entry.item.part.type)) {
@@ -1859,7 +1770,195 @@ export const AgentAssistantMessage = memo(function AgentAssistantMessage({
     run.push(<Fragment key={entry.item.id}>{drawn}</Fragment>);
   });
   flush();
+  return rows;
+}
 
+/**
+ * A run of the agent's tool calls between two messages, folded under one line.
+ *
+ * Folded, the line shows the newest call live and what the run came to; what
+ * needs the reader stays in view under it -- the call waiting for approval,
+ * pictures and presented files. Opened, every call is drawn as it is anywhere
+ * else and opens on its own. Open/closed lives in the transcript store, keyed
+ * by the row, so a recycled row and a growing run keep the reader's choice.
+ */
+const AgentToolGroup = memo(function AgentToolGroup({
+  group,
+  entries,
+  summary,
+  fold,
+  options,
+  readOnly,
+  stopped,
+}: {
+  group: TimelineRenderGroup;
+  entries: readonly TimelineEntry[];
+  summary: ToolGroupSummary;
+  fold: AgentToolGroupControls;
+  options: DrawOptions;
+  readOnly: boolean;
+  stopped: boolean;
+}) {
+  const theme = useThemeTokens();
+  const headerRef = useRef<ViewInstance>(null);
+  const intent = useRef<ToolExpansionIntent | undefined>(undefined);
+  useEffect(() => () => intent.current?.cancel(), []);
+  const { items } = group;
+  // The call waiting for an answer, by the permission's own call id.
+  const awaitingId = useAgentPermissionStore((state) => {
+    if (readOnly) return undefined;
+    for (const item of items) {
+      if (item.part.type === 'tool' && state.byToolCall[item.part.id]) return item.id;
+    }
+    return undefined;
+  });
+  const firstFailed = summary.firstFailed === undefined ? undefined : items[summary.firstFailed];
+  const anchorId = useMemo(() => {
+    for (const item of items) {
+      const id = expansionToolId(item);
+      if (id) return id;
+    }
+    return undefined;
+  }, [items]);
+  const expandTool = options.actions.onExpandTool;
+  const toggle = fold.toggle;
+  const open = fold.open;
+  const handleToggle = useCallback(() => {
+    intent.current?.cancel();
+    // Opening goes through the list's tool expansion intent, so a group at the
+    // live tail is not pulled away from under the reader while it grows.
+    intent.current =
+      !open && anchorId && headerRef.current
+        ? expandTool?.(anchorId, headerRef.current)
+        : undefined;
+    toggle();
+  }, [open, anchorId, expandTool, toggle]);
+  const reveal = fold.reveal;
+  const failedId = firstFailed?.id;
+  const handleShowFailure = useMemo(
+    () => (failedId ? () => reveal(failedId) : undefined),
+    [failedId, reveal]
+  );
+  const revealed = fold.revealed;
+  const revealing = fold.revealItemId !== undefined;
+  useEffect(() => {
+    // The card took the reveal when it mounted; a later remount must not replay it.
+    if (revealing) revealed();
+  }, [revealing, revealed]);
+
+  const shown = useMemo(() => {
+    if (open) return entries;
+    const ids = new Set(summary.media.map((index) => items[index].id));
+    if (awaitingId) ids.add(awaitingId);
+    return entries.filter((entry) => entry.kind === 'item' && ids.has(entry.item.id));
+  }, [open, entries, summary.media, items, awaitingId]);
+  const latest = summary.latest === undefined ? undefined : items[summary.latest];
+
+  return (
+    <View style={[styles.toolRow, styles.toolGroup]}>
+      <AgentToolGroupLine
+        testID={`agent-tool-group-${group.key}`}
+        latest={latest}
+        summary={summary}
+        open={open}
+        awaiting={awaitingId !== undefined}
+        stopped={stopped}
+        headerRef={headerRef}
+        onToggle={handleToggle}
+        onShowFailure={handleShowFailure}
+      />
+      {shown.length > 0 ? (
+        <View
+          style={[styles.toolGroupItems, { borderLeftColor: theme.colors.border }]}
+          onLayout={() => intent.current?.layout()}>
+          {drawEntries(shown, {
+            ...options,
+            ...(open && fold.revealItemId ? { revealItemId: fold.revealItemId } : {}),
+          })}
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
+/**
+ * One assistant or system message, laid out the way OpenCode's own output is:
+ * every part in order inside a single block — the reasoning as short collapsed
+ * `Thought · Xs` rows, the tool calls as quiet shells, the file diffs, the one
+ * dim line a switch or a skill gets, and finally the text the thinking
+ * produced. A run of tool calls between messages is folded (`AgentToolGroup`).
+ */
+export const AgentAssistantMessage = memo(function AgentAssistantMessage({
+  group,
+  showReasoning,
+  reasoningLive = false,
+  streamingItemId,
+  actions = NO_TOOL_ACTIONS,
+  readOnly = false,
+  fold,
+}: {
+  group: TimelineRenderGroup;
+  showReasoning: boolean;
+  reasoningLive?: boolean;
+  /** Exact live part identity; earlier text in the same message stays settled. */
+  streamingItemId?: string;
+  markdownStyle: MarkdownStyle;
+  actions?: AgentToolActions;
+  /** Historical/peek surfaces show content without permission controls. */
+  readOnly?: boolean;
+  /** Open state and actions for a fold row; absent draws every call flat. */
+  fold?: AgentToolGroupControls;
+}) {
+  const plate = useTranscriptPlate();
+  const markdownStyle = usePaneChatMarkdownStyle();
+
+  /**
+   * The parts this message paints, in order, with the thinking merged.
+   *
+   * `approval` and `form` are owned by the permission and form surfaces;
+   * `reasoning` is folded into runs by `buildTimelineEntries`, and
+   * `showReasoning` hides those runs the same way it hid the pills.
+   */
+  const entries = useMemo(() => {
+    const drawn = group.items.filter(
+      (it) => it.part.type !== 'approval' && it.part.type !== 'form'
+    );
+    const built = buildTimelineEntries(drawn, reasoningLive);
+    return showReasoning ? built : built.filter((entry) => entry.kind !== 'reasoning');
+  }, [group.items, showReasoning, reasoningLive]);
+  const summary = useMemo(
+    () => (group.fold ? summarizeToolGroup(group.items, showReasoning) : undefined),
+    [group.fold, group.items, showReasoning]
+  );
+
+  if (entries.length === 0) return null;
+
+  const options: DrawOptions = {
+    showReasoning,
+    markdownStyle,
+    actions,
+    readOnly,
+    plate,
+    prevItem: group.prevItem,
+    ...(streamingItemId ? { streamingItemId } : {}),
+  };
+  // A single call between messages draws as its plain row, under the same key
+  // the group will have, so a second call arriving does not move the list.
+  if (summary && fold && summary.calls > 1) {
+    return (
+      <AgentToolGroup
+        group={group}
+        entries={entries}
+        summary={summary}
+        fold={fold}
+        options={options}
+        readOnly={readOnly}
+        stopped={actions.turnStopped === true}
+      />
+    );
+  }
+
+  const rows = drawEntries(entries, options);
   if (rows.length === 0) return null;
   const generationItem =
     group.role === 'assistant' && !streamingItemId && !reasoningLive
@@ -1951,20 +2050,10 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     width: '100%',
   },
-  toolGroup: { gap: TRANSCRIPT_ROW_GAP },
-  toolGroupHeader: {
-    minHeight: 44,
-    paddingVertical: 8,
-    paddingHorizontal: TRANSCRIPT_GRID.inset,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: TRANSCRIPT_GRID.markerGap,
-  },
+  toolGroup: { marginVertical: TRANSCRIPT_ROW_GAP / 2, gap: 4 },
   /** The grid's marker column: icons of any width share one centre. */
   marker: { width: TRANSCRIPT_GRID.markerWidth, alignItems: 'center' },
-  toolGroupCopy: { flex: 1, minWidth: 0, gap: 1 },
-  toolGroupNames: { fontSize: AGENT_TYPE.micro.size },
-  toolGroupItems: { gap: 0 },
+  toolGroupItems: { gap: 0, marginLeft: 10, paddingLeft: 6, borderLeftWidth: 1 },
   goalDisclosure: {
     alignSelf: 'stretch',
     minHeight: 44,

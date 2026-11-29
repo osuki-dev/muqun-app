@@ -93,11 +93,6 @@ msgstr "{0, plural, other {#분}}"
 msgid "{0, plural, one {# more line} other {# more lines}}"
 msgstr "{0, plural, other {#줄 더 있음}}"
 
-#. placeholder {0}: entries.length
-#: src/components/agent-message-block.tsx
-msgid "{0, plural, one {# operation} other {# operations}}"
-msgstr "{0, plural, other {작업 #개}}"
-
 #. placeholder {0}: need.count
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "{0, plural, one {# request waiting} other {# requests waiting}}"
@@ -327,6 +322,10 @@ msgstr "백그라운드에서 {backgroundCount}개 실행 중"
 msgid "{behind} behind"
 msgstr "{behind}개 뒤처짐"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "{calls, plural, one {# tool call} other {# tool calls}}"
+msgstr "{calls, plural, other {# 개 도구 호출}}"
+
 #: src/components/agent-assignment-bar.tsx
 msgid "{commandName} · sending to"
 msgstr "{commandName} · 보내는 대상"
@@ -363,6 +362,10 @@ msgstr "{0}개 중 {done}개 완료"
 #: src/app/settings-stage-diagnostics.tsx
 msgid "{dpr} of the device's {device}"
 msgstr "{dpr} (기기 {device})"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "{failed} failed"
+msgstr "{failed}개 실패"
 
 #: src/components/settings-fleet-peers.tsx
 msgid "{from} still lists an older {name}. Remove that entry on {from}."
@@ -1305,6 +1308,10 @@ msgstr "캡처 설정 변경"
 #: src/components/pane-history-sheet.tsx
 msgid "Capture restarted"
 msgstr "캡처 재시작"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Changed"
+msgstr "변경됨"
 
 #: src/i18n/labels.ts
 msgctxt "git change group"
@@ -3398,6 +3405,10 @@ msgstr "그룹"
 msgid "Group {0}. Long press for actions."
 msgstr "그룹 {0}. 길게 눌러 작업 보기"
 
+#: src/components/settings-terminal.tsx
+msgid "Group tool calls"
+msgstr "도구 호출 묶기"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Guided AGENTS.md setup"
@@ -4197,6 +4208,10 @@ msgstr "Muqun Gateway는 실행 중이지만 해당 컴퓨터의 Herdr에 연결
 #: src/lib/terminal-backend-copy.ts
 msgid "Muqun Gateway is running, but it cannot reach the {backend} backend on its computer"
 msgstr "Muqun Gateway는 실행 중이지만 해당 컴퓨터의 {backend} 백엔드에 연결할 수 없습니다"
+
+#: src/lib/terminal-backend-copy.ts
+msgid "Muqun Gateway is running, but its terminal is not responding yet"
+msgstr "Muqun Gateway는 실행 중이지만 터미널이 아직 응답하지 않습니다"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Muqun has no fonts of its own. Add one and it is kept on this device."
@@ -6036,6 +6051,10 @@ msgstr "여기까지 되돌립니다"
 msgid "Rotate simulator"
 msgstr "시뮬레이터 회전"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "Run"
+msgstr "실행"
+
 #: src/i18n/labels.ts
 msgid "Run a command"
 msgstr "명령 실행"
@@ -6591,6 +6610,10 @@ msgstr "컴퓨터 목록 표시"
 msgid "Show the editor keyboard"
 msgstr "편집기 키보드 표시"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "Show the first failed call"
+msgstr "처음 실패한 호출 보기"
+
 #: src/components/agent-tool-card.tsx
 msgid "Show the rest of this output"
 msgstr "이 출력의 나머지 보기"
@@ -7135,6 +7158,7 @@ msgstr "작업 설정"
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
+#: src/components/agent-tool-group-line.tsx
 #: src/components/home-computer-cards.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/server-tasks-sheet.tsx
@@ -7164,6 +7188,7 @@ msgstr "임시 파일"
 #: src/components/settings-server-capabilities.tsx
 #: src/components/task-row.tsx
 #: src/i18n/labels.ts
+#: src/lib/terminal-backend-copy.ts
 msgid "Terminal"
 msgstr "터미널"
 
@@ -7822,6 +7847,7 @@ msgid "This workspace has no groups yet."
 msgstr "이 작업 공간에는 아직 그룹이 없습니다"
 
 #: src/components/agent-reasoning-block.tsx
+#: src/components/agent-tool-group-line.tsx
 msgid "Thought"
 msgstr "생각"
 
@@ -7875,6 +7901,10 @@ msgstr "도구"
 #: src/components/tool-call-detail-sheet.tsx
 msgid "Tool call"
 msgstr "도구 호출"
+
+#: src/components/settings-terminal.tsx
+msgid "Tool calls between two messages fold into one line that shows the latest call; tap it for the full list."
+msgstr "두 메시지 사이의 도구 호출을 최신 호출을 보여 주는 한 줄로 묶습니다. 탭하면 전체 목록이 열립니다"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Toolchains"
@@ -8240,8 +8270,8 @@ msgid "Use system font"
 msgstr "시스템 글꼴 사용"
 
 #: src/components/session-map.tsx
-msgid "Use the {name} session, {kind}"
-msgstr "{name} 세션 사용, {kind}"
+msgid "Use the {name} session"
+msgstr "{name} 세션 사용"
 
 #: src/components/theme-link-import.tsx
 msgid "Use the repository URL, then enter its branch and theme file below"
@@ -8316,6 +8346,10 @@ msgstr "음성 텍스트 변환 비활성화됨"
 msgid "Wait"
 msgstr "대기"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Wait a moment, then tap Retry"
+msgstr "잠시 기다린 뒤 다시 시도를 탭하세요"
+
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Wait for {duration}"
 msgstr "{duration} 대기"
@@ -8327,6 +8361,10 @@ msgstr "작업 기다리기"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "턴이 끝난 후 모델을 선택하세요"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Waiting for approval"
+msgstr "승인 대기 중"
 
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Waiting for completion…"
@@ -8398,6 +8436,7 @@ msgstr "어느 컴퓨터를 사용할까요?"
 msgid "While you were away"
 msgstr "자리를 비운 사이"
 
+#: src/components/agent-tool-group-line.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/home-stage/stage-subtitle.tsx
 #: src/i18n/labels.ts

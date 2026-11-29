@@ -170,6 +170,8 @@ describe('agent transcript ownership', () => {
 
   test('a duplicate-shell window keeps fallback history when send appends a real row', () => {
     const store = createAgentTranscriptStore();
+    // Counts rows per call, so the calls are not folded into one group here.
+    store.getState().setGrouping(false);
     const tools = Array.from({ length: 60 }, (_, i) =>
       item(`tool-${i}`, {
         part: {
@@ -375,7 +377,7 @@ describe('agent transcript ownership', () => {
         item('answer'),
       ]);
     store.getState().configure({ windowStart: 1, status: 'idle' });
-    expect(store.getState().keys).toEqual(['grp_tool', 'grp_reasoning', 'grp_answer']);
+    expect(store.getState().keys).toEqual(['grp_tool', 'grp_answer']);
     expect(store.getState().rows.grp_answer.prevItem).toBe(tool);
     store.getState().configure({ windowStart: 0, status: 'idle' });
     expect(store.getState().keys[0]).toBe('grp_older');

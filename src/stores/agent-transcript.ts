@@ -3,6 +3,7 @@ import type { AgentRunStatus, InboxItem, TimelineItem } from '@/lib/agent-protoc
 import { inboxTimelineRows } from '@/lib/agent-timeline-upsert';
 import { reconcileShellParts, type TimelineRenderGroup } from '@/lib/agent-timeline-groups';
 import { classifyTool } from '@/lib/agent-tool-output';
+import { timelineItemClass } from '@/lib/agent-tool-groups';
 import { splitDiagramMarkdown } from '@/lib/diagram-markdown';
 import { withoutTaskPlumbing } from '@/lib/task-plumbing';
 
@@ -59,7 +60,14 @@ export function createAgentTranscriptStore() {
       markdownRows.set(canonical, rows);
       return rows;
     };
-    const rebuild = (timeline: TimelineItem[], config = get().config, inbox = get().inbox) => {
+    /** Which fold row each item sat in last time, so a row keeps its key as it grows upwards. */
+    let previousFoldKeys = new Map<string, string>();
+    const rebuild = (
+      timeline: TimelineItem[],
+      config = get().config,
+      inbox = get().inbox,
+      grouping = get().grouping
+    ) => {
       const previous = get();
       const inboxRows = inbox.length ? inboxTimelineRows(inbox, timeline) : [];
       const timelineIds = new Set(timeline.map((item) => item.id));
@@ -99,35 +107,67 @@ export function createAgentTranscriptStore() {
       if (inboxRows.length) visible = [...visible, ...inboxRows];
       const nextRows: Record<string, TimelineRenderGroup> = {};
       const keys: string[] = [];
+      const usedKeys = new Set<string>();
+      const foldKeyOf = new Map<string, string>();
       let preceding: TimelineItem | undefined;
       for (let i = 0; i < visible.length;) {
         const first = visible[i];
         const items = [first];
         let end = i + 1;
-        // User attachments belong to their bubble. Only consecutive reasoning
-        // needs merging on the assistant side; tools/text are virtual rows.
-        while (
-          end < visible.length &&
-          visible[end].message_id === first.message_id &&
-          (first.role === 'user' ||
-            (first.part.type === 'reasoning' && visible[end].part.type === 'reasoning'))
-        )
-          items.push(visible[end++]);
-        const key = `grp_${first.row_key ?? first.id}`;
+        // A run of the agent's activity between two messages is one row, keyed
+        // by what the item is and never by how its call is going.
+        const fold = grouping && i < historyEnd && timelineItemClass(first) === 'activity';
+        if (fold) {
+          while (end < historyEnd) {
+            const kind = timelineItemClass(visible[end]);
+            if (kind !== 'activity' && kind !== 'invisible') break;
+            items.push(visible[end++]);
+          }
+        } else {
+          // User attachments belong to their bubble. Only consecutive reasoning
+          // needs merging on the assistant side; tools/text are virtual rows.
+          while (
+            end < visible.length &&
+            visible[end].message_id === first.message_id &&
+            (first.role === 'user' ||
+              (first.part.type === 'reasoning' && visible[end].part.type === 'reasoning'))
+          )
+            items.push(visible[end++]);
+        }
+        let key = `grp_${first.row_key ?? first.id}`;
+        if (fold) {
+          // An older page that lands inside a run extends it upwards; the row
+          // keeps the key it was measured and opened under.
+          for (const item of items) {
+            const carried = previousFoldKeys.get(item.id);
+            if (carried && !usedKeys.has(carried)) {
+              key = carried;
+              break;
+            }
+          }
+          for (const item of items) foldKeyOf.set(item.id, key);
+        }
+        usedKeys.add(key);
         const prevItem =
           first.part.type === 'text' && preceding?.part.type === 'tool' ? preceding : undefined;
         const old = previous.rows[key];
         const same =
           old?.role === first.role &&
           old.prevItem === prevItem &&
+          old.fold === (fold || undefined) &&
           old.items.length === items.length &&
           old.items.every((item, at) => item === items[at]);
-        nextRows[key] = same ? old : { key, role: first.role, items, prevItem };
+        nextRows[key] = same
+          ? old
+          : { key, role: first.role, items, prevItem, ...(fold ? { fold: true as const } : {}) };
         keys.push(key);
         if (end === historyEnd) lastHistoryKey = key;
-        if (first.part.type !== 'reasoning') preceding = items.at(-1);
+        // The text-echoes-tool check skips thinking, inside a fold row too.
+        const lastDrawn = items.findLast((item) => item.part.type !== 'reasoning');
+        if (lastDrawn) preceding = lastDrawn;
         i = end;
       }
+      previousFoldKeys = foldKeyOf;
       const reasoningKey =
         config.status === 'busy' && last?.role === 'assistant' && last.part.type === 'reasoning'
           ? lastHistoryKey
@@ -155,6 +195,7 @@ export function createAgentTranscriptStore() {
         timeline,
         config,
         inbox,
+        grouping,
         rows: nextRows,
         reasoningKey,
         streamingKey,
@@ -184,6 +225,22 @@ export function createAgentTranscriptStore() {
       inbox: [],
       flash: undefined,
       flashRow: (key) => set({ flash: { key, nonce: (get().flash?.nonce ?? 0) + 1 } }),
+      grouping: true,
+      openGroups: {},
+      reveal: undefined,
+      setGrouping: (grouping) => {
+        if (grouping !== get().grouping)
+          rebuild(get().timeline, get().config, get().inbox, grouping);
+      },
+      toggleGroup: (key) => {
+        const openGroups = { ...get().openGroups, [key]: !get().openGroups[key] };
+        set({ openGroups, reveal: get().reveal?.key === key ? undefined : get().reveal });
+      },
+      revealInGroup: (key, itemId) =>
+        set({ openGroups: { ...get().openGroups, [key]: true }, reveal: { key, itemId } }),
+      clearReveal: () => {
+        if (get().reveal) set({ reveal: undefined });
+      },
       setTimeline: (update, windowStart) => {
         const current = get().timeline;
         const next = typeof update === 'function' ? update(current) : update;
@@ -217,6 +274,20 @@ export interface AgentTranscriptState {
   config: TranscriptConfig;
   /** The session's inbox; its prompts are drawn after the history (`inboxTimelineRows`). */
   inbox: readonly InboxItem[];
+  /** Fold each run of activity between messages into one row (the reader's setting). */
+  grouping: boolean;
+  /**
+   * The reader's open/closed choice per fold row, by row key. Absent is the
+   * default, closed. Held here rather than in the row so it survives the list
+   * recycling the row's view, and so a group stays open while it grows.
+   */
+  openGroups: Readonly<Record<string, boolean>>;
+  /** A call to open and bring into view inside an opened group (a failure badge). */
+  reveal: { key: string; itemId: string } | undefined;
+  setGrouping: (grouping: boolean) => void;
+  toggleGroup: (key: string) => void;
+  revealInGroup: (key: string, itemId: string) => void;
+  clearReveal: () => void;
   toolIds: ReadonlySet<string>;
   /**
    * The row a search hit opened on, briefly marked. Only that row's selector

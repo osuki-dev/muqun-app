@@ -5,6 +5,7 @@ import {
   useContext,
   useMemo,
   useEffect,
+  useLayoutEffect,
   useRef,
   useImperativeHandle,
   useState,
@@ -38,6 +39,7 @@ import { useAppActive } from '@/hooks/use-app-active';
 import { AudioPlaybackContext } from '@/components/audio-playback-context';
 import { AudioPlaybackPool } from '@/lib/audio-playback-pool';
 import { useGatewayConnectionStore } from '@/stores/gateway-connection';
+import { useAppSettings } from '@/stores/app-settings';
 import { useLatestReader, useStableHandler } from '@/hooks/use-render-refs';
 import type { ToolExpansionIntent } from './embedded-terminal-tool-block';
 
@@ -136,6 +138,20 @@ const TranscriptRow = memo(function TranscriptRow({ id }: { id: string }) {
     state.streamingKey === id ? state.rows[id]?.items.at(-1)?.id : undefined
   );
   const visible = useStore(visibility, (keys) => keys.has(id));
+  const groupOpen = useStore(store, (state) => state.openGroups[id] === true);
+  const revealItemId = useStore(store, (state) =>
+    state.reveal?.key === id ? state.reveal.itemId : undefined
+  );
+  const fold = useMemo(
+    () => ({
+      open: groupOpen,
+      revealItemId,
+      toggle: () => store.getState().toggleGroup(id),
+      reveal: (itemId: string) => store.getState().revealInGroup(id, itemId),
+      revealed: () => store.getState().clearReveal(),
+    }),
+    [groupOpen, revealItemId, store, id]
+  );
   if (!group) return null;
   const flash = <RowRevealFlash key={`${rowScope}:${id}:flash`} store={store} id={id} />;
   // Recycle the list container, but give each stateful/native part its own
@@ -159,6 +175,7 @@ const TranscriptRow = memo(function TranscriptRow({ id }: { id: string }) {
           markdownStyle={props.markdownStyle}
           actions={actions}
           readOnly={props.readOnly}
+          fold={fold}
         />
       </DiagramVisibility.Provider>
     </AudioPlaybackContext.Provider>
@@ -195,6 +212,11 @@ export const AgentTranscriptList = memo(function AgentTranscriptList({
   renderScrollComponent?: (props: ScrollViewProps) => ReactElement<ScrollViewProps>;
 }) {
   const keys = useStore(store, (state) => state.keys);
+  const groupToolCalls = useAppSettings((state) => state.groupToolCalls);
+  // Before paint, so a reader who turned grouping off never sees a folded frame.
+  useLayoutEffect(() => {
+    store.getState().setGrouping(groupToolCalls);
+  }, [store, groupToolCalls]);
   const focused = useIsFocused();
   const appActive = useAppActive();
   const diagramsActive = focused && appActive;

@@ -93,11 +93,6 @@ msgstr "{0, plural, other {# นาที}}"
 msgid "{0, plural, one {# more line} other {# more lines}}"
 msgstr "{0, plural, other {อีก # บรรทัด}}"
 
-#. placeholder {0}: entries.length
-#: src/components/agent-message-block.tsx
-msgid "{0, plural, one {# operation} other {# operations}}"
-msgstr "{0, plural, other {การทำงาน # รายการ}}"
-
 #. placeholder {0}: need.count
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "{0, plural, one {# request waiting} other {# requests waiting}}"
@@ -327,6 +322,10 @@ msgstr "กำลังทำงานเบื้องหลัง {background
 msgid "{behind} behind"
 msgstr "ตามหลัง {behind}"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "{calls, plural, one {# tool call} other {# tool calls}}"
+msgstr "{calls, plural, other {การเรียกใช้เครื่องมือ # ครั้ง}}"
+
 #: src/components/agent-assignment-bar.tsx
 msgid "{commandName} · sending to"
 msgstr "{commandName} · กำลังส่งไปยัง"
@@ -363,6 +362,10 @@ msgstr "เสร็จ {done} จาก {0}"
 #: src/app/settings-stage-diagnostics.tsx
 msgid "{dpr} of the device's {device}"
 msgstr "{dpr} จาก {device} ของอุปกรณ์"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "{failed} failed"
+msgstr "ล้มเหลว {failed}"
 
 #: src/components/settings-fleet-peers.tsx
 msgid "{from} still lists an older {name}. Remove that entry on {from}."
@@ -1305,6 +1308,10 @@ msgstr "เปลี่ยนการตั้งค่าการบันท
 #: src/components/pane-history-sheet.tsx
 msgid "Capture restarted"
 msgstr "เริ่มการบันทึกใหม่แล้ว"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Changed"
+msgstr "เปลี่ยนแล้ว"
 
 #: src/i18n/labels.ts
 msgctxt "git change group"
@@ -3398,6 +3405,10 @@ msgstr "กลุ่ม"
 msgid "Group {0}. Long press for actions."
 msgstr "กลุ่ม {0} กดค้างเพื่อดูการทำงาน"
 
+#: src/components/settings-terminal.tsx
+msgid "Group tool calls"
+msgstr "จัดกลุ่มการเรียกใช้เครื่องมือ"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Guided AGENTS.md setup"
@@ -4197,6 +4208,10 @@ msgstr "Muqun Gateway ทำงานอยู่ แต่เชื่อมต
 #: src/lib/terminal-backend-copy.ts
 msgid "Muqun Gateway is running, but it cannot reach the {backend} backend on its computer"
 msgstr "Muqun Gateway ทำงานอยู่ แต่เชื่อมต่อแบ็กเอนด์ {backend} บนคอมพิวเตอร์ของมันไม่ได้"
+
+#: src/lib/terminal-backend-copy.ts
+msgid "Muqun Gateway is running, but its terminal is not responding yet"
+msgstr "Muqun Gateway กำลังทำงาน แต่เทอร์มินัลยังไม่ตอบสนอง"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Muqun has no fonts of its own. Add one and it is kept on this device."
@@ -6036,6 +6051,10 @@ msgstr "ย้อนกลับถึงตรงนี้"
 msgid "Rotate simulator"
 msgstr "หมุนเครื่องจำลอง"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "Run"
+msgstr "เรียกใช้"
+
 #: src/i18n/labels.ts
 msgid "Run a command"
 msgstr "รันคำสั่ง"
@@ -6591,6 +6610,10 @@ msgstr "แสดงรายการคอมพิวเตอร์"
 msgid "Show the editor keyboard"
 msgstr "แสดงแป้นพิมพ์ตัวแก้ไข"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "Show the first failed call"
+msgstr "แสดงการเรียกที่ล้มเหลวครั้งแรก"
+
 #: src/components/agent-tool-card.tsx
 msgid "Show the rest of this output"
 msgstr "แสดงผลลัพธ์ส่วนที่เหลือ"
@@ -7135,6 +7158,7 @@ msgstr "ตัวเลือกงาน"
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
+#: src/components/agent-tool-group-line.tsx
 #: src/components/home-computer-cards.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/server-tasks-sheet.tsx
@@ -7164,6 +7188,7 @@ msgstr "ไฟล์ชั่วคราว"
 #: src/components/settings-server-capabilities.tsx
 #: src/components/task-row.tsx
 #: src/i18n/labels.ts
+#: src/lib/terminal-backend-copy.ts
 msgid "Terminal"
 msgstr "เทอร์มินัล"
 
@@ -7822,6 +7847,7 @@ msgid "This workspace has no groups yet."
 msgstr "พื้นที่ทำงานนี้ยังไม่มีกลุ่ม"
 
 #: src/components/agent-reasoning-block.tsx
+#: src/components/agent-tool-group-line.tsx
 msgid "Thought"
 msgstr "ความคิด"
 
@@ -7875,6 +7901,10 @@ msgstr "เครื่องมือ"
 #: src/components/tool-call-detail-sheet.tsx
 msgid "Tool call"
 msgstr "การเรียกใช้เครื่องมือ"
+
+#: src/components/settings-terminal.tsx
+msgid "Tool calls between two messages fold into one line that shows the latest call; tap it for the full list."
+msgstr "การเรียกใช้เครื่องมือระหว่างสองข้อความจะรวมเป็นบรรทัดเดียวที่แสดงการเรียกล่าสุด แตะเพื่อดูรายการทั้งหมด"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Toolchains"
@@ -8240,8 +8270,8 @@ msgid "Use system font"
 msgstr "ใช้ฟอนต์ระบบ"
 
 #: src/components/session-map.tsx
-msgid "Use the {name} session, {kind}"
-msgstr "ใช้เซสชัน {name} {kind}"
+msgid "Use the {name} session"
+msgstr "ใช้เซสชัน {name}"
 
 #: src/components/theme-link-import.tsx
 msgid "Use the repository URL, then enter its branch and theme file below"
@@ -8316,6 +8346,10 @@ msgstr "ปิดการแปลงเสียงเป็นข้อคว
 msgid "Wait"
 msgstr "รอ"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Wait a moment, then tap Retry"
+msgstr "รอสักครู่ แล้วแตะลองอีกครั้ง"
+
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Wait for {duration}"
 msgstr "รอ {duration}"
@@ -8327,6 +8361,10 @@ msgstr "รองาน"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "รอให้จบรอบก่อนเลือกโมเดล"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Waiting for approval"
+msgstr "รอการอนุมัติ"
 
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Waiting for completion…"
@@ -8398,6 +8436,7 @@ msgstr "ใช้คอมพิวเตอร์เครื่องไหน
 msgid "While you were away"
 msgstr "ขณะที่คุณไม่อยู่"
 
+#: src/components/agent-tool-group-line.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/home-stage/stage-subtitle.tsx
 #: src/i18n/labels.ts
