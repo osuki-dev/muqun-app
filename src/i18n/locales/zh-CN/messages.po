@@ -43,8 +43,10 @@ msgstr "[模型]"
 msgid "[pr number]"
 msgstr "[PR 编号]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, other {# 个附件}}"
 
@@ -1266,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "取消编辑 {0}"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "取消排队消息"
 
@@ -1603,6 +1606,10 @@ msgstr "收起 {0}"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "收起目标续接消息"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "收起排队消息"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2943,6 +2950,7 @@ msgid "Edit a file"
 msgstr "编辑文件"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "编辑排队消息"
 
@@ -3050,6 +3058,10 @@ msgstr "展开 {0}"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "展开目标续接消息"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "展开排队消息"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -4365,6 +4377,7 @@ msgstr "较新"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "下一步"
 
@@ -5490,6 +5503,7 @@ msgstr "为智能体加入排队消息"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "排队中"
 
@@ -5507,6 +5521,7 @@ msgid "Queued when checked"
 msgstr "查询时排队中"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "排队中：{summary}"
 
@@ -6357,6 +6372,7 @@ msgstr "发送消息"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "立即发送"
 
@@ -6377,6 +6393,7 @@ msgid "Sending attachment message…"
 msgstr "正在发送附件消息…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "下一个发送：{summary}"
 
@@ -7060,6 +7077,12 @@ msgstr "切换项目"
 #: src/components/agent-sessions-sheet.tsx
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "切换项目：{displayWorkspaceName}"
+
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "切换排队消息（第 {0}/{1} 条）"
 
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
@@ -8404,6 +8427,7 @@ msgid "Waiting for your input"
 msgstr "等待你的输入"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "等待发送"
 

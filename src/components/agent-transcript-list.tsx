@@ -32,7 +32,9 @@ import {
   type LegendListRenderItemProps,
 } from '@legendapp/list/react-native';
 import type { AgentTranscriptStore } from '@/stores/agent-transcript';
+import { INBOX_GROUP_KEY } from '@/lib/agent-timeline-groups';
 import { AgentAssistantMessage, AgentUserMessage } from './agent-message-block';
+import { AgentQueuedDeck } from './agent-queued-deck';
 import { DiagramVisibility } from './diagram-visibility';
 import { useIsFocused } from 'expo-router';
 import { useAppActive } from '@/hooks/use-app-active';
@@ -138,10 +140,13 @@ const TranscriptRow = memo(function TranscriptRow({ id }: { id: string }) {
     state.streamingKey === id ? state.rows[id]?.items.at(-1)?.id : undefined
   );
   const visible = useStore(visibility, (keys) => keys.has(id));
+  const isInboxDeck = id === INBOX_GROUP_KEY;
   const groupOpen = useStore(store, (state) => state.openGroups[id] === true);
   const revealItemId = useStore(store, (state) =>
     state.reveal?.key === id ? state.reveal.itemId : undefined
   );
+  const queueOpen = useStore(store, (state) => (isInboxDeck ? state.queueExpanded : false));
+  const queueActiveId = useStore(store, (state) => (isInboxDeck ? state.queueActiveId : undefined));
   const fold = useMemo(
     () => ({
       open: groupOpen,
@@ -152,11 +157,35 @@ const TranscriptRow = memo(function TranscriptRow({ id }: { id: string }) {
     }),
     [groupOpen, revealItemId, store, id]
   );
+  const deck = useMemo(
+    () => ({
+      open: queueOpen,
+      activeId: queueActiveId,
+      toggle: () => store.getState().toggleQueueExpanded(),
+      cycle: () => store.getState().cycleQueueActive(),
+      select: (itemId: string, collapse?: boolean) =>
+        store.getState().selectQueueActive(itemId, collapse),
+    }),
+    [queueOpen, queueActiveId, store]
+  );
   if (!group) return null;
   const flash = <RowRevealFlash key={`${rowScope}:${id}:flash`} store={store} id={id} />;
   // Recycle the list container, but give each stateful/native part its own
   // lifetime. Expansion, input drafts, timers and native markdown must never
   // carry over when a container is assigned to another part.
+  if (group.queuedDeck) {
+    return (
+      <AgentQueuedDeck
+        key={`${rowScope}:${id}`}
+        group={group}
+        deck={deck}
+        onEditQueued={props.onEditQueued}
+        onCancelQueued={props.onCancelQueued}
+        onSendQueued={props.onSendQueued}
+        readOnly={props.readOnly}
+      />
+    );
+  }
   return group.role === 'user' ? (
     <>
       {flash}
@@ -473,10 +502,20 @@ export const AgentTranscriptList = memo(function AgentTranscriptList({
     [cancelExpansion]
   );
   useEffect(() => {
+    const sentInDeck =
+      Boolean(scrollToSentRow) &&
+      keys.includes(INBOX_GROUP_KEY) &&
+      Boolean(
+        store
+          .getState()
+          .rows[INBOX_GROUP_KEY]?.items.some(
+            (item) => `grp_${item.row_key ?? item.id}` === scrollToSentRow
+          )
+      );
     if (
       !scrollToSentRow ||
       handledSend.current === scrollToSentRow ||
-      !keys.includes(scrollToSentRow)
+      (!keys.includes(scrollToSentRow) && !sentInDeck)
     )
       return;
     // The child list has committed its new data before this effect runs.
@@ -489,7 +528,7 @@ export const AgentTranscriptList = memo(function AgentTranscriptList({
     // From elsewhere, jump without animation, as the jump-to-latest control does.
     if (!toolBrowsing && listRef.current?.getState().isAtEnd) return;
     void listRef.current?.scrollToEnd({ animated: false });
-  }, [scrollToSentRow, keys, cancelExpansion, toolBrowsing]);
+  }, [scrollToSentRow, keys, store, cancelExpansion, toolBrowsing]);
   const context = useMemo(
     () => ({
       store,

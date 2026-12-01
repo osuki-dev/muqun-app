@@ -43,8 +43,10 @@ msgstr "[โมเดล]"
 msgid "[pr number]"
 msgstr "[หมายเลขพูลรีเควสต์]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, other {ไฟล์แนบ # รายการ}}"
 
@@ -1266,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "ยกเลิกการแก้ไข {0}"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "ยกเลิกข้อความในคิว"
 
@@ -1603,6 +1606,10 @@ msgstr "ยุบ {0}"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "ย่อข้อความดำเนินเป้าหมายต่อ"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "ยุบข้อความในคิว"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2943,6 +2950,7 @@ msgid "Edit a file"
 msgstr "แก้ไขไฟล์"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "แก้ไขข้อความในคิว"
 
@@ -3050,6 +3058,10 @@ msgstr "ขยาย {0}"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "ขยายข้อความดำเนินเป้าหมายต่อ"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "ขยายข้อความในคิว"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -4365,6 +4377,7 @@ msgstr "ใหม่กว่า"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "ถัดไป"
 
@@ -5490,6 +5503,7 @@ msgstr "จัดคิวข้อความสำหรับเอเจน
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "อยู่ในคิว"
 
@@ -5507,6 +5521,7 @@ msgid "Queued when checked"
 msgstr "อยู่ในคิวเมื่อตรวจสอบ"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "อยู่ในคิว: {summary}"
 
@@ -6357,6 +6372,7 @@ msgstr "ส่งข้อความ"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "ส่งเดี๋ยวนี้"
 
@@ -6377,6 +6393,7 @@ msgid "Sending attachment message…"
 msgstr "กำลังส่งข้อความพร้อมไฟล์แนบ…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "จะส่งถัดไป: {summary}"
 
@@ -7060,6 +7077,12 @@ msgstr "สลับโปรเจกต์"
 #: src/components/agent-sessions-sheet.tsx
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "สลับโปรเจกต์: {displayWorkspaceName}"
+
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "สลับข้อความในคิว ({0} จาก {1})"
 
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
@@ -8404,6 +8427,7 @@ msgid "Waiting for your input"
 msgstr "รอข้อมูลจากคุณ"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "รอส่ง"
 

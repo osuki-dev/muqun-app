@@ -1,7 +1,11 @@
 import { createStore } from 'zustand/vanilla';
 import type { AgentRunStatus, InboxItem, TimelineItem } from '@/lib/agent-protocol';
 import { inboxTimelineRows } from '@/lib/agent-timeline-upsert';
-import { reconcileShellParts, type TimelineRenderGroup } from '@/lib/agent-timeline-groups';
+import {
+  INBOX_GROUP_KEY,
+  reconcileShellParts,
+  type TimelineRenderGroup,
+} from '@/lib/agent-timeline-groups';
 import { classifyTool } from '@/lib/agent-tool-output';
 import { timelineItemClass } from '@/lib/agent-tool-groups';
 import { splitDiagramMarkdown } from '@/lib/diagram-markdown';
@@ -114,10 +118,13 @@ export function createAgentTranscriptStore() {
         const first = visible[i];
         const items = [first];
         let end = i + 1;
+        const queuedDeck = i >= historyEnd;
         // A run of the agent's activity between two messages is one row, keyed
         // by what the item is and never by how its call is going.
-        const fold = grouping && i < historyEnd && timelineItemClass(first) === 'activity';
-        if (fold) {
+        const fold = grouping && !queuedDeck && timelineItemClass(first) === 'activity';
+        if (queuedDeck) {
+          while (end < visible.length) items.push(visible[end++]);
+        } else if (fold) {
           while (end < historyEnd) {
             const kind = timelineItemClass(visible[end]);
             if (kind !== 'activity' && kind !== 'invisible') break;
@@ -127,14 +134,14 @@ export function createAgentTranscriptStore() {
           // User attachments belong to their bubble. Only consecutive reasoning
           // needs merging on the assistant side; tools/text are virtual rows.
           while (
-            end < visible.length &&
+            end < historyEnd &&
             visible[end].message_id === first.message_id &&
             (first.role === 'user' ||
               (first.part.type === 'reasoning' && visible[end].part.type === 'reasoning'))
           )
             items.push(visible[end++]);
         }
-        let key = `grp_${first.row_key ?? first.id}`;
+        let key = queuedDeck ? INBOX_GROUP_KEY : `grp_${first.row_key ?? first.id}`;
         if (fold) {
           // An older page that lands inside a run extends it upwards; the row
           // keeps the key it was measured and opened under.
@@ -155,11 +162,19 @@ export function createAgentTranscriptStore() {
           old?.role === first.role &&
           old.prevItem === prevItem &&
           old.fold === (fold || undefined) &&
+          old.queuedDeck === (queuedDeck || undefined) &&
           old.items.length === items.length &&
           old.items.every((item, at) => item === items[at]);
         nextRows[key] = same
           ? old
-          : { key, role: first.role, items, prevItem, ...(fold ? { fold: true as const } : {}) };
+          : {
+              key,
+              role: first.role,
+              items,
+              prevItem,
+              ...(fold ? { fold: true as const } : {}),
+              ...(queuedDeck ? { queuedDeck: true as const } : {}),
+            };
         keys.push(key);
         if (end === historyEnd) lastHistoryKey = key;
         // The text-echoes-tool check skips thinking, inside a fold row too.
@@ -191,6 +206,32 @@ export function createAgentTranscriptStore() {
         )
           backgroundTools++;
       }
+      const previousInboxItems = previous.rows[INBOX_GROUP_KEY]?.items ?? [];
+      let queueExpanded = previous.queueExpanded;
+      let queueActiveId = previous.queueActiveId;
+      if (inboxRows.length === 0) {
+        queueExpanded = false;
+        queueActiveId = undefined;
+      } else {
+        if (previousInboxItems.length > 1 && inboxRows.length === 1) {
+          queueExpanded = false;
+        }
+        if (
+          queueActiveId !== undefined &&
+          !inboxRows.some((item) => queueItemKey(item) === queueActiveId)
+        ) {
+          const oldIndex = previousInboxItems.findIndex(
+            (item) => queueItemKey(item) === queueActiveId
+          );
+          if (oldIndex >= 0 && inboxRows.length > 1) {
+            const clamped = Math.min(oldIndex, inboxRows.length - 1);
+            queueActiveId =
+              clamped === inboxRows.length - 1 ? undefined : queueItemKey(inboxRows[clamped]);
+          } else {
+            queueActiveId = undefined;
+          }
+        }
+      }
       set({
         timeline,
         config,
@@ -201,6 +242,8 @@ export function createAgentTranscriptStore() {
         streamingKey,
         backgroundTools,
         todos,
+        queueExpanded,
+        queueActiveId,
         keys:
           keys.length === previous.keys.length && keys.every((key, i) => key === previous.keys[i])
             ? previous.keys
@@ -228,6 +271,8 @@ export function createAgentTranscriptStore() {
       grouping: true,
       openGroups: {},
       reveal: undefined,
+      queueExpanded: false,
+      queueActiveId: undefined,
       setGrouping: (grouping) => {
         if (grouping !== get().grouping)
           rebuild(get().timeline, get().config, get().inbox, grouping);
@@ -240,6 +285,24 @@ export function createAgentTranscriptStore() {
         set({ openGroups: { ...get().openGroups, [key]: true }, reveal: { key, itemId } }),
       clearReveal: () => {
         if (get().reveal) set({ reveal: undefined });
+      },
+      toggleQueueExpanded: () => set({ queueExpanded: !get().queueExpanded }),
+      cycleQueueActive: () => {
+        const items = get().rows[INBOX_GROUP_KEY]?.items;
+        if (!items || items.length < 2) return;
+        const current = resolveQueueActiveIndex(items, get().queueActiveId);
+        const next = (current + 1) % items.length;
+        set({ queueActiveId: next === items.length - 1 ? undefined : queueItemKey(items[next]) });
+      },
+      selectQueueActive: (id, collapse = false) => {
+        const items = get().rows[INBOX_GROUP_KEY]?.items;
+        if (!items || items.length === 0) return;
+        const index = items.findIndex((item) => queueItemKey(item) === id);
+        if (index < 0) return;
+        set({
+          queueActiveId: index === items.length - 1 ? undefined : id,
+          ...(collapse ? { queueExpanded: false } : {}),
+        });
       },
       setTimeline: (update, windowStart) => {
         const current = get().timeline;
@@ -258,6 +321,24 @@ export function createAgentTranscriptStore() {
       },
     };
   });
+}
+
+/** Stable identity of a queued row inside `grp_inbox`. */
+export function queueItemKey(item: TimelineItem): string {
+  return item.inbox?.id ?? item.id;
+}
+
+/** Active card index in the queued deck; defaults to the latest queued item. */
+export function resolveQueueActiveIndex(
+  items: readonly TimelineItem[],
+  activeId: string | undefined
+): number {
+  if (items.length === 0) return 0;
+  if (activeId !== undefined) {
+    const found = items.findIndex((item) => queueItemKey(item) === activeId);
+    if (found >= 0) return found;
+  }
+  return items.length - 1;
 }
 
 interface TranscriptConfig {
@@ -284,10 +365,17 @@ export interface AgentTranscriptState {
   openGroups: Readonly<Record<string, boolean>>;
   /** A call to open and bring into view inside an opened group (a failure badge). */
   reveal: { key: string; itemId: string } | undefined;
+  /** Whether the queued-prompt deck at the tail of the transcript is unfolded. */
+  queueExpanded: boolean;
+  /** Selected card id in the folded queued-prompt deck (`undefined` tracks latest). */
+  queueActiveId: string | undefined;
   setGrouping: (grouping: boolean) => void;
   toggleGroup: (key: string) => void;
   revealInGroup: (key: string, itemId: string) => void;
   clearReveal: () => void;
+  toggleQueueExpanded: () => void;
+  cycleQueueActive: () => void;
+  selectQueueActive: (id: string, collapse?: boolean) => void;
   toolIds: ReadonlySet<string>;
   /**
    * The row a search hit opened on, briefly marked. Only that row's selector

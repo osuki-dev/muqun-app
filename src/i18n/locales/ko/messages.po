@@ -43,8 +43,10 @@ msgstr "[모델]"
 msgid "[pr number]"
 msgstr "[PR 번호]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, other {첨부 파일 #개}}"
 
@@ -1266,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "{0} 편집 취소"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "대기 중인 메시지 취소"
 
@@ -1603,6 +1606,10 @@ msgstr "{0} 접기"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "목표 이어가기 메시지 접기"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "대기 중인 메시지 접기"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2943,6 +2950,7 @@ msgid "Edit a file"
 msgstr "파일 편집"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "대기 중인 메시지 편집"
 
@@ -3050,6 +3058,10 @@ msgstr "{0} 펼치기"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "목표 이어가기 메시지 펼치기"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "대기 중인 메시지 펼치기"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -4365,6 +4377,7 @@ msgstr "이후 기록"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "다음"
 
@@ -5490,6 +5503,7 @@ msgstr "에이전트를 위해 대기열에 메시지 추가"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "대기 중"
 
@@ -5507,6 +5521,7 @@ msgid "Queued when checked"
 msgstr "확인 시 대기열에 있음"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "대기 중: {summary}"
 
@@ -6357,6 +6372,7 @@ msgstr "메시지 보내기"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "지금 보내기"
 
@@ -6377,6 +6393,7 @@ msgid "Sending attachment message…"
 msgstr "첨부 파일이 포함된 메시지를 보내는 중…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "다음에 보냄: {summary}"
 
@@ -7060,6 +7077,12 @@ msgstr "프로젝트 전환"
 #: src/components/agent-sessions-sheet.tsx
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "프로젝트 전환: {displayWorkspaceName}"
+
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "대기 중인 메시지 전환 ({0}/{1})"
 
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
@@ -8404,6 +8427,7 @@ msgid "Waiting for your input"
 msgstr "입력을 기다리는 중"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "전송 대기 중"
 

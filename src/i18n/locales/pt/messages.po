@@ -43,8 +43,10 @@ msgstr "[modelo]"
 msgid "[pr number]"
 msgstr "[número do pr]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, one {# anexo} other {# anexos}}"
 
@@ -1266,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "Cancelar edição de {0}"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "Cancelar mensagem na fila"
 
@@ -1603,6 +1606,10 @@ msgstr "Recolher {0}"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "Recolher a mensagem de continuação do objetivo"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "Recolher mensagens na fila"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2943,6 +2950,7 @@ msgid "Edit a file"
 msgstr "Editar um ficheiro"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "Editar mensagem na fila"
 
@@ -3050,6 +3058,10 @@ msgstr "Expandir {0}"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "Expandir a mensagem de continuação do objetivo"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "Expandir mensagens na fila"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -4365,6 +4377,7 @@ msgstr "Mais recente"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "Seguinte"
 
@@ -5490,6 +5503,7 @@ msgstr "Enfileirar mensagem para o agente"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "Na fila"
 
@@ -5507,6 +5521,7 @@ msgid "Queued when checked"
 msgstr "Na fila ao consultar"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "Na fila: {summary}"
 
@@ -6357,6 +6372,7 @@ msgstr "Enviar mensagem"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "Enviar agora"
 
@@ -6377,6 +6393,7 @@ msgid "Sending attachment message…"
 msgstr "A enviar mensagem com anexos…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "Envio a seguir: {summary}"
 
@@ -7060,6 +7077,12 @@ msgstr "Mudar de projeto"
 #: src/components/agent-sessions-sheet.tsx
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "Mudar de projeto: {displayWorkspaceName}"
+
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "Alternar mensagem na fila ({0} de {1})"
 
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
@@ -8404,6 +8427,7 @@ msgid "Waiting for your input"
 msgstr "Aguardando sua resposta"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "À espera de envio"
 

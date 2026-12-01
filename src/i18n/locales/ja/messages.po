@@ -43,8 +43,10 @@ msgstr "[モデル]"
 msgid "[pr number]"
 msgstr "[PR 番号]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, other {# 件の添付ファイル}}"
 
@@ -1266,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "{0} の編集をキャンセル"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "キュー内のメッセージを取り消す"
 
@@ -1603,6 +1606,10 @@ msgstr "{0} を折りたたむ"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "目標の継続メッセージを折りたたむ"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "送信待ちメッセージを折りたたむ"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2943,6 +2950,7 @@ msgid "Edit a file"
 msgstr "ファイルを編集する"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "キュー内のメッセージを編集"
 
@@ -3050,6 +3058,10 @@ msgstr "{0} を展開"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "目標の継続メッセージを展開"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "送信待ちメッセージを展開"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -4365,6 +4377,7 @@ msgstr "新しい記録"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "次へ"
 
@@ -5490,6 +5503,7 @@ msgstr "エージェントのキューにメッセージを追加"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "待機中"
 
@@ -5507,6 +5521,7 @@ msgid "Queued when checked"
 msgstr "確認時は待機列内"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "待機中: {summary}"
 
@@ -6357,6 +6372,7 @@ msgstr "メッセージを送信"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "今すぐ送信"
 
@@ -6377,6 +6393,7 @@ msgid "Sending attachment message…"
 msgstr "添付ファイル付きメッセージを送信しています…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "次に送信: {summary}"
 
@@ -7060,6 +7077,12 @@ msgstr "プロジェクトを切り替え"
 #: src/components/agent-sessions-sheet.tsx
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "プロジェクトを切り替え: {displayWorkspaceName}"
+
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "送信待ちメッセージを切り替え ({0}/{1})"
 
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
@@ -8404,6 +8427,7 @@ msgid "Waiting for your input"
 msgstr "入力を待っています"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "送信待ち"
 
