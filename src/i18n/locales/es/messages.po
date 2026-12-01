@@ -2733,14 +2733,6 @@ msgstr "Eliminando sesión…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "La entrega sigue sin confirmarse. Revisa las conversaciones de este equipo antes de volver a enviar"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "Modo de entrega: Cola. Toca para cambiar a Intervenir (Steer)"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "Modo de entrega: Intervenir (Steer). Toca para cambiar a Cola"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2937,6 +2929,10 @@ msgstr "Arrastra para girar · Pellizca para ampliar · Toca para seleccionar"
 #: src/components/settings-servers.tsx
 msgid "Each device holds its own token for {0}."
 msgstr "Cada dispositivo guarda su propio token para {0}"
+
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "Editar"
 
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
@@ -5498,10 +5494,6 @@ msgid "Queue"
 msgstr "Cola"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "Poner mensaje en cola para el agente"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
 #: src/components/agent-queued-deck.tsx
 msgid "Queued"
@@ -5866,10 +5858,6 @@ msgstr "La solicitud falló"
 #: src/components/agent-permission-card.tsx
 msgid "Requested permissions"
 msgstr "Permisos solicitados"
-
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "Solicitando el envío a la cola…"
 
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
@@ -6934,14 +6922,6 @@ msgstr "Estado no disponible"
 msgid "Status unknown"
 msgstr "Estado desconocido"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "Intervenir"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "Intervenir en tiempo real en el agente en ejecución"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "Paso {position} de {count}"
@@ -7591,10 +7571,6 @@ msgstr "Temas"
 #: src/components/agent-workbench.tsx
 msgid "There is no rollback waiting to be applied."
 msgstr "No hay ninguna reversión esperando a aplicarse"
-
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "Pensando…"
 
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
@@ -8417,10 +8393,6 @@ msgstr "Esperando a que terminen las subidas…"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for you in the terminal"
 msgstr "Te espera en el terminal"
-
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "Esperando tu respuesta"
 
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"

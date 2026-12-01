@@ -2261,8 +2261,6 @@ export function HomeComposerDock({
       inputTestID="home-composer-input"
       sendTestID="home-composer-send"
       running={threadSession !== undefined && (threadStatus === 'busy' || threadStatus === 'retry')}
-      canQueueWhileRunning={threadFeatures.inbox}
-      canSteerWhileRunning={threadFeatures.extra.promptSteering === true}
       canSendWhileRunning={threadFeatures.inbox || threadFeatures.extra.promptSteering === true}
       disabled={target.kind === 'none'}
       interactionBlockedReason={offlineReason}

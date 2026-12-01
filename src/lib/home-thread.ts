@@ -261,16 +261,15 @@ export function homeThreadSendPlan(input: {
   if (live?.interaction === 'terminal' && !features.terminalInput) return { kind: 'terminal' };
   const running = live?.status !== undefined && RUNNING.includes(live.status);
   if (running && !features.inbox && !features.steering) return { kind: 'busy' };
-  const delivery = input.delivery ?? (features.steering ? 'steer' : 'queue');
-  if (running && delivery === 'queue' && !features.inbox) return { kind: 'busy' };
-  if (running && delivery === 'steer' && !features.steering) return { kind: 'busy' };
+  if (running && input.delivery === 'queue' && !features.inbox) return { kind: 'busy' };
+  if (running && input.delivery === 'steer' && !features.steering) return { kind: 'busy' };
   const switches =
     input.pills && target.pills ? homeSessionSwitches(target.pills, input.pills) : {};
   return {
     kind: 'session',
     sessionId: target.sessionId,
     asid: target.asid,
-    ...(running ? { delivery } : {}),
+    ...(running && input.delivery ? { delivery: input.delivery } : {}),
     ...switches,
   };
 }

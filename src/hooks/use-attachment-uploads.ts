@@ -15,11 +15,13 @@ import {
   removeEntry,
   requeue,
   stageFiles,
+  stageUploadedFiles,
   startableIds,
   uploadedPaths,
   attachmentLimitBytes,
   AttachmentTooLargeError,
   type AttachmentDestination,
+  type UploadedAttachment,
 } from '@/lib/attachment-queue';
 import {
   preparePickedAttachment,
@@ -48,6 +50,8 @@ export interface AttachmentUploads {
   attachments: PendingAttachment[];
   /** Stage files and start uploading them straight away. */
   addFiles: (files: PickedFile[]) => void;
+  /** Restore files already uploaded on the Gateway without re-uploading them. */
+  addUploadedFiles: (files: readonly UploadedAttachment[]) => void;
   capturePicker: () => {
     addFiles: (files: PickedFile[]) => void;
     isCurrent: () => boolean;
@@ -262,6 +266,29 @@ export function useAttachmentUploads(
     [capturePicker]
   );
 
+  const addUploadedFiles = useCallback(
+    (files: readonly UploadedAttachment[]) => {
+      if (!record || files.length === 0 || !mountedRef.current) return;
+      if (useGatewayConnectionStore.getState().record?.serverId !== record.serverId) return;
+      const previous = attachmentsRef.current;
+      const next = stageUploadedFiles(previous, files, destination?.());
+      if (next === previous) return;
+      const captured = {
+        ...record,
+        sshTunnel: record.sshTunnel ? { ...record.sshTunnel } : undefined,
+      };
+      const ownsUploads = ownership.capture(() => mountedRef.current);
+      for (const entry of next.slice(previous.length)) {
+        destinations.current.set(entry.id, {
+          record: captured,
+          isCurrent: ownsUploads,
+        });
+      }
+      commit(next);
+    },
+    [record, ownership, commit, destination]
+  );
+
   const retryUpload = useCallback(
     (id: string) => {
       commit(requeue(attachmentsRef.current, id));
@@ -334,6 +361,7 @@ export function useAttachmentUploads(
   return {
     attachments,
     addFiles,
+    addUploadedFiles,
     capturePicker,
     retryUpload,
     removeAttachment,

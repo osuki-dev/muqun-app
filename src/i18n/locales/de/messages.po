@@ -2733,14 +2733,6 @@ msgstr "Sitzung wird gelöscht…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "Die Zustellung ist weiterhin unbestätigt. Prüfe vor dem erneuten Senden die Unterhaltungen auf diesem Computer"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "Sendemodus: Warteschlange. Tippen zum Umschalten auf Steer"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "Sendemodus: Steer (Echtzeit). Tippen zum Umschalten auf Warteschlange"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2937,6 +2929,10 @@ msgstr "Ziehen zum Drehen · Zwei Finger zum Zoomen · Tippen zum Auswählen"
 #: src/components/settings-servers.tsx
 msgid "Each device holds its own token for {0}."
 msgstr "Jedes Gerät hält seinen eigenen Token für {0}"
+
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "Bearbeiten"
 
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
@@ -5498,10 +5494,6 @@ msgid "Queue"
 msgstr "Warteschlange"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "Nachricht für Agent in Warteschlange einreihen"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
 #: src/components/agent-queued-deck.tsx
 msgid "Queued"
@@ -5866,10 +5858,6 @@ msgstr "Anfrage fehlgeschlagen"
 #: src/components/agent-permission-card.tsx
 msgid "Requested permissions"
 msgstr "Angeforderte Berechtigungen"
-
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "Zustellung in die Warteschlange wird angefordert…"
 
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
@@ -6934,14 +6922,6 @@ msgstr "Status nicht verfügbar"
 msgid "Status unknown"
 msgstr "Status unbekannt"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "Steuern"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "Laufenden Agenten in Echtzeit steuern"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "Schritt {position} von {count}"
@@ -7591,10 +7571,6 @@ msgstr "Designs"
 #: src/components/agent-workbench.tsx
 msgid "There is no rollback waiting to be applied."
 msgstr "Es wartet kein Rollback darauf, angewendet zu werden"
-
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "Denkt nach…"
 
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
@@ -8417,10 +8393,6 @@ msgstr "Warten auf den Abschluss der Uploads…"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for you in the terminal"
 msgstr "Wartet im Terminal auf dich"
-
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "Wartet auf deine Antwort"
 
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"

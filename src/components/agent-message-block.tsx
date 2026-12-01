@@ -1547,18 +1547,14 @@ export const AgentUserMessage = memo(function AgentUserMessage({
                       <QuickActionIcon size={13} color={theme.colors.primary} />
                     </PressableScale>
                   ) : null}
-                  {/* Editing returns the text to the draft; files cannot follow
-                    it there, so a prompt that carries them is only cancelled. */}
-                  {attachments.length === 0 ? (
-                    <PressableScale
-                      testID={`queued-edit-${queued.id}`}
-                      accessibilityRole="button"
-                      accessibilityLabel={t`Edit queued message`}
-                      onPress={() => onEditQueued(queued.id, text)}
-                      style={styles.queuedActionBtn}>
-                      <EditIcon size={13} color={theme.colors.primary} />
-                    </PressableScale>
-                  ) : null}
+                  <PressableScale
+                    testID={`queued-edit-${queued.id}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={t`Edit queued message`}
+                    onPress={() => onEditQueued(queued.id, text)}
+                    style={styles.queuedActionBtn}>
+                    <EditIcon size={13} color={theme.colors.primary} />
+                  </PressableScale>
                   <PressableScale
                     testID={`queued-cancel-${queued.id}`}
                     accessibilityRole="button"

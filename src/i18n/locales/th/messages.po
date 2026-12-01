@@ -2733,14 +2733,6 @@ msgstr "กำลังลบเซสชัน…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "ยังยืนยันการส่งไม่ได้ โปรดตรวจสอบการสนทนาบนคอมพิวเตอร์นี้ก่อนส่งอีกครั้ง"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "โหมดการส่ง: เข้าคิว แตะเพื่อเปลี่ยนเป็นการแทรกแซง (Steer)"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "โหมดการส่ง: แทรกแซงแบบเรียลไทม์ (Steer) แตะเพื่อเปลี่ยนเป็นการเข้าคิว"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2937,6 +2929,10 @@ msgstr "ลากเพื่อหมุน · ใช้สองนิ้ว�
 #: src/components/settings-servers.tsx
 msgid "Each device holds its own token for {0}."
 msgstr "แต่ละอุปกรณ์มีโทเค็นสำหรับ {0} ของตัวเอง"
+
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "แก้ไข"
 
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
@@ -5498,10 +5494,6 @@ msgid "Queue"
 msgstr "เข้าคิว"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "จัดคิวข้อความสำหรับเอเจนต์"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
 #: src/components/agent-queued-deck.tsx
 msgid "Queued"
@@ -5866,10 +5858,6 @@ msgstr "คำขอไม่สำเร็จ"
 #: src/components/agent-permission-card.tsx
 msgid "Requested permissions"
 msgstr "สิทธิ์ที่ร้องขอ"
-
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "กำลังขอส่งข้อความเข้าคิว…"
 
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
@@ -6934,14 +6922,6 @@ msgstr "สถานะไม่พร้อมใช้งาน"
 msgid "Status unknown"
 msgstr "ไม่ทราบสถานะ"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "แทรกแซง"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "แทรกแซงเอเจนต์ที่กำลังทำงานแบบเรียลไทม์"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "ขั้นตอนที่ {position} จาก {count}"
@@ -7591,10 +7571,6 @@ msgstr "ธีม"
 #: src/components/agent-workbench.tsx
 msgid "There is no rollback waiting to be applied."
 msgstr "ไม่มีการย้อนกลับที่รอนำไปใช้"
-
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "กำลังคิด…"
 
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
@@ -8417,10 +8393,6 @@ msgstr "กำลังรอให้อัปโหลดเสร็จ…"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for you in the terminal"
 msgstr "รอคุณอยู่ในเทอร์มินัล"
-
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "กำลังรอคำตอบของคุณ"
 
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"

@@ -3,17 +3,25 @@ import { useLingui } from '@lingui/react/macro';
 import { Spinner, useThemeTokens, Text } from '@osuki-dev/ui';
 import { PressableScale } from '@/components/pressable-scale';
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useIsFocused } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { GatewayImageThumbnail } from '@/components/gateway-image-thumbnail';
 import { useSurfaceBackground } from '@/hooks/use-surface-background';
+import { PhotoFileIcon } from '@/icons';
 import {
   describeAttachmentFailure,
   isImageAttachment,
   type PendingAttachment,
 } from '@/lib/attachments';
+import {
+  readUploadImageSource,
+  uploadImageSource,
+  uploadNameFromPath,
+  type AssetImageSource,
+} from '@/lib/gateway-client';
 import { isPdfFile } from '@/lib/session-assets';
 import { videoFileMime } from '@/lib/media-file';
 import { useAppActive } from '@/hooks/use-app-active';
@@ -93,8 +101,11 @@ export function AttachmentStrip({
         const retryable = failed && attachment.failure !== 'too-large';
         const reason = failed ? describeAttachmentFailure(attachment) : null;
         const isImage = isImageAttachment(attachment.mime);
-        const video = videoFileMime({ ...attachment, uri: attachment.localUri });
-        const previewable = isImage || Boolean(video) || isPdfFile(attachment);
+        const hasLocalUri = Boolean(attachment.localUri);
+        const video = hasLocalUri
+          ? videoFileMime({ ...attachment, uri: attachment.localUri })
+          : undefined;
+        const previewable = isImage || Boolean(video) || (hasLocalUri && isPdfFile(attachment));
         const showVideoFrame =
           active &&
           focused &&
@@ -148,7 +159,15 @@ export function AttachmentStrip({
                   name={attachment.name}
                   mime={video}
                 />
-              ) : isImage ? (
+              ) : isImage && attachment.asset ? (
+                <GatewayImageThumbnail
+                  asset={attachment.asset}
+                  label={attachment.name}
+                  compact
+                  interactive={false}
+                  style={styles.thumbnail}
+                />
+              ) : isImage && hasLocalUri ? (
                 <Image
                   source={{ uri: attachment.localUri }}
                   style={styles.thumbnail}
@@ -158,6 +177,8 @@ export function AttachmentStrip({
                   // state flip you should barely notice, which is what this is.
                   transition={DURATION.micro}
                 />
+              ) : isImage && attachment.remotePath ? (
+                <UploadedImageThumbnail remotePath={attachment.remotePath} />
               ) : (
                 <View style={styles.fileTile}>
                   <AppIcon name="document" size={17} color={theme.colors.textMuted} />
@@ -255,6 +276,41 @@ export function AttachmentStrip({
         );
       })}
     </ScrollView>
+  );
+}
+
+function UploadedImageThumbnail({ remotePath }: { remotePath: string }) {
+  const theme = useThemeTokens();
+  const upload = uploadNameFromPath(remotePath);
+  const [source, setSource] = useState<AssetImageSource | null>(() =>
+    upload ? uploadImageSource(upload) : null
+  );
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (source || !upload) return;
+    const controller = new AbortController();
+    readUploadImageSource(upload, { signal: controller.signal }).then(setSource, () =>
+      setFailed(true)
+    );
+    return () => controller.abort();
+  }, [source, upload]);
+
+  if (source && !failed) {
+    return (
+      <Image
+        source={source}
+        style={styles.thumbnail}
+        contentFit="contain"
+        transition={DURATION.micro}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return (
+    <View style={styles.fileTile}>
+      <PhotoFileIcon size={18} color={theme.colors.textMuted} />
+    </View>
   );
 }
 

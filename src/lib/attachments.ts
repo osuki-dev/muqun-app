@@ -36,6 +36,7 @@ export {
   type AttachmentUploadStatus,
   type PendingAttachment,
   type PickedFile,
+  type UploadedAttachment,
 } from './attachment-queue';
 export { COMPRESSED_IMAGE_MIME, MAX_IMAGE_EDGE, planImageCompression } from './image-compression';
 

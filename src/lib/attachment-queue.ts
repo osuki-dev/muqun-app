@@ -1,4 +1,5 @@
 import { planImageCompression } from './image-compression';
+import type { MessageImageAsset } from './message-images';
 
 /** The native picker's current selection window; not a message-total limit. */
 export const MAX_ATTACHMENTS_PER_PICK = 9;
@@ -114,6 +115,8 @@ export interface PendingAttachment {
   height?: number;
   status: AttachmentUploadStatus;
   remotePath?: string;
+  /** Authorized Gateway image asset, when restored from an already-uploaded queued prompt. */
+  asset?: MessageImageAsset;
   error?: string;
   /**
    * The cap this file was staged against, the gateway's for its type. Absent
@@ -270,6 +273,46 @@ export function stageFiles(
       };
     }),
   ];
+}
+
+/** A file already uploaded on the Gateway host (e.g. recalled from a queued prompt). */
+export interface UploadedAttachment {
+  remotePath: string;
+  name: string;
+  mime: string;
+  /** Local or inline data URI when available; otherwise rendered from `asset` or `/api/uploads`. */
+  localUri?: string;
+  asset?: MessageImageAsset;
+}
+
+/**
+ * Add files that are already uploaded on the Gateway host directly in `done`
+ * state so they appear in the composer strip without re-uploading. Duplicates
+ * sharing the same `remotePath` are skipped.
+ */
+export function stageUploadedFiles(
+  queue: PendingAttachment[],
+  files: readonly UploadedAttachment[],
+  destination?: AttachmentDestination
+): PendingAttachment[] {
+  if (files.length === 0) return queue;
+  const existing = new Set(queue.map((entry) => entry.remotePath).filter(Boolean));
+  const added: PendingAttachment[] = [];
+  for (const file of files) {
+    if (!file.remotePath || existing.has(file.remotePath)) continue;
+    existing.add(file.remotePath);
+    added.push({
+      id: nextAttachmentId(),
+      destination,
+      localUri: file.localUri ?? '',
+      name: file.name,
+      mime: file.mime,
+      status: 'done',
+      remotePath: file.remotePath,
+      ...(file.asset ? { asset: file.asset } : {}),
+    });
+  }
+  return added.length > 0 ? [...queue, ...added] : queue;
 }
 
 /**

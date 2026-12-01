@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { inboxItemAttachments, parseInboxItem, type TimelineItem } from '../agent-protocol';
+import {
+  inboxItemAttachments,
+  inboxItemRecallAttachments,
+  parseInboxItem,
+  stripLeadingImagePlaceholders,
+  type TimelineItem,
+} from '../agent-protocol';
 import { agentPromptUsesOptimisticRow, inboxTimelineRows } from '../agent-timeline-upsert';
 import { createAgentTranscriptStore, resolveQueueActiveIndex } from '@/stores/agent-transcript';
 
@@ -102,6 +108,54 @@ describe('inboxItemAttachments', () => {
     ]);
     expect(inboxItemAttachments(inbox('q_2', 'plain text'))).toEqual([]);
     expect(inboxItemAttachments(inbox('q_3', { text: 'x', files: 'nope' }))).toEqual([]);
+  });
+
+  test('inboxItemRecallAttachments prefers host upload paths over rewritten API URLs and keeps assets', () => {
+    const original = '/api/agent-images/ai_0a/original';
+    const item = parseInboxItem({
+      id: 'inbox_recall',
+      sessionID: 'thr',
+      type: 'user',
+      delivery: 'queue',
+      payload: {
+        text: '[Image #1] [Image #2] Check both files',
+        files: [
+          {
+            uri: 'file:///home/me/.local/share/muqun-gateway/uploads/spec.pdf',
+            name: 'spec.pdf',
+            mime: 'application/pdf',
+          },
+          { uri: `file://${UPLOAD}`, name: 'shot.png', mime: 'image/png' },
+        ],
+      },
+      attachments: ['file:///home/me/.local/share/muqun-gateway/uploads/spec.pdf', original],
+      image_assets: [
+        {
+          src: original,
+          asset_id: 'ai_0a',
+          url: original,
+          mime: 'image/png',
+          thumbnail_url: '/api/agent-images/ai_0a/thumbnail',
+        },
+      ],
+    })!;
+    expect(inboxItemRecallAttachments(item)).toEqual([
+      {
+        remotePath: '/home/me/.local/share/muqun-gateway/uploads/spec.pdf',
+        name: 'spec.pdf',
+        mime: 'application/pdf',
+      },
+      {
+        remotePath: UPLOAD,
+        name: 'shot.png',
+        mime: 'image/png',
+        asset: item.image_assets![0],
+      },
+    ]);
+    expect(stripLeadingImagePlaceholders('[Image #1] [Image #2] Check both files')).toBe(
+      'Check both files'
+    );
+    expect(stripLeadingImagePlaceholders('[Image #1]')).toBe('');
   });
 });
 

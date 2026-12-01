@@ -2733,14 +2733,6 @@ msgstr "Đang xóa phiên…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "Vẫn chưa xác nhận đã gửi. Hãy kiểm tra các cuộc trò chuyện trên máy tính này trước khi gửi lại"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "Chế độ gửi: Xếp hàng. Chạm để chuyển sang Can thiệp (Steer)"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "Chế độ gửi: Can thiệp trực tiếp (Steer). Chạm để chuyển sang Xếp hàng"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2937,6 +2929,10 @@ msgstr "Kéo để xoay · Chụm hai ngón để thu phóng · Chạm để ch�
 #: src/components/settings-servers.tsx
 msgid "Each device holds its own token for {0}."
 msgstr "Mỗi thiết bị giữ token riêng cho {0}"
+
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "Chỉnh sửa"
 
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
@@ -5498,10 +5494,6 @@ msgid "Queue"
 msgstr "Xếp hàng"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "Xếp hàng tin nhắn cho tác nhân"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
 #: src/components/agent-queued-deck.tsx
 msgid "Queued"
@@ -5866,10 +5858,6 @@ msgstr "Yêu cầu thất bại"
 #: src/components/agent-permission-card.tsx
 msgid "Requested permissions"
 msgstr "Quyền được yêu cầu"
-
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "Đang yêu cầu đưa tin nhắn vào hàng đợi…"
 
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
@@ -6934,14 +6922,6 @@ msgstr "Không lấy được trạng thái"
 msgid "Status unknown"
 msgstr "Chưa rõ trạng thái"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "Can thiệp"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "Can thiệp vào tác nhân đang chạy theo thời gian thực"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "Bước {position} trên {count}"
@@ -7591,10 +7571,6 @@ msgstr "Chủ đề"
 #: src/components/agent-workbench.tsx
 msgid "There is no rollback waiting to be applied."
 msgstr "Không có thao tác hoàn tác nào đang chờ áp dụng"
-
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "Đang suy nghĩ…"
 
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
@@ -8417,10 +8393,6 @@ msgstr "Đang chờ tải lên xong…"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for you in the terminal"
 msgstr "Đang chờ bạn trong terminal"
-
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "Đang chờ bạn trả lời"
 
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"

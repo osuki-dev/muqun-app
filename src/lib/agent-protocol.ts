@@ -28,7 +28,7 @@ import { parseMessageImageAssets, type MessageImageAsset } from './message-image
 import { messageImageForSource } from './gateway-image-previews';
 import { stripTaskInstruction } from './task-plumbing';
 import { asFiniteNumber, asRecord, asString } from './record';
-import type { UploadLimits } from './attachment-queue';
+import type { UploadLimits, UploadedAttachment } from './attachment-queue';
 import { gatewayUploadName, splitUploadedAttachmentSuffix } from './uploaded-attachments';
 
 export { asFiniteNumber, asRecord, asString } from './record';
@@ -1585,6 +1585,95 @@ function hostPathFromUri(uri: string): string {
   } catch {
     return path;
   }
+}
+
+const IMAGE_MIME_BY_EXT: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  heic: 'image/heic',
+  heif: 'image/heif',
+};
+
+function imageMimeFromPath(nameOrPath: string): string | undefined {
+  const match = nameOrPath.match(/\.([a-z0-9]+)$/i);
+  return match ? IMAGE_MIME_BY_EXT[match[1].toLowerCase()] : undefined;
+}
+
+/**
+ * Strip Codex/Cursor/ACP-style leading `[Image #N]` prefixes when a queued
+ * prompt is recalled with its attachments so the composer draft stays clean.
+ */
+export function stripLeadingImagePlaceholders(text: string): string {
+  return text
+    .trimStart()
+    .replace(/^(?:\[Image #\d+\]\s*)+/i, '')
+    .trim();
+}
+
+/**
+ * Extract already-uploaded host attachment descriptors from a queued inbox item
+ * so editing recalls both text and files without re-uploading.
+ *
+ * Prefers host paths from `payload.files` over rewritten `/api/agent-images/...`
+ * display URLs in `item.attachments`, while carrying any matching `image_assets`
+ * entry so the composer strip can render its thumbnail immediately.
+ */
+export function inboxItemRecallAttachments(item: InboxItem): UploadedAttachment[] {
+  const payload = asRecord(item.payload);
+  const payloadFiles = (payload && Array.isArray(payload.files) ? payload.files : []).map(
+    (entry) => {
+      const rec = asRecord(entry) ?? {};
+      const source = asRecord(rec.source);
+      const raw = pickString(rec, ['uri', 'url', 'path']) ?? (source && asString(source.uri));
+      const path = raw ? hostPathFromUri(raw) : undefined;
+      return {
+        raw,
+        path,
+        name: asString(rec.name) || path?.split('/').filter(Boolean).pop(),
+        mime: asString(rec.mime),
+        data: asString(rec.data),
+      };
+    }
+  );
+  const topAttachments = item.attachments ?? [];
+  const count = Math.max(payloadFiles.length, topAttachments.length);
+  const out: UploadedAttachment[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < count; i++) {
+    const file = payloadFiles[i];
+    const topUri = topAttachments[i];
+    const rawPath =
+      file?.path ??
+      (topUri && !topUri.startsWith('/api/') && !/^data:/i.test(topUri)
+        ? hostPathFromUri(topUri)
+        : undefined);
+    if (!rawPath || seen.has(rawPath)) continue;
+    seen.add(rawPath);
+    const asset =
+      (topUri ? messageImageForSource(item.image_assets, topUri) : undefined) ??
+      (file?.raw ? messageImageForSource(item.image_assets, file.raw) : undefined) ??
+      messageImageForSource(item.image_assets, rawPath);
+    const name = file?.name || rawPath.split('/').filter(Boolean).pop() || 'attachment';
+    const mime =
+      file?.mime ||
+      asset?.mime ||
+      imageMimeFromPath(name) ||
+      imageMimeFromPath(rawPath) ||
+      'application/octet-stream';
+    const localUri =
+      file?.data && mime.startsWith('image/') ? `data:${mime};base64,${file.data}` : undefined;
+    out.push({
+      remotePath: rawPath,
+      name,
+      mime,
+      ...(localUri ? { localUri } : {}),
+      ...(asset ? { asset } : {}),
+    });
+  }
+  return out;
 }
 
 export interface AgentSessionSnapshot {

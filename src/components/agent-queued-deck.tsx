@@ -77,7 +77,6 @@ function itemThumbnails(item: TimelineItem): ThumbnailEntry[] {
 function QueuedItemActions({
   item,
   text,
-  hasAttachments,
   readOnly,
   onEditQueued,
   onCancelQueued,
@@ -85,7 +84,6 @@ function QueuedItemActions({
 }: {
   item: TimelineItem;
   text: string;
-  hasAttachments: boolean;
   readOnly: boolean;
   onEditQueued: (itemId: string, text: string) => void;
   onCancelQueued: (itemId: string) => void;
@@ -108,17 +106,15 @@ function QueuedItemActions({
           <QuickActionIcon size={13} color={theme.colors.primary} />
         </PressableScale>
       ) : null}
-      {!hasAttachments ? (
-        <PressableScale
-          testID={`queued-edit-${item.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={t`Edit queued message`}
-          hitSlop={6}
-          onPress={() => onEditQueued(item.id, text)}
-          style={styles.actionBtn}>
-          <EditIcon size={13} color={theme.colors.primary} />
-        </PressableScale>
-      ) : null}
+      <PressableScale
+        testID={`queued-edit-${item.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={t`Edit queued message`}
+        hitSlop={6}
+        onPress={() => onEditQueued(item.id, text)}
+        style={styles.actionBtn}>
+        <EditIcon size={13} color={theme.colors.primary} />
+      </PressableScale>
       <PressableScale
         testID={`queued-cancel-${item.id}`}
         accessibilityRole="button"
@@ -290,7 +286,6 @@ export const AgentQueuedDeck = memo(function AgentQueuedDeck({
                   <QueuedItemActions
                     item={entry}
                     text={entryText}
-                    hasAttachments={entryThumbs.length > 0}
                     readOnly={readOnly}
                     onEditQueued={onEditQueued}
                     onCancelQueued={onCancelQueued}
@@ -430,7 +425,6 @@ export const AgentQueuedDeck = memo(function AgentQueuedDeck({
               <QueuedItemActions
                 item={activeItem}
                 text={activeText}
-                hasAttachments={activeThumbs.length > 0}
                 readOnly={readOnly}
                 onEditQueued={onEditQueued}
                 onCancelQueued={onCancelQueued}

@@ -43,12 +43,12 @@ import {
   TerminalIcon,
   StopIcon,
   DeleteIcon,
+  EditIcon,
   QuickActionIcon,
   DevicesIcon,
   NetworkIcon,
   TrustWarningIcon,
 } from '@/icons';
-import * as Haptics from 'expo-haptics';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -106,11 +106,19 @@ import { useInterfaceFontFamily } from '@/hooks/use-user-fonts';
 import { useAttachmentUploads } from '@/hooks/use-attachment-uploads';
 import { onOrphanedPick, stashOrphanedPick, takeOrphanedPick } from '@/lib/orphaned-picks';
 import { useGatewayConnectionStore } from '@/stores/gateway-connection';
+import { useServerCapabilities } from '@/stores/server-capabilities';
+import {
+  gatewayImageBinding,
+  readUploadImageSource,
+  uploadImageSource,
+  uploadNameFromPath,
+} from '@/lib/gateway-client';
 import {
   pickAttachments,
   describePickerFailure,
   isImageAttachment,
   type AttachmentSource,
+  type UploadedAttachment,
   describeBlockedSend,
   takePickTruncationNotice,
 } from '@/lib/attachments';
@@ -202,6 +210,84 @@ function TreeMark({
     <Animated.View testID={testID} style={style}>
       <ForkIcon size={13} color={tone} />
     </Animated.View>
+  );
+}
+
+const NO_SERVER_CAPABILITIES: readonly string[] = [];
+
+/**
+ * The bottom-left agent / sessions icon button. Keeps exact 36x36 chrome
+ * geometry at all times; while the session is busy, tints with the primary
+ * accent and gently breathes to show active work in place of a timeline pill.
+ */
+function SessionAgentButton({
+  agentKind,
+  running,
+  chromeGlass,
+  chromeText,
+  onPress,
+}: {
+  agentKind?: string;
+  running: boolean;
+  chromeGlass: string;
+  chromeText: string;
+  onPress?: () => void;
+}) {
+  const { t } = useLingui();
+  const theme = useThemeTokens();
+  const profile = useAppearanceProfile();
+  const surfaceBackground = useSurfaceBackground();
+  const reduceMotion = useReducedMotion();
+  const appActive = useAppActive();
+  const animate = running && !reduceMotion && appActive;
+  const pulse = useSharedValue(1);
+
+  useEffect(() => {
+    if (!animate) {
+      cancelAnimation(pulse);
+      pulse.set(1);
+      return;
+    }
+    pulse.set(
+      withRepeat(withSequence(withTiming(0.45, timing('long')), withTiming(1, timing('long'))), -1)
+    );
+    return () => cancelAnimation(pulse);
+  }, [animate, pulse]);
+
+  const iconStyle = useAnimatedStyle(() => ({
+    opacity: pulse.value,
+    transform: [{ scale: 0.92 + 0.08 * pulse.value }],
+  }));
+
+  const iconColor = running ? theme.colors.primary : chromeText;
+  const hasBrandMark = Boolean(agentKind && agentMarkKind(agentKind));
+
+  return (
+    <PressableScale
+      testID="agent-composer-sessions-btn"
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t`All sessions`}
+      accessibilityState={{ busy: running }}
+      style={[
+        styles.actionBtn,
+        {
+          borderRadius: profile.chrome.roundControl,
+          borderWidth: 1,
+          borderColor: running ? withAlpha(theme.colors.primary, 0.35) : 'transparent',
+          backgroundColor: surfaceBackground(
+            running ? withAlpha(theme.colors.primary, 0.14) : chromeGlass
+          ),
+        },
+      ]}>
+      <Animated.View style={iconStyle}>
+        {hasBrandMark && agentKind ? (
+          <AgentMark kind={agentKind} size={16} color={iconColor} />
+        ) : (
+          <StackIcon size={16} color={iconColor} />
+        )}
+      </Animated.View>
+    </PressableScale>
   );
 }
 
@@ -367,16 +453,18 @@ export type ComposerDraftMemory = { read: () => string; write: (text: string) =>
 export type DraftInjector = (
   text: string,
   /** `focusOnly`: leave the draft as it is and only focus the field. */
-  options?: { ifEmpty?: boolean; expiredQuestionOwner?: string; focusOnly?: boolean }
+  options?: {
+    ifEmpty?: boolean;
+    expiredQuestionOwner?: string;
+    focusOnly?: boolean;
+    attachments?: readonly UploadedAttachment[];
+  }
 ) => boolean;
 
 export interface AgentComposerProps {
   running: boolean;
   /** Ordinary prompt delivery only; request reply controls are independent. */
   canSendWhileRunning?: boolean;
-  /** Queue support is independent of steering into the current turn. */
-  canQueueWhileRunning?: boolean;
-  canSteerWhileRunning?: boolean;
   canMentionFiles?: boolean;
   /**
    * Where `@` looks for files, when not this session's project: Home's dock
@@ -526,6 +614,7 @@ export interface AgentComposerProps {
   hiddenClientCommands?: readonly AgentClientCommandId[];
   /** What is waiting behind the current turn. */
   inbox?: readonly InboxItem[];
+  onEditInboxItem?: (item: InboxItem) => void;
   onCancelInboxItem?: (inboxId: string) => void;
   /**
    * Move one queued prompt between the two deliveries.
@@ -668,8 +757,6 @@ export interface AgentComposerProps {
 export const AgentComposer = memo(function AgentComposer({
   running,
   canSendWhileRunning = true,
-  canQueueWhileRunning = true,
-  canSteerWhileRunning = true,
   canMentionFiles = true,
   searchFiles,
   interactionBlocked: interactionBlockedProp = false,
@@ -733,6 +820,7 @@ export const AgentComposer = memo(function AgentComposer({
   onInvokeSkill,
   onTurnOffYolo,
   inbox = EMPTY_INBOX,
+  onEditInboxItem,
   onCancelInboxItem,
   onSetInboxDelivery,
   onPressTokens,
@@ -822,18 +910,12 @@ export const AgentComposer = memo(function AgentComposer({
   const [pendingAttachmentSend, setPendingAttachmentSend] = useState<{
     request: AgentAttachmentSendRequest;
     token: symbol;
-    delivery: 'steer' | 'queue' | undefined;
+    running: boolean;
   } | null>(null);
   const interactionBlocked = interactionBlockedProp || interactionBlockedReason !== undefined;
   const promptAllowed = !interactionBlocked && canSendAgentPrompt(running, canSendWhileRunning);
   const fieldBlockedReason =
     blockedReasonInField && !promptAllowed ? interactionBlockedReason : undefined;
-  const [requestedDeliveryMode, setDeliveryMode] = useState<'steer' | 'queue'>('steer');
-  const deliveryMode = !canSteerWhileRunning
-    ? 'queue'
-    : canQueueWhileRunning
-      ? requestedDeliveryMode
-      : 'steer';
   const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
   const [commandMenuServer, setCommandMenuServer] = useState<string | null>(null);
   const commandMenuOpen = Boolean(commandServerId && commandMenuServer === commandServerId);
@@ -905,6 +987,11 @@ export const AgentComposer = memo(function AgentComposer({
   const chromeGlass = withAlpha(theme.colors.text, appChrome.opacity.chromeControl);
 
   const record = useGatewayConnectionStore((state) => state.record);
+  const serverCapabilities = useServerCapabilities((state) =>
+    record?.serverId
+      ? (state.byServer[record.serverId] ?? NO_SERVER_CAPABILITIES)
+      : NO_SERVER_CAPABILITIES
+  );
   const attachmentUploads = useAttachmentUploads(record, undefined, holdStagedAttachments);
   const pickScope = voiceContext ?? `${sessionId}:${activeAsid ?? 'new'}`;
   const addPickedFiles = attachmentUploads.addFiles;
@@ -926,13 +1013,39 @@ export const AgentComposer = memo(function AgentComposer({
 
   // Staged images page in the lightbox; local PDFs and videos use the file viewer.
   const [previewAttachmentId, setPreviewAttachmentId] = useState<string | null>(null);
-  const previewImages = useMemo<PreviewImage[]>(
-    () =>
-      visibleAttachments
-        .filter((item) => isImageAttachment(item.mime))
-        .map((item) => ({ id: item.id, uri: item.localUri })),
-    [visibleAttachments]
-  );
+  const previewImages = useMemo<PreviewImage[]>(() => {
+    const images: PreviewImage[] = [];
+    for (const item of visibleAttachments) {
+      if (!isImageAttachment(item.mime)) continue;
+      if (item.localUri) {
+        images.push({ id: item.id, uri: item.localUri });
+        continue;
+      }
+      if (item.asset) {
+        const binding = gatewayImageBinding(item.asset, serverCapabilities);
+        if (binding) {
+          images.push({ ...binding.image, id: item.id });
+          continue;
+        }
+      }
+      if (item.remotePath) {
+        const upload = uploadNameFromPath(item.remotePath);
+        if (!upload) continue;
+        const direct = uploadImageSource(upload);
+        if (direct) {
+          images.push({ id: item.id, uri: direct.uri, headers: direct.headers });
+        } else {
+          images.push({
+            id: item.id,
+            uri: '',
+            deferred: true,
+            resolveSource: (signal) => readUploadImageSource(upload, { signal }),
+          });
+        }
+      }
+    }
+    return images;
+  }, [visibleAttachments, serverCapabilities]);
   const previewAttachment = visibleAttachments.find((item) => item.id === previewAttachmentId);
   const previewFile =
     assetFromLocalVideo(previewAttachment) ?? assetFromLocalPdf(previewAttachment);
@@ -1025,8 +1138,6 @@ export const AgentComposer = memo(function AgentComposer({
           hasContextPill: Boolean(contextPill),
           hasDiffs: Boolean(hasDiffs),
           running,
-          canSendWhileRunning,
-          canQueueWhileRunning,
         })
       ),
     [
@@ -1041,8 +1152,6 @@ export const AgentComposer = memo(function AgentComposer({
       contextPill,
       hasDiffs,
       running,
-      canSendWhileRunning,
-      canQueueWhileRunning,
     ]
   );
 
@@ -1257,12 +1366,15 @@ export const AgentComposer = memo(function AgentComposer({
           return true;
         }
         if (options?.ifEmpty && readText().trim()) return false;
+        if (options?.attachments?.length) {
+          attachmentUploads.addUploadedFiles(options.attachments);
+        }
         setText(draftText);
         setTimeout(() => inputRef.current?.focus(), 50);
         return true;
       };
     }
-  }, [injectDraftRef, readText, draftOwnerKey, appendAnswer, setText]);
+  }, [injectDraftRef, readText, draftOwnerKey, appendAnswer, setText, attachmentUploads]);
 
   const handleSend = useCallback(async () => {
     const trimmed = text.trim();
@@ -1311,8 +1423,7 @@ export const AgentComposer = memo(function AgentComposer({
         ...captured,
         isCurrent: () => attachmentSendGuard.owns(token) && captured.isCurrent(),
       };
-      const delivery = running ? deliveryMode : undefined;
-      setPendingAttachmentSend({ request: captured, token, delivery });
+      setPendingAttachmentSend({ request: captured, token, running });
       setSending(true);
       return settleAfter(
         async () => {
@@ -1323,8 +1434,7 @@ export const AgentComposer = memo(function AgentComposer({
             () => {
               setText((current) => (current.trim() === trimmed ? '' : current));
               attachmentUploads.clearAttachments();
-            },
-            delivery
+            }
           );
           if (result === 'upload-failed') {
             showToast({
@@ -1374,8 +1484,7 @@ export const AgentComposer = memo(function AgentComposer({
         }
         const accepted = await onSend(
           trimmed,
-          uploadedFilePaths.length > 0 ? uploadedFilePaths : undefined,
-          running ? deliveryMode : undefined
+          uploadedFilePaths.length > 0 ? uploadedFilePaths : undefined
         );
         // `void` from a caller that does not report is taken as accepted, which
         // is the behaviour every other composer in this app has.
@@ -1404,7 +1513,6 @@ export const AgentComposer = memo(function AgentComposer({
     showToast,
     t,
     running,
-    deliveryMode,
     commands,
     skills,
     onRunCommand,
@@ -1458,6 +1566,19 @@ export const AgentComposer = memo(function AgentComposer({
           testID: `agent-composer-inbox-queue-${item.id}`,
         });
       }
+      if (onEditInboxItem) {
+        items.push({
+          id: 'edit',
+          label: t`Edit`,
+          Icon: EditIcon,
+          onPress: () => {
+            setInboxMenuId(null);
+            setInboxOpen(false);
+            onEditInboxItem(item);
+          },
+          testID: `agent-composer-inbox-edit-${item.id}`,
+        });
+      }
       if (onCancelInboxItem) {
         items.push({
           id: 'cancel',
@@ -1473,7 +1594,7 @@ export const AgentComposer = memo(function AgentComposer({
       }
       return items;
     },
-    [onSetInboxDelivery, onCancelInboxItem, t]
+    [onSetInboxDelivery, onEditInboxItem, onCancelInboxItem, t]
   );
 
   // Resolve available agents (workspace agents + defaults)
@@ -2161,22 +2282,13 @@ export const AgentComposer = memo(function AgentComposer({
                     style={styles.actionRowScroll}>
                     {/* All-sessions button (icon only) */}
                     {chipIds.has('sessions') ? (
-                      <PressableScale
-                        testID="agent-composer-sessions-btn"
+                      <SessionAgentButton
+                        agentKind={agentKind}
+                        running={running}
+                        chromeGlass={chromeGlass}
+                        chromeText={chromeText}
                         onPress={onOpenSessionsSheet}
-                        accessibilityRole="button"
-                        accessibilityLabel={t`All sessions`}
-                        style={[
-                          styles.actionBtn,
-                          { borderRadius: profile.chrome.roundControl },
-                          { backgroundColor: surfaceBackground(chromeGlass) },
-                        ]}>
-                        {agentKind && agentMarkKind(agentKind) ? (
-                          <AgentMark kind={agentKind} size={16} color={chromeText} />
-                        ) : (
-                          <StackIcon size={16} color={chromeText} />
-                        )}
-                      </PressableScale>
+                      />
                     ) : null}
 
                     {/* Quick Agent Mode Popover Button */}
@@ -2315,59 +2427,6 @@ export const AgentComposer = memo(function AgentComposer({
                             : t`Tasks`}
                         </Text>
                         <DisclosureDownIcon size={12} color={theme.colors.textMuted} />
-                      </PressableScale>
-                    ) : null}
-
-                    {chipIds.has('delivery') ? (
-                      <PressableScale
-                        testID="agent-composer-delivery-btn"
-                        disabled={!canQueueWhileRunning || !canSteerWhileRunning}
-                        onPress={() => {
-                          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                          setDeliveryMode((prev) => (prev === 'steer' ? 'queue' : 'steer'));
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel={
-                          deliveryMode === 'steer'
-                            ? t`Delivery mode: Steer (real-time). Tap to switch to Queue.`
-                            : t`Delivery mode: Queue. Tap to switch to Steer.`
-                        }
-                        style={[
-                          styles.actionBtnWithLabel,
-                          { borderRadius: profile.chrome.roundControl },
-                          {
-                            backgroundColor: surfaceBackground(
-                              deliveryMode === 'steer'
-                                ? withAlpha(theme.colors.warning, 0.2)
-                                : withAlpha(theme.colors.primary, 0.2)
-                            ),
-                            borderColor: 'transparent',
-                            borderWidth: 1,
-                          },
-                        ]}>
-                        {deliveryMode === 'steer' ? (
-                          <>
-                            <QuickActionIcon size={13} color={theme.colors.warning} />
-                            <Text
-                              variant="caption"
-                              weight="bold"
-                              color={theme.colors.warning}
-                              style={styles.actionBtnLabel}>
-                              <Trans>Steer</Trans>
-                            </Text>
-                          </>
-                        ) : (
-                          <>
-                            <InboxIcon size={13} color={theme.colors.primary} />
-                            <Text
-                              variant="caption"
-                              weight="bold"
-                              color={theme.colors.primary}
-                              style={styles.actionBtnLabel}>
-                              <Trans>Queue</Trans>
-                            </Text>
-                          </>
-                        )}
                       </PressableScale>
                     ) : null}
 
@@ -2547,9 +2606,7 @@ export const AgentComposer = memo(function AgentComposer({
                   <Text variant="caption" color={theme.colors.textMuted} style={styles.noticeText}>
                     {attachmentUploads.uploading ? (
                       <Trans>Waiting for uploads to finish…</Trans>
-                    ) : pendingAttachmentSend?.delivery === 'queue' ? (
-                      <Trans>Requesting queued delivery…</Trans>
-                    ) : pendingAttachmentSend?.delivery === 'steer' ? (
+                    ) : pendingAttachmentSend?.running ? (
                       <Trans>Submitting follow-up…</Trans>
                     ) : (
                       <Trans>Sending attachment message…</Trans>
@@ -2651,11 +2708,7 @@ export const AgentComposer = memo(function AgentComposer({
                       ? (interactionBlockedReason ?? t`Send message`)
                       : !promptAllowed
                         ? t`Waiting for the current turn to end`
-                        : running
-                          ? deliveryMode === 'steer'
-                            ? t`Steer running agent`
-                            : t`Queue message for agent`
-                          : t`Send message`,
+                        : t`Send message`,
                     armed:
                       (Boolean(text.trim()) || attachmentUploads.attachments.length > 0) &&
                       !sending &&

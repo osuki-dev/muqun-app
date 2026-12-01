@@ -135,12 +135,17 @@ function task(overrides: Partial<TaskView>): TaskView {
 }
 
 describe('what Send does', () => {
-  test('running delivery preserves the choice and rejects unsupported modes', () => {
+  test('running delivery omits default override, preserves explicit choice, and rejects unsupported modes', () => {
     const input = {
       target: SESSION,
       live: { status: 'busy' as const },
       features: { inbox: true, steering: true },
     };
+    expect(homeThreadSendPlan(input)).toEqual({
+      kind: 'session',
+      sessionId: SESSION.sessionId,
+      asid: SESSION.asid,
+    });
     expect(homeThreadSendPlan({ ...input, delivery: 'queue' })).toMatchObject({
       kind: 'session',
       delivery: 'queue',
@@ -149,9 +154,11 @@ describe('what Send does', () => {
       kind: 'session',
       delivery: 'steer',
     });
-    expect(
-      homeThreadSendPlan({ ...input, features: { inbox: true, steering: false } })
-    ).toMatchObject({ kind: 'session', delivery: 'queue' });
+    expect(homeThreadSendPlan({ ...input, features: { inbox: true, steering: false } })).toEqual({
+      kind: 'session',
+      sessionId: SESSION.sessionId,
+      asid: SESSION.asid,
+    });
     expect(
       homeThreadSendPlan({
         ...input,
@@ -184,14 +191,14 @@ describe('what Send does', () => {
     ).toEqual({ kind: 'session', sessionId: 'herdr', asid: 'ses_1' });
   });
 
-  test('a running session is steered where the agent can take it, refused where it cannot', () => {
+  test('a running session follows native delivery where the agent accepts follow-ups, refused where it cannot', () => {
     expect(
       homeThreadSendPlan({
         target: SESSION,
         live: { status: 'busy' },
         features: { inbox: false, steering: true },
       })
-    ).toMatchObject({ kind: 'session', delivery: 'steer' });
+    ).toEqual({ kind: 'session', sessionId: SESSION.sessionId, asid: SESSION.asid });
     expect(
       homeThreadSendPlan({ target: SESSION, live: { status: 'busy' }, features: NO_FEATURES })
     ).toEqual({ kind: 'busy' });

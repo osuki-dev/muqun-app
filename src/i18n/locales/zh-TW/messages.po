@@ -2733,14 +2733,6 @@ msgstr "正在刪除工作階段…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "仍無法確認是否送達。重新傳送前，請檢查這台電腦上的對話"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "傳送模式：排隊。點擊切換為即時插話"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "傳送模式：即時插話。點擊切換為排隊"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2937,6 +2929,10 @@ msgstr "拖曳旋轉 · 雙指縮放 · 點選選取"
 #: src/components/settings-servers.tsx
 msgid "Each device holds its own token for {0}."
 msgstr "每台裝置各自持有 {0} 的權杖"
+
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "編輯"
 
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
@@ -5498,10 +5494,6 @@ msgid "Queue"
 msgstr "排隊"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "為代理加入排隊訊息"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
 #: src/components/agent-queued-deck.tsx
 msgid "Queued"
@@ -5866,10 +5858,6 @@ msgstr "請求失敗"
 #: src/components/agent-permission-card.tsx
 msgid "Requested permissions"
 msgstr "要求的權限"
-
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "正在請求排隊投遞…"
 
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
@@ -6934,14 +6922,6 @@ msgstr "暫時無法取得狀態"
 msgid "Status unknown"
 msgstr "狀態未知"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "插話"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "對執行中的代理進行插話指導"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "第 {position} 步，共 {count} 步"
@@ -7591,10 +7571,6 @@ msgstr "主題"
 #: src/components/agent-workbench.tsx
 msgid "There is no rollback waiting to be applied."
 msgstr "沒有等待套用的回溯"
-
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "正在思考…"
 
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
@@ -8417,10 +8393,6 @@ msgstr "正在等待上傳完成…"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for you in the terminal"
 msgstr "正在終端機中等待你"
-
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "正在等待你的回答"
 
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"

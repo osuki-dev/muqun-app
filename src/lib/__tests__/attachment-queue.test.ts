@@ -14,6 +14,7 @@ import {
   removeEntry,
   requeue,
   stageFiles,
+  stageUploadedFiles,
   startableIds,
   uploadedPaths,
   type PendingAttachment,
@@ -370,5 +371,27 @@ describe('destination binding', () => {
       { commandId: 'set' },
     ])
       expect(sameAttachmentDestination(here, { ...here, ...change })).toBe(false);
+  });
+
+  test('stageUploadedFiles restores done remote paths without re-uploading and deduplicates', () => {
+    const first = stageUploadedFiles(
+      [],
+      [
+        { remotePath: '/uploads/a.png', name: 'a.png', mime: 'image/png' },
+        { remotePath: '/uploads/a.png', name: 'a.png', mime: 'image/png' },
+        { remotePath: '/uploads/b.pdf', name: 'b.pdf', mime: 'application/pdf' },
+      ],
+      here
+    );
+    expect(first).toHaveLength(2);
+    expect(first.map((entry) => entry.status)).toEqual(['done', 'done']);
+    expect(isBusy(first)).toBe(false);
+    expect(startableIds(first)).toEqual([]);
+    expect(uploadedPaths(first)).toEqual(['/uploads/a.png', '/uploads/b.pdf']);
+
+    const repeated = stageUploadedFiles(first, [
+      { remotePath: '/uploads/b.pdf', name: 'b.pdf', mime: 'application/pdf' },
+    ]);
+    expect(repeated).toBe(first);
   });
 });
