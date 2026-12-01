@@ -268,7 +268,7 @@ import {
   type CompactionActivity,
 } from '@/lib/agent-compaction';
 import type { AgentAttachmentSendRequest } from '@/lib/agent-attachment-send';
-import { windowStartForSnapshot } from '@/lib/agent-timeline-window';
+import { earlierWindowStart, windowStartForSnapshot } from '@/lib/agent-timeline-window';
 import { createAgentStreamBatch } from '@/lib/agent-stream-batch';
 import { useAgentSessionState } from '@/stores/agent-session-state';
 import { useAgentPermissionStore } from '@/stores/agent-permissions';
@@ -2343,7 +2343,13 @@ export const AgentWorkbench = memo(function AgentWorkbench({
               if (mode === 'enter' && follow.getSnapshot().atBottom) {
                 // Publish the new dataset and its window together; otherwise the list
                 // briefly sees the previous session's offset against the new rows.
-                const nextWindow = Math.max(0, timeline.length - HISTORY_PAGE_SIZE);
+                const nextWindow = windowStartForSnapshot(
+                  [],
+                  0,
+                  timeline,
+                  HISTORY_PAGE_SIZE,
+                  transcriptStore.getState()?.grouping ?? true
+                );
                 windowStartRef.current = nextWindow;
                 if (!sameTimeline(transcriptStore.getState().timeline, timeline))
                   setTimeline(timeline, nextWindow);
@@ -2357,7 +2363,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
                   transcriptStore.getState().timeline,
                   windowStartRef.current,
                   timeline,
-                  HISTORY_PAGE_SIZE
+                  HISTORY_PAGE_SIZE,
+                  transcriptStore.getState()?.grouping ?? true
                 );
                 windowStartRef.current = nextWindow;
                 if (!sameTimeline(transcriptStore.getState().timeline, timeline))
@@ -5130,7 +5137,10 @@ export const AgentWorkbench = memo(function AgentWorkbench({
   const handleLoadEarlier = useCallback(() => {
     if (windowStart > 0) {
       setLoadingEarlier(true);
-      setWindowStart((prev) => Math.max(0, prev - HISTORY_PAGE_SIZE));
+      setWindowStart((prev) => {
+        const state = transcriptStore.getState();
+        return earlierWindowStart(state.timeline, prev, HISTORY_PAGE_SIZE, state.grouping);
+      });
       return;
     }
     if (!activeAsid || earlierExhausted || !supportsRemoteEarlier || historyPagingRef.current)
@@ -5181,6 +5191,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     setTimeline,
     supportsRemoteEarlier,
     readPreparationSource,
+    transcriptStore,
     windowStart,
   ]);
 

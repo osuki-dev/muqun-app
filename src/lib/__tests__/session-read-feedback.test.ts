@@ -4,6 +4,7 @@ import { AgentEntryPreviews } from '../agent-entry-preview';
 import { runInNewContext } from 'node:vm';
 import { productionSource, transpile, walk } from '../../test-support/production-source';
 import { classifyAgentSessionGone } from '../agent-request-error';
+import { windowStartForSnapshot } from '../agent-timeline-window';
 import { recoverWith, rethrow, settleAfter } from '../compiler-safe-control-flow';
 import { isPreparingSessionHistory, SessionReadFeedback } from '../session-read-feedback';
 
@@ -153,6 +154,7 @@ function reader() {
     setCompaction: () => {},
     setStagedRevert: () => {},
     replaceAgentTranscript: () => false,
+    windowStartForSnapshot,
     readRuntime: () => undefined,
     permissionReplies: { replace: () => [] },
     readAutoPermission: () => ({ owner: null, enabled: false }),
