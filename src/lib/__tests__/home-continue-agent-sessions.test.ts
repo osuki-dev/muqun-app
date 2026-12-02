@@ -85,19 +85,9 @@ test('the listing keeps the N most recently updated root sessions, newest first'
 test('gateway sessions join Continue as agent-session rows ranked by their update time', () => {
   const rows = homeContinueEntries({
     ...base,
-    recents: [
-      {
-        key: 'ssh',
-        title: 'Box',
-        atMs: 500,
-        target: { kind: 'ssh-host', hostId: 'box' },
-      },
-    ],
-    hostIds: ['box'],
     gatewaySessions: snapshot([session('a', 900), session('b', 100, { status: 'busy' })]),
   });
-  // Recency alone: the connection shortcut visited at 500 sits between them.
-  expect(rows.map((row) => row.title)).toEqual(['Session a', 'Box', 'Session b']);
+  expect(rows.map((row) => row.title)).toEqual(['Session a', 'Session b']);
   expect(rows[0].destination).toEqual({
     type: 'agent-session',
     target: {
@@ -109,7 +99,7 @@ test('gateway sessions join Continue as agent-session rows ranked by their updat
       agentId: 'deepseek',
     },
   });
-  expect(rows[2].observation).toMatchObject({ kind: 'agent-session', status: 'busy' });
+  expect(rows[1].observation).toMatchObject({ kind: 'agent-session', status: 'busy' });
 });
 
 test('a gateway session a recent already points at is that recent, not a second row', () => {
@@ -187,11 +177,8 @@ test('mixed session sources are one list in recency order, ties by kind', () => 
       session('zero-listed', 0, { agentId: 'codex' }),
     ]),
   });
+  // Terminal and SSH recents are not sessions and never become rows.
   expect(rows.map((row) => [row.title, row.atMs])).toEqual([
-    ['OpenCode terminal', 1_000],
-    // At the same instant a terminal sits before a connection shortcut.
-    ['Codex terminal', 900],
-    ['ssh', 900],
     ['updated-recent', 80],
     ['Session listed', 80],
     ['visited-recent', 70],
@@ -202,8 +189,8 @@ test('mixed session sources are one list in recency order, ties by kind', () => 
     ['Session zero-listed', 0],
     ['Codex', 0],
   ]);
-  expect(rows[6].observation).toBeUndefined();
-  expect(rows[7].observation).toMatchObject({ status: 'unknown', observedAtMs: 1 });
+  expect(rows[3].observation).toBeUndefined();
+  expect(rows[4].observation).toMatchObject({ status: 'unknown', observedAtMs: 1 });
   expect(rows.at(-1)?.destination.type).toBe('pane');
   expect(rows.at(-1)?.observation?.kind).toBe('gateway-agent');
 });
@@ -402,7 +389,7 @@ test('a session and the pane the gateway says it runs in collapse to the session
         checkedAtMs: 1,
         agents: [
           { id: 'cc', paneId: 'p-cc', name: 'Claude Code', hasAgent: true, status: 'working' },
-          { id: 'other', paneId: 'p-other', name: 'zsh', hasAgent: false, status: 'idle' },
+          { id: 'other', paneId: 'p-other', name: 'Codex', hasAgent: true, status: 'idle' },
         ],
       },
     },
@@ -419,29 +406,11 @@ test('a session and the pane the gateway says it runs in collapse to the session
     ]),
   });
   // The visited pane row and the pane's own inventory row are both the
-  // session's work; the unrelated pane keeps its row.
+  // session's work; the unrelated agent pane keeps its row.
   expect(rows.map((row) => [row.title, row.destination.type])).toEqual([
     ['Session cc-session', 'agent-session'],
-    ['zsh', 'pane'],
+    ['Codex', 'pane'],
   ]);
-});
-
-test('two unrelated rows keep recency order whatever their kinds', () => {
-  const rows = homeContinueEntries({
-    ...base,
-    hostIds: ['box'],
-    recents: [
-      { key: 'ssh', title: 'Box', atMs: 300, target: { kind: 'ssh-host', hostId: 'box' } },
-      {
-        key: 'shell',
-        title: 'Shell',
-        atMs: 100,
-        target: { kind: 'gateway-terminal', serverId: 'desk', sessionId: 'dev', paneId: 'p-shell' },
-      },
-    ],
-    gatewaySessions: snapshot([session('mid', 200)]),
-  });
-  expect(rows.map((row) => row.title)).toEqual(['Box', 'Session mid', 'Shell']);
 });
 
 test("the gateway's terminal provenance rides into the Continue snapshot", () => {
@@ -478,7 +447,7 @@ test('an agent terminal binding cannot hide a same-ID pane in another or unknown
           sessionId,
           checkedAtMs: 1,
           agents: [
-            { id: 'cc', paneId: 'p-cc', name: 'Other shell', hasAgent: false, status: 'idle' },
+            { id: 'cc', paneId: 'p-cc', name: 'Other agent', hasAgent: true, status: 'idle' },
           ],
         },
       },

@@ -36,14 +36,25 @@ const SIZE = 36;
  * back through `/api/uploads` and a local or `data:` URI is shown directly.
  * Anything else is a compact file chip.
  */
-export function AttachmentThumbnailRow({ entries }: { entries: readonly ThumbnailEntry[] }) {
+export function AttachmentThumbnailRow({
+  entries,
+  size = SIZE,
+  maxVisible,
+}: {
+  entries: readonly ThumbnailEntry[];
+  size?: number;
+  maxVisible?: number;
+}) {
   const theme = useThemeTokens();
   // The same raised fill as the composer's attachment strip, through the slider.
   const surfaceBackground = useSurfaceBackground();
   if (entries.length === 0) return null;
+  const shown = maxVisible && entries.length > maxVisible ? entries.slice(0, maxVisible) : entries;
+  const overflow = entries.length - shown.length;
+  const radius = size <= 28 ? 6 : 8;
   return (
-    <View style={styles.row}>
-      {entries.map((entry) =>
+    <View style={[styles.row, maxVisible ? styles.inlineRow : null]}>
+      {shown.map((entry) =>
         entry.asset ? (
           <GatewayImageThumbnail
             key={entry.key}
@@ -52,15 +63,36 @@ export function AttachmentThumbnailRow({ entries }: { entries: readonly Thumbnai
             compact
             style={[
               styles.tile,
-              { backgroundColor: surfaceBackground(theme.colors.surfaceRaised) },
+              {
+                width: size,
+                height: size,
+                borderRadius: radius,
+                backgroundColor: surfaceBackground(theme.colors.surfaceRaised),
+              },
             ]}
           />
         ) : entry.image ? (
-          <ThumbnailImage key={entry.key} entry={entry} />
+          <ThumbnailImage key={entry.key} entry={entry} size={size} radius={radius} />
         ) : (
-          <FileChip key={entry.key} name={entry.name} />
+          <FileChip key={entry.key} name={entry.name} height={size} radius={radius} />
         )
       )}
+      {overflow > 0 ? (
+        <View
+          style={[
+            styles.overflowTile,
+            {
+              minWidth: size,
+              height: size,
+              borderRadius: radius,
+              backgroundColor: surfaceBackground(theme.colors.surfaceRaised),
+            },
+          ]}>
+          <Text variant="caption" weight="semibold" color={theme.colors.textMuted}>
+            {`+${overflow}`}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -72,7 +104,15 @@ function directSource(uri: string): AssetImageSource | null {
   return upload ? uploadImageSource(upload) : null;
 }
 
-function ThumbnailImage({ entry }: { entry: ThumbnailEntry }) {
+function ThumbnailImage({
+  entry,
+  size,
+  radius,
+}: {
+  entry: ThumbnailEntry;
+  size: number;
+  radius: number;
+}) {
   const theme = useThemeTokens();
   const surfaceBackground = useSurfaceBackground();
   const upload = /^[a-z][a-z0-9+.-]*:/i.test(entry.uri) ? null : uploadNameFromPath(entry.uri);
@@ -92,7 +132,15 @@ function ThumbnailImage({ entry }: { entry: ThumbnailEntry }) {
       accessible
       accessibilityRole="image"
       accessibilityLabel={entry.name}
-      style={[styles.tile, { backgroundColor: surfaceBackground(theme.colors.surfaceRaised) }]}>
+      style={[
+        styles.tile,
+        {
+          width: size,
+          height: size,
+          borderRadius: radius,
+          backgroundColor: surfaceBackground(theme.colors.surfaceRaised),
+        },
+      ]}>
       {source && !failed ? (
         <Image
           source={source}
@@ -103,18 +151,26 @@ function ThumbnailImage({ entry }: { entry: ThumbnailEntry }) {
         />
       ) : (
         <Animated.View entering={fadeIn('micro')}>
-          <PhotoFileIcon size={16} color={theme.colors.textMuted} />
+          <PhotoFileIcon size={size <= 28 ? 13 : 16} color={theme.colors.textMuted} />
         </Animated.View>
       )}
     </View>
   );
 }
 
-function FileChip({ name }: { name: string }) {
+function FileChip({ name, height, radius }: { name: string; height: number; radius: number }) {
   const theme = useThemeTokens();
   const surfaceBackground = useSurfaceBackground();
   return (
-    <View style={[styles.chip, { backgroundColor: surfaceBackground(theme.colors.surfaceRaised) }]}>
+    <View
+      style={[
+        styles.chip,
+        {
+          height,
+          borderRadius: radius,
+          backgroundColor: surfaceBackground(theme.colors.surfaceRaised),
+        },
+      ]}>
       <DocumentIcon size={12} color={theme.colors.primary} />
       <Text variant="caption" color={theme.colors.text} numberOfLines={1} style={styles.chipName}>
         {name}
@@ -125,12 +181,19 @@ function FileChip({ name }: { name: string }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: 6 },
+  inlineRow: { flexWrap: 'nowrap', flexShrink: 0, gap: 4 },
   tile: {
     width: SIZE,
     height: SIZE,
     borderRadius: 8,
     borderCurve: 'continuous',
     overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  overflowTile: {
+    paddingHorizontal: 5,
+    borderCurve: 'continuous',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -2261,8 +2261,6 @@ export function HomeComposerDock({
       inputTestID="home-composer-input"
       sendTestID="home-composer-send"
       running={threadSession !== undefined && (threadStatus === 'busy' || threadStatus === 'retry')}
-      canQueueWhileRunning={threadFeatures.inbox}
-      canSteerWhileRunning={threadFeatures.extra.promptSteering === true}
       canSendWhileRunning={threadFeatures.inbox || threadFeatures.extra.promptSteering === true}
       disabled={target.kind === 'none'}
       interactionBlockedReason={offlineReason}
@@ -2348,13 +2346,7 @@ export function HomeComposerDock({
       selectedModel={selectedModel}
       modelName={modelName}
       canPickMode={canPickMode && !terminalAgent}
-      // A follow-up takes files where its own conversation does: a session by
-      // its agent's `attachments`, a pane as paths in the line.
-      canAttach={
-        thread?.kind === 'session'
-          ? threadFeatures.attachments
-          : thread?.kind === 'pane' || Boolean(terminalAgent) || features.attachments
-      }
+      canAttach
       attachmentTargetId={targetId}
       bottomInset={bottomInset}
       topInset={topInset}

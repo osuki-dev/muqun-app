@@ -43,8 +43,10 @@ msgstr "[modelo]"
 msgid "[pr number]"
 msgstr "[número de pr]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, one {# adjunto} other {# adjuntos}}"
 
@@ -92,11 +94,6 @@ msgstr "{0, plural, one {# minuto} other {# minutos}}"
 #: src/components/diff-rows.tsx
 msgid "{0, plural, one {# more line} other {# more lines}}"
 msgstr "{0, plural, one {# línea más} other {# líneas más}}"
-
-#. placeholder {0}: entries.length
-#: src/components/agent-message-block.tsx
-msgid "{0, plural, one {# operation} other {# operations}}"
-msgstr "{0, plural, one {# operación} other {# operaciones}}"
 
 #. placeholder {0}: need.count
 #: src/components/home-stage/stage-needs-card.tsx
@@ -327,6 +324,10 @@ msgstr "{backgroundCount} en ejecución en segundo plano"
 msgid "{behind} behind"
 msgstr "{behind} por detrás"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "{calls, plural, one {# tool call} other {# tool calls}}"
+msgstr "{calls, plural, one {# llamada a herramienta} other {# llamadas a herramientas}}"
+
 #: src/components/agent-assignment-bar.tsx
 msgid "{commandName} · sending to"
 msgstr "{commandName} · enviando a"
@@ -363,6 +364,10 @@ msgstr "{done} de {0} hechas"
 #: src/app/settings-stage-diagnostics.tsx
 msgid "{dpr} of the device's {device}"
 msgstr "{dpr} de {device} del dispositivo"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "{failed} failed"
+msgstr "{failed} fallidas"
 
 #: src/components/settings-fleet-peers.tsx
 msgid "{from} still lists an older {name}. Remove that entry on {from}."
@@ -1263,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "Cancelar edición de {0}"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "Cancelar mensaje en cola"
 
@@ -1305,6 +1311,10 @@ msgstr "Configuración de captura modificada"
 #: src/components/pane-history-sheet.tsx
 msgid "Capture restarted"
 msgstr "Captura reiniciada"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Changed"
+msgstr "Cambiado"
 
 #: src/i18n/labels.ts
 msgctxt "git change group"
@@ -1596,6 +1606,10 @@ msgstr "Contraer {0}"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "Contraer el mensaje de continuación del objetivo"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "Contraer mensajes en cola"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2719,14 +2733,6 @@ msgstr "Eliminando sesión…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "La entrega sigue sin confirmarse. Revisa las conversaciones de este equipo antes de volver a enviar"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "Modo de entrega: Cola. Toca para cambiar a Intervenir (Steer)"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "Modo de entrega: Intervenir (Steer). Toca para cambiar a Cola"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2924,6 +2930,10 @@ msgstr "Arrastra para girar · Pellizca para ampliar · Toca para seleccionar"
 msgid "Each device holds its own token for {0}."
 msgstr "Cada dispositivo guarda su propio token para {0}"
 
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "Editar"
+
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
 #: src/components/settings-servers.tsx
@@ -2936,6 +2946,7 @@ msgid "Edit a file"
 msgstr "Editar un archivo"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "Editar mensaje en cola"
 
@@ -3043,6 +3054,10 @@ msgstr "Expandir {0}"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "Expandir el mensaje de continuación del objetivo"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "Expandir mensajes en cola"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -3397,6 +3412,10 @@ msgstr "Grupo"
 #: src/components/session-map.tsx
 msgid "Group {0}. Long press for actions."
 msgstr "Grupo {0}. Mantén pulsado para ver acciones"
+
+#: src/components/settings-terminal.tsx
+msgid "Group tool calls"
+msgstr "Agrupar llamadas a herramientas"
 
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
@@ -4198,6 +4217,10 @@ msgstr "Muqun Gateway está en marcha, pero no puede conectar con Herdr en su eq
 msgid "Muqun Gateway is running, but it cannot reach the {backend} backend on its computer"
 msgstr "Muqun Gateway está en marcha, pero no puede conectar con el backend {backend} en su equipo"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Muqun Gateway is running, but its terminal is not responding yet"
+msgstr "Muqun Gateway está en marcha, pero su terminal aún no responde"
+
 #: src/components/settings-font-sheet.tsx
 msgid "Muqun has no fonts of its own. Add one and it is kept on this device."
 msgstr "Muqun no trae fuentes propias. La que añadas se guarda en este dispositivo"
@@ -4350,6 +4373,7 @@ msgstr "Más reciente"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "Siguiente"
 
@@ -5470,11 +5494,8 @@ msgid "Queue"
 msgstr "Cola"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "Poner mensaje en cola para el agente"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "En cola"
 
@@ -5492,6 +5513,7 @@ msgid "Queued when checked"
 msgstr "En cola al consultar"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "En cola: {summary}"
 
@@ -5837,10 +5859,6 @@ msgstr "La solicitud falló"
 msgid "Requested permissions"
 msgstr "Permisos solicitados"
 
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "Solicitando el envío a la cola…"
-
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
 msgstr "Se pide al abrir la app y después de 30 segundos en segundo plano"
@@ -6035,6 +6053,10 @@ msgstr "Se revertirá hasta aquí"
 #: src/components/simfarm-stage.tsx
 msgid "Rotate simulator"
 msgstr "Girar simulador"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Run"
+msgstr "Ejecutar"
 
 #: src/i18n/labels.ts
 msgid "Run a command"
@@ -6338,6 +6360,7 @@ msgstr "Enviar mensaje"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "Enviar ahora"
 
@@ -6358,6 +6381,7 @@ msgid "Sending attachment message…"
 msgstr "Enviando mensaje con archivos adjuntos…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "Se enviará a continuación: {summary}"
 
@@ -6590,6 +6614,10 @@ msgstr "Mostrar la lista de ordenadores"
 #: src/components/editor-controls.tsx
 msgid "Show the editor keyboard"
 msgstr "Mostrar el teclado del editor"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Show the first failed call"
+msgstr "Mostrar la primera llamada fallida"
 
 #: src/components/agent-tool-card.tsx
 msgid "Show the rest of this output"
@@ -6894,14 +6922,6 @@ msgstr "Estado no disponible"
 msgid "Status unknown"
 msgstr "Estado desconocido"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "Intervenir"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "Intervenir en tiempo real en el agente en ejecución"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "Paso {position} de {count}"
@@ -7038,6 +7058,12 @@ msgstr "Cambiar de proyecto"
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "Cambiar de proyecto: {displayWorkspaceName}"
 
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "Cambiar mensaje en cola ({0} de {1})"
+
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
 msgid "Switch to {0}"
@@ -7135,6 +7161,7 @@ msgstr "Opciones de tarea"
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
+#: src/components/agent-tool-group-line.tsx
 #: src/components/home-computer-cards.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/server-tasks-sheet.tsx
@@ -7164,6 +7191,7 @@ msgstr "Archivos temporales"
 #: src/components/settings-server-capabilities.tsx
 #: src/components/task-row.tsx
 #: src/i18n/labels.ts
+#: src/lib/terminal-backend-copy.ts
 msgid "Terminal"
 msgstr "Terminal"
 
@@ -7544,10 +7572,6 @@ msgstr "Temas"
 msgid "There is no rollback waiting to be applied."
 msgstr "No hay ninguna reversión esperando a aplicarse"
 
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "Pensando…"
-
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
 msgstr "Esta actividad no incluye ningún resultado"
@@ -7822,6 +7846,7 @@ msgid "This workspace has no groups yet."
 msgstr "Este espacio de trabajo aún no tiene grupos"
 
 #: src/components/agent-reasoning-block.tsx
+#: src/components/agent-tool-group-line.tsx
 msgid "Thought"
 msgstr "Pensamiento"
 
@@ -7875,6 +7900,10 @@ msgstr "Herramienta"
 #: src/components/tool-call-detail-sheet.tsx
 msgid "Tool call"
 msgstr "Llamada de herramienta"
+
+#: src/components/settings-terminal.tsx
+msgid "Tool calls between two messages fold into one line that shows the latest call; tap it for the full list."
+msgstr "Las llamadas a herramientas entre dos mensajes se agrupan en una línea que muestra la última; tócala para ver la lista completa"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Toolchains"
@@ -8240,8 +8269,8 @@ msgid "Use system font"
 msgstr "Usar la fuente del sistema"
 
 #: src/components/session-map.tsx
-msgid "Use the {name} session, {kind}"
-msgstr "Usar la sesión {name}, {kind}"
+msgid "Use the {name} session"
+msgstr "Usar la sesión {name}"
 
 #: src/components/theme-link-import.tsx
 msgid "Use the repository URL, then enter its branch and theme file below"
@@ -8316,6 +8345,10 @@ msgstr "Voz a texto desactivada"
 msgid "Wait"
 msgstr "Esperar"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Wait a moment, then tap Retry"
+msgstr "Espera un momento y toca Reintentar"
+
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Wait for {duration}"
 msgstr "Esperar {duration}"
@@ -8327,6 +8360,10 @@ msgstr "Esperar tarea"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "Espera a que termine el turno antes de elegir un modelo"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Waiting for approval"
+msgstr "Esperando aprobación"
 
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Waiting for completion…"
@@ -8357,15 +8394,12 @@ msgstr "Esperando a que terminen las subidas…"
 msgid "Waiting for you in the terminal"
 msgstr "Te espera en el terminal"
 
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "Esperando tu respuesta"
-
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"
 msgstr "Esperando tu respuesta"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "En espera de envío"
 
@@ -8398,6 +8432,7 @@ msgstr "¿Qué ordenador?"
 msgid "While you were away"
 msgstr "Mientras no estabas"
 
+#: src/components/agent-tool-group-line.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/home-stage/stage-subtitle.tsx
 #: src/i18n/labels.ts

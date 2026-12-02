@@ -1,5 +1,8 @@
 import type { TimelineItem, TimelineRole } from './agent-session';
 
+/** Stable row key for the transcript's collapsible queued-prompt deck. */
+export const INBOX_GROUP_KEY = 'grp_inbox';
+
 /**
  * One rendered message: the timeline's flat per-part items grouped back into
  * the shape OpenCode's own UI renders — a message owns its parts, so the
@@ -12,6 +15,16 @@ export interface TimelineRenderGroup {
   items: TimelineItem[];
   /** The timeline item directly before this group, for tool-output dedup. */
   prevItem?: TimelineItem;
+  /**
+   * A run of the agent's activity between two messages (see
+   * `timelineItemClass`), folded under one line when it holds more than one call.
+   */
+  fold?: true;
+  /**
+   * Prompts waiting in the session inbox, folded into a single stacked deck at
+   * the tail of the transcript instead of piling up as full-height rows.
+   */
+  queuedDeck?: true;
 }
 
 /**

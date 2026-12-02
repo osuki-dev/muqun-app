@@ -43,8 +43,10 @@ msgstr "[โมเดล]"
 msgid "[pr number]"
 msgstr "[หมายเลขพูลรีเควสต์]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, other {ไฟล์แนบ # รายการ}}"
 
@@ -92,11 +94,6 @@ msgstr "{0, plural, other {# นาที}}"
 #: src/components/diff-rows.tsx
 msgid "{0, plural, one {# more line} other {# more lines}}"
 msgstr "{0, plural, other {อีก # บรรทัด}}"
-
-#. placeholder {0}: entries.length
-#: src/components/agent-message-block.tsx
-msgid "{0, plural, one {# operation} other {# operations}}"
-msgstr "{0, plural, other {การทำงาน # รายการ}}"
 
 #. placeholder {0}: need.count
 #: src/components/home-stage/stage-needs-card.tsx
@@ -327,6 +324,10 @@ msgstr "กำลังทำงานเบื้องหลัง {background
 msgid "{behind} behind"
 msgstr "ตามหลัง {behind}"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "{calls, plural, one {# tool call} other {# tool calls}}"
+msgstr "{calls, plural, other {การเรียกใช้เครื่องมือ # ครั้ง}}"
+
 #: src/components/agent-assignment-bar.tsx
 msgid "{commandName} · sending to"
 msgstr "{commandName} · กำลังส่งไปยัง"
@@ -363,6 +364,10 @@ msgstr "เสร็จ {done} จาก {0}"
 #: src/app/settings-stage-diagnostics.tsx
 msgid "{dpr} of the device's {device}"
 msgstr "{dpr} จาก {device} ของอุปกรณ์"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "{failed} failed"
+msgstr "ล้มเหลว {failed}"
 
 #: src/components/settings-fleet-peers.tsx
 msgid "{from} still lists an older {name}. Remove that entry on {from}."
@@ -1263,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "ยกเลิกการแก้ไข {0}"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "ยกเลิกข้อความในคิว"
 
@@ -1305,6 +1311,10 @@ msgstr "เปลี่ยนการตั้งค่าการบันท
 #: src/components/pane-history-sheet.tsx
 msgid "Capture restarted"
 msgstr "เริ่มการบันทึกใหม่แล้ว"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Changed"
+msgstr "เปลี่ยนแล้ว"
 
 #: src/i18n/labels.ts
 msgctxt "git change group"
@@ -1596,6 +1606,10 @@ msgstr "ยุบ {0}"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "ย่อข้อความดำเนินเป้าหมายต่อ"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "ยุบข้อความในคิว"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2719,14 +2733,6 @@ msgstr "กำลังลบเซสชัน…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "ยังยืนยันการส่งไม่ได้ โปรดตรวจสอบการสนทนาบนคอมพิวเตอร์นี้ก่อนส่งอีกครั้ง"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "โหมดการส่ง: เข้าคิว แตะเพื่อเปลี่ยนเป็นการแทรกแซง (Steer)"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "โหมดการส่ง: แทรกแซงแบบเรียลไทม์ (Steer) แตะเพื่อเปลี่ยนเป็นการเข้าคิว"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2924,6 +2930,10 @@ msgstr "ลากเพื่อหมุน · ใช้สองนิ้ว�
 msgid "Each device holds its own token for {0}."
 msgstr "แต่ละอุปกรณ์มีโทเค็นสำหรับ {0} ของตัวเอง"
 
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "แก้ไข"
+
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
 #: src/components/settings-servers.tsx
@@ -2936,6 +2946,7 @@ msgid "Edit a file"
 msgstr "แก้ไขไฟล์"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "แก้ไขข้อความในคิว"
 
@@ -3043,6 +3054,10 @@ msgstr "ขยาย {0}"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "ขยายข้อความดำเนินเป้าหมายต่อ"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "ขยายข้อความในคิว"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -3397,6 +3412,10 @@ msgstr "กลุ่ม"
 #: src/components/session-map.tsx
 msgid "Group {0}. Long press for actions."
 msgstr "กลุ่ม {0} กดค้างเพื่อดูการทำงาน"
+
+#: src/components/settings-terminal.tsx
+msgid "Group tool calls"
+msgstr "จัดกลุ่มการเรียกใช้เครื่องมือ"
 
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
@@ -4198,6 +4217,10 @@ msgstr "Muqun Gateway ทำงานอยู่ แต่เชื่อมต
 msgid "Muqun Gateway is running, but it cannot reach the {backend} backend on its computer"
 msgstr "Muqun Gateway ทำงานอยู่ แต่เชื่อมต่อแบ็กเอนด์ {backend} บนคอมพิวเตอร์ของมันไม่ได้"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Muqun Gateway is running, but its terminal is not responding yet"
+msgstr "Muqun Gateway กำลังทำงาน แต่เทอร์มินัลยังไม่ตอบสนอง"
+
 #: src/components/settings-font-sheet.tsx
 msgid "Muqun has no fonts of its own. Add one and it is kept on this device."
 msgstr "Muqun ไม่มีฟอนต์ของตัวเอง ฟอนต์ที่คุณเพิ่มจะถูกเก็บไว้ในเครื่องนี้"
@@ -4350,6 +4373,7 @@ msgstr "ใหม่กว่า"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "ถัดไป"
 
@@ -5470,11 +5494,8 @@ msgid "Queue"
 msgstr "เข้าคิว"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "จัดคิวข้อความสำหรับเอเจนต์"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "อยู่ในคิว"
 
@@ -5492,6 +5513,7 @@ msgid "Queued when checked"
 msgstr "อยู่ในคิวเมื่อตรวจสอบ"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "อยู่ในคิว: {summary}"
 
@@ -5837,10 +5859,6 @@ msgstr "คำขอไม่สำเร็จ"
 msgid "Requested permissions"
 msgstr "สิทธิ์ที่ร้องขอ"
 
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "กำลังขอส่งข้อความเข้าคิว…"
-
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
 msgstr "ต้องยืนยันเมื่อเปิดแอปและหลังอยู่เบื้องหลัง 30 วินาที"
@@ -6035,6 +6053,10 @@ msgstr "ย้อนกลับถึงตรงนี้"
 #: src/components/simfarm-stage.tsx
 msgid "Rotate simulator"
 msgstr "หมุนเครื่องจำลอง"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Run"
+msgstr "เรียกใช้"
 
 #: src/i18n/labels.ts
 msgid "Run a command"
@@ -6338,6 +6360,7 @@ msgstr "ส่งข้อความ"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "ส่งเดี๋ยวนี้"
 
@@ -6358,6 +6381,7 @@ msgid "Sending attachment message…"
 msgstr "กำลังส่งข้อความพร้อมไฟล์แนบ…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "จะส่งถัดไป: {summary}"
 
@@ -6590,6 +6614,10 @@ msgstr "แสดงรายการคอมพิวเตอร์"
 #: src/components/editor-controls.tsx
 msgid "Show the editor keyboard"
 msgstr "แสดงแป้นพิมพ์ตัวแก้ไข"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Show the first failed call"
+msgstr "แสดงการเรียกที่ล้มเหลวครั้งแรก"
 
 #: src/components/agent-tool-card.tsx
 msgid "Show the rest of this output"
@@ -6894,14 +6922,6 @@ msgstr "สถานะไม่พร้อมใช้งาน"
 msgid "Status unknown"
 msgstr "ไม่ทราบสถานะ"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "แทรกแซง"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "แทรกแซงเอเจนต์ที่กำลังทำงานแบบเรียลไทม์"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "ขั้นตอนที่ {position} จาก {count}"
@@ -7038,6 +7058,12 @@ msgstr "สลับโปรเจกต์"
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "สลับโปรเจกต์: {displayWorkspaceName}"
 
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "สลับข้อความในคิว ({0} จาก {1})"
+
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
 msgid "Switch to {0}"
@@ -7135,6 +7161,7 @@ msgstr "ตัวเลือกงาน"
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
+#: src/components/agent-tool-group-line.tsx
 #: src/components/home-computer-cards.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/server-tasks-sheet.tsx
@@ -7164,6 +7191,7 @@ msgstr "ไฟล์ชั่วคราว"
 #: src/components/settings-server-capabilities.tsx
 #: src/components/task-row.tsx
 #: src/i18n/labels.ts
+#: src/lib/terminal-backend-copy.ts
 msgid "Terminal"
 msgstr "เทอร์มินัล"
 
@@ -7544,10 +7572,6 @@ msgstr "ธีม"
 msgid "There is no rollback waiting to be applied."
 msgstr "ไม่มีการย้อนกลับที่รอนำไปใช้"
 
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "กำลังคิด…"
-
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
 msgstr "กิจกรรมนี้ไม่มีผลลัพธ์แนบมา"
@@ -7822,6 +7846,7 @@ msgid "This workspace has no groups yet."
 msgstr "พื้นที่ทำงานนี้ยังไม่มีกลุ่ม"
 
 #: src/components/agent-reasoning-block.tsx
+#: src/components/agent-tool-group-line.tsx
 msgid "Thought"
 msgstr "ความคิด"
 
@@ -7875,6 +7900,10 @@ msgstr "เครื่องมือ"
 #: src/components/tool-call-detail-sheet.tsx
 msgid "Tool call"
 msgstr "การเรียกใช้เครื่องมือ"
+
+#: src/components/settings-terminal.tsx
+msgid "Tool calls between two messages fold into one line that shows the latest call; tap it for the full list."
+msgstr "การเรียกใช้เครื่องมือระหว่างสองข้อความจะรวมเป็นบรรทัดเดียวที่แสดงการเรียกล่าสุด แตะเพื่อดูรายการทั้งหมด"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Toolchains"
@@ -8240,8 +8269,8 @@ msgid "Use system font"
 msgstr "ใช้ฟอนต์ระบบ"
 
 #: src/components/session-map.tsx
-msgid "Use the {name} session, {kind}"
-msgstr "ใช้เซสชัน {name} {kind}"
+msgid "Use the {name} session"
+msgstr "ใช้เซสชัน {name}"
 
 #: src/components/theme-link-import.tsx
 msgid "Use the repository URL, then enter its branch and theme file below"
@@ -8316,6 +8345,10 @@ msgstr "ปิดการแปลงเสียงเป็นข้อคว
 msgid "Wait"
 msgstr "รอ"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Wait a moment, then tap Retry"
+msgstr "รอสักครู่ แล้วแตะลองอีกครั้ง"
+
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Wait for {duration}"
 msgstr "รอ {duration}"
@@ -8327,6 +8360,10 @@ msgstr "รองาน"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "รอให้จบรอบก่อนเลือกโมเดล"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Waiting for approval"
+msgstr "รอการอนุมัติ"
 
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Waiting for completion…"
@@ -8357,15 +8394,12 @@ msgstr "กำลังรอให้อัปโหลดเสร็จ…"
 msgid "Waiting for you in the terminal"
 msgstr "รอคุณอยู่ในเทอร์มินัล"
 
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "กำลังรอคำตอบของคุณ"
-
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"
 msgstr "รอข้อมูลจากคุณ"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "รอส่ง"
 
@@ -8398,6 +8432,7 @@ msgstr "ใช้คอมพิวเตอร์เครื่องไหน
 msgid "While you were away"
 msgstr "ขณะที่คุณไม่อยู่"
 
+#: src/components/agent-tool-group-line.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/home-stage/stage-subtitle.tsx
 #: src/i18n/labels.ts

@@ -43,8 +43,10 @@ msgstr "[模型]"
 msgid "[pr number]"
 msgstr "[PR 编号]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, other {# 个附件}}"
 
@@ -92,11 +94,6 @@ msgstr "{0, plural, other {# 分钟}}"
 #: src/components/diff-rows.tsx
 msgid "{0, plural, one {# more line} other {# more lines}}"
 msgstr "{0, plural, other {还有 # 行}}"
-
-#. placeholder {0}: entries.length
-#: src/components/agent-message-block.tsx
-msgid "{0, plural, one {# operation} other {# operations}}"
-msgstr "{0, plural, other {# 项工具操作}}"
 
 #. placeholder {0}: need.count
 #: src/components/home-stage/stage-needs-card.tsx
@@ -327,6 +324,10 @@ msgstr "{backgroundCount} 个正在后台运行"
 msgid "{behind} behind"
 msgstr "落后 {behind}"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "{calls, plural, one {# tool call} other {# tool calls}}"
+msgstr "{calls, plural, other {# 次工具调用}}"
+
 #: src/components/agent-assignment-bar.tsx
 msgid "{commandName} · sending to"
 msgstr "{commandName}·发送给"
@@ -363,6 +364,10 @@ msgstr "已完成 {done}/{0}"
 #: src/app/settings-stage-diagnostics.tsx
 msgid "{dpr} of the device's {device}"
 msgstr "{dpr}（设备为 {device}）"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "{failed} failed"
+msgstr "{failed} 个失败"
 
 #: src/components/settings-fleet-peers.tsx
 msgid "{from} still lists an older {name}. Remove that entry on {from}."
@@ -1263,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "取消编辑 {0}"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "取消排队消息"
 
@@ -1305,6 +1311,10 @@ msgstr "采集设置已变更"
 #: src/components/pane-history-sheet.tsx
 msgid "Capture restarted"
 msgstr "采集已重新开始"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Changed"
+msgstr "已更改"
 
 #: src/i18n/labels.ts
 msgctxt "git change group"
@@ -1596,6 +1606,10 @@ msgstr "收起 {0}"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "收起目标续接消息"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "收起排队消息"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2719,14 +2733,6 @@ msgstr "正在删除会话…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "仍无法确认是否送达。重新发送前，请检查这台电脑上的会话"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "发送模式：排队。点击切换为实时插话"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "发送模式：实时插话。点击切换为排队"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2924,6 +2930,10 @@ msgstr "拖动旋转 · 双指缩放 · 轻点选择"
 msgid "Each device holds its own token for {0}."
 msgstr "每台设备各自持有 {0} 的令牌"
 
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "编辑"
+
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
 #: src/components/settings-servers.tsx
@@ -2936,6 +2946,7 @@ msgid "Edit a file"
 msgstr "编辑文件"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "编辑排队消息"
 
@@ -3043,6 +3054,10 @@ msgstr "展开 {0}"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "展开目标续接消息"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "展开排队消息"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -3397,6 +3412,10 @@ msgstr "分组"
 #: src/components/session-map.tsx
 msgid "Group {0}. Long press for actions."
 msgstr "分组 {0}。长按显示操作"
+
+#: src/components/settings-terminal.tsx
+msgid "Group tool calls"
+msgstr "合并工具调用"
 
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
@@ -4198,6 +4217,10 @@ msgstr "Muqun Gateway 正在运行，但连不上它所在电脑上的 Herdr"
 msgid "Muqun Gateway is running, but it cannot reach the {backend} backend on its computer"
 msgstr "Muqun Gateway 正在运行，但连不上它所在电脑上的 {backend} 后端"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Muqun Gateway is running, but its terminal is not responding yet"
+msgstr "Muqun Gateway 正在运行，但它的终端暂时没有响应"
+
 #: src/components/settings-font-sheet.tsx
 msgid "Muqun has no fonts of its own. Add one and it is kept on this device."
 msgstr "Muqun 自己不提供字体。添加后会保存在本机"
@@ -4350,6 +4373,7 @@ msgstr "较新"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "下一步"
 
@@ -5470,11 +5494,8 @@ msgid "Queue"
 msgstr "排队"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "为智能体加入排队消息"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "排队中"
 
@@ -5492,6 +5513,7 @@ msgid "Queued when checked"
 msgstr "查询时排队中"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "排队中：{summary}"
 
@@ -5837,10 +5859,6 @@ msgstr "请求失败"
 msgid "Requested permissions"
 msgstr "请求的权限"
 
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "正在请求排队投递…"
-
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
 msgstr "启动时，以及在后台超过 30 秒后都会要求验证"
@@ -6035,6 +6053,10 @@ msgstr "将回滚到这里"
 #: src/components/simfarm-stage.tsx
 msgid "Rotate simulator"
 msgstr "旋转模拟器"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Run"
+msgstr "运行"
 
 #: src/i18n/labels.ts
 msgid "Run a command"
@@ -6338,6 +6360,7 @@ msgstr "发送消息"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "立即发送"
 
@@ -6358,6 +6381,7 @@ msgid "Sending attachment message…"
 msgstr "正在发送附件消息…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "下一个发送：{summary}"
 
@@ -6590,6 +6614,10 @@ msgstr "显示电脑列表"
 #: src/components/editor-controls.tsx
 msgid "Show the editor keyboard"
 msgstr "显示编辑器键盘"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Show the first failed call"
+msgstr "查看第一个失败的调用"
 
 #: src/components/agent-tool-card.tsx
 msgid "Show the rest of this output"
@@ -6894,14 +6922,6 @@ msgstr "暂时无法获取状态"
 msgid "Status unknown"
 msgstr "状态未知"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "插话"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "对运行中的智能体进行插话指导"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "第 {position} 步，共 {count} 步"
@@ -7038,6 +7058,12 @@ msgstr "切换项目"
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "切换项目：{displayWorkspaceName}"
 
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "切换排队消息（第 {0}/{1} 条）"
+
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
 msgid "Switch to {0}"
@@ -7135,6 +7161,7 @@ msgstr "任务参数"
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
+#: src/components/agent-tool-group-line.tsx
 #: src/components/home-computer-cards.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/server-tasks-sheet.tsx
@@ -7164,6 +7191,7 @@ msgstr "临时文件"
 #: src/components/settings-server-capabilities.tsx
 #: src/components/task-row.tsx
 #: src/i18n/labels.ts
+#: src/lib/terminal-backend-copy.ts
 msgid "Terminal"
 msgstr "终端"
 
@@ -7544,10 +7572,6 @@ msgstr "主题"
 msgid "There is no rollback waiting to be applied."
 msgstr "没有等待应用的回滚"
 
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "正在思考…"
-
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
 msgstr "此活动记录未附带结果"
@@ -7822,6 +7846,7 @@ msgid "This workspace has no groups yet."
 msgstr "这个工作区还没有分组"
 
 #: src/components/agent-reasoning-block.tsx
+#: src/components/agent-tool-group-line.tsx
 msgid "Thought"
 msgstr "思考过程"
 
@@ -7875,6 +7900,10 @@ msgstr "工具"
 #: src/components/tool-call-detail-sheet.tsx
 msgid "Tool call"
 msgstr "工具调用"
+
+#: src/components/settings-terminal.tsx
+msgid "Tool calls between two messages fold into one line that shows the latest call; tap it for the full list."
+msgstr "两条消息之间的工具调用合并为一行，显示最新的调用；轻点可展开完整列表"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Toolchains"
@@ -8240,8 +8269,8 @@ msgid "Use system font"
 msgstr "使用系统字体"
 
 #: src/components/session-map.tsx
-msgid "Use the {name} session, {kind}"
-msgstr "使用会话 {name}，{kind}"
+msgid "Use the {name} session"
+msgstr "使用会话 {name}"
 
 #: src/components/theme-link-import.tsx
 msgid "Use the repository URL, then enter its branch and theme file below"
@@ -8316,6 +8345,10 @@ msgstr "已关闭语音转文字"
 msgid "Wait"
 msgstr "等待"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Wait a moment, then tap Retry"
+msgstr "请稍等片刻，然后轻点“重试”"
+
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Wait for {duration}"
 msgstr "等待 {duration}"
@@ -8327,6 +8360,10 @@ msgstr "等待任务"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "请等待本轮结束后再选择模型"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Waiting for approval"
+msgstr "等待确认审批"
 
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Waiting for completion…"
@@ -8357,15 +8394,12 @@ msgstr "正在等待上传完成…"
 msgid "Waiting for you in the terminal"
 msgstr "正在终端中等待你"
 
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "正在等待你的回答"
-
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"
 msgstr "等待你的输入"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "等待发送"
 
@@ -8398,6 +8432,7 @@ msgstr "由哪台电脑汇总？"
 msgid "While you were away"
 msgstr "离开期间"
 
+#: src/components/agent-tool-group-line.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/home-stage/stage-subtitle.tsx
 #: src/i18n/labels.ts

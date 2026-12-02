@@ -144,6 +144,8 @@ export interface AgentToolCardProps {
   /** The whole call in its own sheet, offered inside expanded content. */
   onOpenDetail?: () => void;
   onExpand?: (header: ViewInstance) => ToolExpansionIntent | undefined;
+  /** Mount open and bring this call into view (a group's failure badge). */
+  reveal?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -468,6 +470,7 @@ export const AgentToolCard = memo(function AgentToolCard({
   onOpenFullDiff,
   onOpenDetail,
   onExpand,
+  reveal = false,
   stopped: turnStopped = false,
 }: AgentToolCardProps) {
   const { t, i18n } = useLingui();
@@ -1009,6 +1012,8 @@ export const AgentToolCard = memo(function AgentToolCard({
           ? { onOpenDetail }
           : {})}
       onExpand={onExpand}
+      defaultExpanded={reveal}
+      revealOnMount={reveal}
       chips={muqun ? undefined : chips}
       actions={actions}
       // Every rich result mounts only after disclosure, including images and diffs.

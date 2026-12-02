@@ -43,8 +43,10 @@ msgstr "[mô hình]"
 msgid "[pr number]"
 msgstr "[số pr]"
 
+#. placeholder {0}: activeThumbs.length
 #. placeholder {0}: files.length
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "{0, plural, one {# attachment} other {# attachments}}"
 msgstr "{0, plural, other {# tệp đính kèm}}"
 
@@ -92,11 +94,6 @@ msgstr "{0, plural, other {# phút}}"
 #: src/components/diff-rows.tsx
 msgid "{0, plural, one {# more line} other {# more lines}}"
 msgstr "{0, plural, other {còn # dòng nữa}}"
-
-#. placeholder {0}: entries.length
-#: src/components/agent-message-block.tsx
-msgid "{0, plural, one {# operation} other {# operations}}"
-msgstr "{0, plural, other {# thao tác}}"
 
 #. placeholder {0}: need.count
 #: src/components/home-stage/stage-needs-card.tsx
@@ -327,6 +324,10 @@ msgstr "{backgroundCount} đang chạy nền"
 msgid "{behind} behind"
 msgstr "đi sau {behind}"
 
+#: src/components/agent-tool-group-line.tsx
+msgid "{calls, plural, one {# tool call} other {# tool calls}}"
+msgstr "{calls, plural, other {# lệnh gọi công cụ}}"
+
 #: src/components/agent-assignment-bar.tsx
 msgid "{commandName} · sending to"
 msgstr "{commandName} · đang gửi đến"
@@ -363,6 +364,10 @@ msgstr "Xong {done} trên {0}"
 #: src/app/settings-stage-diagnostics.tsx
 msgid "{dpr} of the device's {device}"
 msgstr "{dpr} trên {device} của thiết bị"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "{failed} failed"
+msgstr "{failed} thất bại"
 
 #: src/components/settings-fleet-peers.tsx
 msgid "{from} still lists an older {name}. Remove that entry on {from}."
@@ -1263,6 +1268,7 @@ msgid "Cancel editing {0}"
 msgstr "Hủy chỉnh sửa {0}"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Cancel queued message"
 msgstr "Hủy tin nhắn đang chờ"
 
@@ -1305,6 +1311,10 @@ msgstr "Đã thay đổi cài đặt ghi lại"
 #: src/components/pane-history-sheet.tsx
 msgid "Capture restarted"
 msgstr "Đã bắt đầu ghi lại từ đầu"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Changed"
+msgstr "Đã thay đổi"
 
 #: src/i18n/labels.ts
 msgctxt "git change group"
@@ -1596,6 +1606,10 @@ msgstr "Thu gọn {0}"
 #: src/components/agent-message-block.tsx
 msgid "Collapse goal continuation"
 msgstr "Thu gọn tin nhắn tiếp tục mục tiêu"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Collapse queued messages"
+msgstr "Thu gọn tin nhắn đang chờ"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Collapse reasoning"
@@ -2719,14 +2733,6 @@ msgstr "Đang xóa phiên…"
 msgid "Delivery is still unconfirmed. Check this computer's conversations before sending again."
 msgstr "Vẫn chưa xác nhận đã gửi. Hãy kiểm tra các cuộc trò chuyện trên máy tính này trước khi gửi lại"
 
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Queue. Tap to switch to Steer."
-msgstr "Chế độ gửi: Xếp hàng. Chạm để chuyển sang Can thiệp (Steer)"
-
-#: src/components/agent-composer.tsx
-msgid "Delivery mode: Steer (real-time). Tap to switch to Queue."
-msgstr "Chế độ gửi: Can thiệp trực tiếp (Steer). Chạm để chuyển sang Xếp hàng"
-
 #: src/components/home-composer-dock.tsx
 #: src/components/server-terminal-workspace.tsx
 #: src/components/task-row.tsx
@@ -2924,6 +2930,10 @@ msgstr "Kéo để xoay · Chụm hai ngón để thu phóng · Chạm để ch�
 msgid "Each device holds its own token for {0}."
 msgstr "Mỗi thiết bị giữ token riêng cho {0}"
 
+#: src/components/agent-composer.tsx
+msgid "Edit"
+msgstr "Chỉnh sửa"
+
 #. placeholder {0}: record.label
 #. placeholder {0}: server.label
 #: src/components/settings-servers.tsx
@@ -2936,6 +2946,7 @@ msgid "Edit a file"
 msgstr "Sửa một tệp"
 
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Edit queued message"
 msgstr "Chỉnh sửa tin nhắn đang chờ"
 
@@ -3043,6 +3054,10 @@ msgstr "Mở rộng {0}"
 #: src/components/agent-message-block.tsx
 msgid "Expand goal continuation"
 msgstr "Mở rộng tin nhắn tiếp tục mục tiêu"
+
+#: src/components/agent-queued-deck.tsx
+msgid "Expand queued messages"
+msgstr "Mở rộng tin nhắn đang chờ"
 
 #: src/components/agent-reasoning-block.tsx
 msgid "Expand reasoning"
@@ -3397,6 +3412,10 @@ msgstr "Nhóm"
 #: src/components/session-map.tsx
 msgid "Group {0}. Long press for actions."
 msgstr "Nhóm {0}. Nhấn giữ để xem thao tác"
+
+#: src/components/settings-terminal.tsx
+msgid "Group tool calls"
+msgstr "Gộp các lệnh gọi công cụ"
 
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
@@ -4198,6 +4217,10 @@ msgstr "Muqun Gateway đang chạy nhưng không kết nối được tới Herd
 msgid "Muqun Gateway is running, but it cannot reach the {backend} backend on its computer"
 msgstr "Muqun Gateway đang chạy nhưng không kết nối được tới backend {backend} trên máy của nó"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Muqun Gateway is running, but its terminal is not responding yet"
+msgstr "Muqun Gateway đang chạy, nhưng terminal của nó chưa phản hồi"
+
 #: src/components/settings-font-sheet.tsx
 msgid "Muqun has no fonts of its own. Add one and it is kept on this device."
 msgstr "Muqun không có phông chữ riêng. Phông bạn thêm sẽ được giữ trên máy này"
@@ -4350,6 +4373,7 @@ msgstr "Mới hơn"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Next"
 msgstr "Tiếp theo"
 
@@ -5470,11 +5494,8 @@ msgid "Queue"
 msgstr "Xếp hàng"
 
 #: src/components/agent-composer.tsx
-msgid "Queue message for agent"
-msgstr "Xếp hàng tin nhắn cho tác nhân"
-
-#: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued"
 msgstr "Đang chờ"
 
@@ -5492,6 +5513,7 @@ msgid "Queued when checked"
 msgstr "Đang xếp hàng khi kiểm tra"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Queued: {summary}"
 msgstr "Đang xếp hàng: {summary}"
 
@@ -5837,10 +5859,6 @@ msgstr "Yêu cầu thất bại"
 msgid "Requested permissions"
 msgstr "Quyền được yêu cầu"
 
-#: src/components/agent-composer.tsx
-msgid "Requesting queued delivery…"
-msgstr "Đang yêu cầu đưa tin nhắn vào hàng đợi…"
-
 #: src/components/settings-security.tsx
 msgid "Required on launch and after 30 seconds in the background."
 msgstr "Yêu cầu khi khởi động và sau 30 giây ở nền"
@@ -6035,6 +6053,10 @@ msgstr "Hoàn tác đến đây"
 #: src/components/simfarm-stage.tsx
 msgid "Rotate simulator"
 msgstr "Xoay trình mô phỏng"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Run"
+msgstr "Chạy"
 
 #: src/i18n/labels.ts
 msgid "Run a command"
@@ -6338,6 +6360,7 @@ msgstr "Gửi tin nhắn"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-message-block.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Send now"
 msgstr "Gửi ngay"
 
@@ -6358,6 +6381,7 @@ msgid "Sending attachment message…"
 msgstr "Đang gửi tin nhắn có tệp đính kèm…"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Sending next: {summary}"
 msgstr "Gửi tiếp theo: {summary}"
 
@@ -6590,6 +6614,10 @@ msgstr "Hiện danh sách máy tính"
 #: src/components/editor-controls.tsx
 msgid "Show the editor keyboard"
 msgstr "Hiện bàn phím soạn thảo"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Show the first failed call"
+msgstr "Hiện lệnh gọi lỗi đầu tiên"
 
 #: src/components/agent-tool-card.tsx
 msgid "Show the rest of this output"
@@ -6894,14 +6922,6 @@ msgstr "Không lấy được trạng thái"
 msgid "Status unknown"
 msgstr "Chưa rõ trạng thái"
 
-#: src/components/agent-composer.tsx
-msgid "Steer"
-msgstr "Can thiệp"
-
-#: src/components/agent-composer.tsx
-msgid "Steer running agent"
-msgstr "Can thiệp vào tác nhân đang chạy theo thời gian thực"
-
 #: src/components/launch-intro.tsx
 msgid "Step {position} of {count}"
 msgstr "Bước {position} trên {count}"
@@ -7038,6 +7058,12 @@ msgstr "Chuyển dự án"
 msgid "Switch project: {displayWorkspaceName}"
 msgstr "Chuyển dự án: {displayWorkspaceName}"
 
+#. placeholder {0}: activeIndex + 1
+#. placeholder {1}: items.length
+#: src/components/agent-queued-deck.tsx
+msgid "Switch queued message ({0} of {1})"
+msgstr "Chuyển tin nhắn đang chờ ({0}/{1})"
+
 #. placeholder {0}: panelTitle(pane, paneAgent)
 #: src/components/server-terminal-workspace.tsx
 msgid "Switch to {0}"
@@ -7135,6 +7161,7 @@ msgstr "Tùy chọn tác vụ"
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
+#: src/components/agent-tool-group-line.tsx
 #: src/components/home-computer-cards.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/server-tasks-sheet.tsx
@@ -7164,6 +7191,7 @@ msgstr "Tệp tạm"
 #: src/components/settings-server-capabilities.tsx
 #: src/components/task-row.tsx
 #: src/i18n/labels.ts
+#: src/lib/terminal-backend-copy.ts
 msgid "Terminal"
 msgstr "Terminal"
 
@@ -7544,10 +7572,6 @@ msgstr "Chủ đề"
 msgid "There is no rollback waiting to be applied."
 msgstr "Không có thao tác hoàn tác nào đang chờ áp dụng"
 
-#: src/components/agent-workbench.tsx
-msgid "Thinking…"
-msgstr "Đang suy nghĩ…"
-
 #: src/components/agent-tool-card.tsx
 msgid "This activity has no result attached."
 msgstr "Hoạt động này không kèm theo kết quả"
@@ -7822,6 +7846,7 @@ msgid "This workspace has no groups yet."
 msgstr "Không gian làm việc này chưa có nhóm nào"
 
 #: src/components/agent-reasoning-block.tsx
+#: src/components/agent-tool-group-line.tsx
 msgid "Thought"
 msgstr "Suy nghĩ"
 
@@ -7875,6 +7900,10 @@ msgstr "Công cụ"
 #: src/components/tool-call-detail-sheet.tsx
 msgid "Tool call"
 msgstr "Lệnh gọi công cụ"
+
+#: src/components/settings-terminal.tsx
+msgid "Tool calls between two messages fold into one line that shows the latest call; tap it for the full list."
+msgstr "Các lệnh gọi công cụ giữa hai tin nhắn được gộp thành một dòng hiển thị lệnh gọi mới nhất; chạm để xem toàn bộ danh sách"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Toolchains"
@@ -8240,8 +8269,8 @@ msgid "Use system font"
 msgstr "Dùng phông hệ thống"
 
 #: src/components/session-map.tsx
-msgid "Use the {name} session, {kind}"
-msgstr "Dùng phiên {name}, {kind}"
+msgid "Use the {name} session"
+msgstr "Dùng phiên {name}"
 
 #: src/components/theme-link-import.tsx
 msgid "Use the repository URL, then enter its branch and theme file below"
@@ -8316,6 +8345,10 @@ msgstr "Đã tắt chuyển giọng nói thành văn bản"
 msgid "Wait"
 msgstr "Chờ"
 
+#: src/lib/terminal-backend-copy.ts
+msgid "Wait a moment, then tap Retry"
+msgstr "Chờ một lát rồi chạm Thử lại"
+
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Wait for {duration}"
 msgstr "Chờ {duration}"
@@ -8327,6 +8360,10 @@ msgstr "Chờ tác vụ"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "Đợi lượt kết thúc trước khi chọn mô hình"
+
+#: src/components/agent-tool-group-line.tsx
+msgid "Waiting for approval"
+msgstr "Đang chờ phê duyệt"
 
 #: src/components/agent-sleep-tool-body.tsx
 msgid "Waiting for completion…"
@@ -8357,15 +8394,12 @@ msgstr "Đang chờ tải lên xong…"
 msgid "Waiting for you in the terminal"
 msgstr "Đang chờ bạn trong terminal"
 
-#: src/components/agent-workbench.tsx
-msgid "Waiting for your answer"
-msgstr "Đang chờ bạn trả lời"
-
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Waiting for your input"
 msgstr "Đang chờ bạn nhập"
 
 #: src/components/agent-composer.tsx
+#: src/components/agent-queued-deck.tsx
 msgid "Waiting to send"
 msgstr "Chờ gửi"
 
@@ -8398,6 +8432,7 @@ msgstr "Dùng máy tính nào?"
 msgid "While you were away"
 msgstr "Khi bạn vắng mặt"
 
+#: src/components/agent-tool-group-line.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/home-stage/stage-subtitle.tsx
 #: src/i18n/labels.ts

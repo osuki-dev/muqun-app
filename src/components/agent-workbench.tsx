@@ -23,7 +23,6 @@ import {
   type AgentSessionAction,
   canSendAgentPrompt,
   canReplyAgentForm,
-  hasBlockingAgentForm,
   confirmedAgentModel,
   stagedAgentModelFor,
   type StagedAgentModel,
@@ -128,7 +127,10 @@ import {
   listAgentInbox,
   markAgentSessionViewed,
   cancelAgentInboxItem,
+  inboxItemRecallAttachments,
+  inboxItemText,
   setAgentInboxDelivery,
+  stripLeadingImagePlaceholders,
   clearAgentRevert,
   commitAgentRevert,
   revertAgentSession,
@@ -268,7 +270,7 @@ import {
   type CompactionActivity,
 } from '@/lib/agent-compaction';
 import type { AgentAttachmentSendRequest } from '@/lib/agent-attachment-send';
-import { windowStartForSnapshot } from '@/lib/agent-timeline-window';
+import { earlierWindowStart, windowStartForSnapshot } from '@/lib/agent-timeline-window';
 import { createAgentStreamBatch } from '@/lib/agent-stream-batch';
 import { useAgentSessionState } from '@/stores/agent-session-state';
 import { useAgentPermissionStore } from '@/stores/agent-permissions';
@@ -305,7 +307,6 @@ import { AgentPermissionCard } from './agent-permission-card';
 import { AgentFormCard } from './agent-form-card';
 import { AgentComposer, type DraftInjector } from './agent-composer';
 import { runningShellCount } from '@/components/agent-background-tray';
-import { ThinkingIndicator } from './agent-thinking-indicator';
 import { AGENT_TYPE } from '@/constants/agent-type';
 import {
   gatewayAuthHeaders,
@@ -2343,7 +2344,13 @@ export const AgentWorkbench = memo(function AgentWorkbench({
               if (mode === 'enter' && follow.getSnapshot().atBottom) {
                 // Publish the new dataset and its window together; otherwise the list
                 // briefly sees the previous session's offset against the new rows.
-                const nextWindow = Math.max(0, timeline.length - HISTORY_PAGE_SIZE);
+                const nextWindow = windowStartForSnapshot(
+                  [],
+                  0,
+                  timeline,
+                  HISTORY_PAGE_SIZE,
+                  transcriptStore.getState()?.grouping ?? true
+                );
                 windowStartRef.current = nextWindow;
                 if (!sameTimeline(transcriptStore.getState().timeline, timeline))
                   setTimeline(timeline, nextWindow);
@@ -2357,7 +2364,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
                   transcriptStore.getState().timeline,
                   windowStartRef.current,
                   timeline,
-                  HISTORY_PAGE_SIZE
+                  HISTORY_PAGE_SIZE,
+                  transcriptStore.getState()?.grouping ?? true
                 );
                 windowStartRef.current = nextWindow;
                 if (!sameTimeline(transcriptStore.getState().timeline, timeline))
@@ -3548,7 +3556,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       )
     )
       return false;
-    const promptDelivery = running ? (delivery ?? 'steer') : undefined;
+    const promptDelivery = running ? delivery : undefined;
     const sourceAsid = activeAsidRef.current;
     const stagedChoice = sourceAsid ? stagedModels[sourceAsid] : undefined;
     let directory = activeDirectoryRef.current ?? sessionInfo?.directory;
@@ -3642,9 +3650,15 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     // inside the create above, so closures below read this narrowed copy.
     const promptAsid = currentAsid;
 
-    const isQueued = promptDelivery === 'queue';
+    const nativeQueuesWhileRunning = running && agentFeatures.extra.promptSteering !== true;
+    const isQueued =
+      promptDelivery === 'queue' || (promptDelivery === undefined && nativeQueuesWhileRunning);
     const immediateText = !attachments?.length && !isQueued;
-    const optimistic = agentPromptUsesOptimisticRow(promptAgentId, attachments, promptDelivery);
+    const optimistic = agentPromptUsesOptimisticRow(
+      promptAgentId,
+      attachments,
+      isQueued ? 'queue' : promptDelivery
+    );
     const tempKey = `temp_usr_${Date.now()}`;
 
     if (optimistic) {
@@ -3729,7 +3743,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         // Read authoritative state after an unknown receipt. This neither
         // invents a canonical attachment row nor repeats the prompt.
         if (immediateText || unconfirmed) void loadSnapshot('silent');
-        if (unconfirmed && promptDelivery) void refreshInbox().catch(() => {});
+        if (unconfirmed && (promptDelivery || running)) void refreshInbox().catch(() => {});
         showToast({
           variant: 'danger',
           title: refused ? t`Message not sent` : t`Could not confirm submission`,
@@ -4842,16 +4856,45 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     [transcriptStore]
   );
 
-  /** Editing takes the prompt back into the draft, so the queued copy goes. */
+  const readInbox = useLatestReader(inbox);
+
+  /** Recall a queued inbox item (text and already-uploaded attachments) back to the composer. */
+  const recallInboxItem = useCallback(
+    (item: InboxItem, timelineItemId?: string) => {
+      const attachments = inboxItemRecallAttachments(item);
+      const rawText = inboxItemText(item);
+      const draftText = attachments.length > 0 ? stripLeadingImagePlaceholders(rawText) : rawText;
+      handleCancelInboxItem(item.id);
+      injectDraftRef.current?.(draftText, attachments.length > 0 ? { attachments } : undefined);
+      if (timelineItemId) {
+        setTimeline((prev) => prev.filter((it) => it.id !== timelineItemId));
+      }
+    },
+    [handleCancelInboxItem, setTimeline]
+  );
+
+  const handleEditInboxItem = useCallback(
+    (item: InboxItem) => {
+      recallInboxItem(item, `inbox_${item.id}`);
+    },
+    [recallInboxItem]
+  );
+
+  /** Editing takes the prompt (and any attachments) back into the draft, so the queued copy goes. */
   const handleEditQueuedItem = useCallback(
     (itemId: string, text: string) => {
       const inboxId = queuedInboxId(itemId);
+      const inboxItem = inboxId ? readInbox().find((entry) => entry.id === inboxId) : undefined;
+      if (inboxItem) {
+        recallInboxItem(inboxItem, itemId);
+        return;
+      }
       if (inboxId) handleCancelInboxItem(inboxId);
       else void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       injectDraftRef.current?.(text);
       setTimeline((prev) => prev.filter((it) => it.id !== itemId));
     },
-    [setTimeline, queuedInboxId, handleCancelInboxItem]
+    [setTimeline, queuedInboxId, readInbox, recallInboxItem, handleCancelInboxItem]
   );
 
   /**
@@ -5130,7 +5173,10 @@ export const AgentWorkbench = memo(function AgentWorkbench({
   const handleLoadEarlier = useCallback(() => {
     if (windowStart > 0) {
       setLoadingEarlier(true);
-      setWindowStart((prev) => Math.max(0, prev - HISTORY_PAGE_SIZE));
+      setWindowStart((prev) => {
+        const state = transcriptStore.getState();
+        return earlierWindowStart(state.timeline, prev, HISTORY_PAGE_SIZE, state.grouping);
+      });
       return;
     }
     if (!activeAsid || earlierExhausted || !supportsRemoteEarlier || historyPagingRef.current)
@@ -5181,6 +5227,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     setTimeline,
     supportsRemoteEarlier,
     readPreparationSource,
+    transcriptStore,
     windowStart,
   ]);
 
@@ -5411,21 +5458,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
   );
   const listFooter = useMemo(() => {
     const hasFormsOrPerms = footerPermissions.length > 0 || replyableForms.length > 0;
-    if (
-      !hasFormsOrPerms &&
-      !isRunning &&
-      !statusNotice &&
-      !externalRuntime &&
-      !sessionActivation.error
-    )
+    if (!hasFormsOrPerms && !statusNotice && !externalRuntime && !sessionActivation.error)
       return null;
-    /*
-      A turn blocked on a question is still `running`, and the footer said
-      "Thinking…" over a form whose only blocker was the reader. The agent is
-      not thinking; it is waiting, and saying so is what tells them the next
-      move is theirs.
-     */
-    const waitingOnReader = hasBlockingAgentForm(replyableForms);
     return (
       <View style={styles.footerContainer}>
         <AgentSessionActivationNotice
@@ -5443,27 +5477,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
             }
             onRefresh={supportsHistoryRefresh ? refreshHistory : undefined}
           />
-        ) : null}
-        {isRunning && !externalRuntime ? (
-          <View style={styles.thinkingRow}>
-            <View
-              style={[
-                styles.thinkingPill,
-                {
-                  borderRadius: profile.chrome.control,
-                  backgroundColor: surfaceBackground(theme.colors.surface),
-                },
-              ]}>
-              <ThinkingIndicator size={13} color={theme.colors.primary} />
-              <Text variant="caption" color={theme.colors.primary} weight="semibold">
-                {waitingOnReader ? (
-                  <Trans>Waiting for your answer</Trans>
-                ) : (
-                  <Trans>Thinking…</Trans>
-                )}
-              </Text>
-            </View>
-          </View>
         ) : null}
         {statusNotice ? (
           <PressableScale
@@ -5560,7 +5573,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     sessionActivation.retry,
     sessionActivation.retrying,
     handleQuestionDraftChange,
-    isRunning,
     statusNotice,
     externalRuntime,
     isOffline,
@@ -5574,7 +5586,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     scrollFooterAboveKeyboard,
     statusPlate,
     profile.chrome.control,
-    surfaceBackground,
     t,
     theme.colors,
   ]);
@@ -6483,8 +6494,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
             : undefined
         }
         canSendWhileRunning={agentFeatures.inbox || agentFeatures.extra.promptSteering === true}
-        canQueueWhileRunning={agentFeatures.inbox}
-        canSteerWhileRunning={agentFeatures.extra.promptSteering === true}
         canMentionFiles={agentFeatures.extra.fileMentions !== false}
         onTurnOffYolo={!loading && yoloMode ? handleToggleYoloMode : undefined}
         sessionStrip={rootStrip.nodes}
@@ -6526,7 +6535,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         onCreateNewSession={handleCreateNewSession}
         onOpenModeSheet={canPickMode ? openModeSheet : undefined}
         canPickMode={canPickMode}
-        canAttach={agentFeatures.attachments}
+        canAttach
         sessionLead={sessionLead}
         onOpenModelSheet={canPickModel ? openModelSheet : undefined}
         onOpenDiffSheet={openDiffSheet}
@@ -6540,6 +6549,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         onClientCommand={commandFromComposer}
         hiddenClientCommands={hiddenCommands}
         inbox={agentFeatures.inbox ? inbox : NO_INBOX}
+        onEditInboxItem={handleEditInboxItem}
         onCancelInboxItem={handleCancelInboxItem}
         onSetInboxDelivery={handleSetInboxDelivery}
         onPressTokens={openContextSheet}
@@ -6740,18 +6750,6 @@ const styles = StyleSheet.create({
   emptyNewBtnText: {
     fontWeight: '600',
     fontSize: AGENT_TYPE.meta.size,
-  },
-  thinkingRow: {
-    alignSelf: 'flex-start',
-    marginVertical: 4,
-  },
-  thinkingPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderCurve: 'continuous',
   },
   // Horizontal padding is `EMPTY_GUTTER` from the safe edges, set at render.
   emptyScrollWrapper: {

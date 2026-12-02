@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { inboxItemAttachments, parseInboxItem, type TimelineItem } from '../agent-protocol';
+import {
+  inboxItemAttachments,
+  inboxItemRecallAttachments,
+  parseInboxItem,
+  stripLeadingImagePlaceholders,
+  type TimelineItem,
+} from '../agent-protocol';
 import { agentPromptUsesOptimisticRow, inboxTimelineRows } from '../agent-timeline-upsert';
-import { createAgentTranscriptStore } from '@/stores/agent-transcript';
+import { createAgentTranscriptStore, resolveQueueActiveIndex } from '@/stores/agent-transcript';
 
 const UPLOAD = '/home/me/.local/share/muqun-gateway/uploads/photo-1.png';
 
@@ -103,6 +109,54 @@ describe('inboxItemAttachments', () => {
     expect(inboxItemAttachments(inbox('q_2', 'plain text'))).toEqual([]);
     expect(inboxItemAttachments(inbox('q_3', { text: 'x', files: 'nope' }))).toEqual([]);
   });
+
+  test('inboxItemRecallAttachments prefers host upload paths over rewritten API URLs and keeps assets', () => {
+    const original = '/api/agent-images/ai_0a/original';
+    const item = parseInboxItem({
+      id: 'inbox_recall',
+      sessionID: 'thr',
+      type: 'user',
+      delivery: 'queue',
+      payload: {
+        text: '[Image #1] [Image #2] Check both files',
+        files: [
+          {
+            uri: 'file:///home/me/.local/share/muqun-gateway/uploads/spec.pdf',
+            name: 'spec.pdf',
+            mime: 'application/pdf',
+          },
+          { uri: `file://${UPLOAD}`, name: 'shot.png', mime: 'image/png' },
+        ],
+      },
+      attachments: ['file:///home/me/.local/share/muqun-gateway/uploads/spec.pdf', original],
+      image_assets: [
+        {
+          src: original,
+          asset_id: 'ai_0a',
+          url: original,
+          mime: 'image/png',
+          thumbnail_url: '/api/agent-images/ai_0a/thumbnail',
+        },
+      ],
+    })!;
+    expect(inboxItemRecallAttachments(item)).toEqual([
+      {
+        remotePath: '/home/me/.local/share/muqun-gateway/uploads/spec.pdf',
+        name: 'spec.pdf',
+        mime: 'application/pdf',
+      },
+      {
+        remotePath: UPLOAD,
+        name: 'shot.png',
+        mime: 'image/png',
+        asset: item.image_assets![0],
+      },
+    ]);
+    expect(stripLeadingImagePlaceholders('[Image #1] [Image #2] Check both files')).toBe(
+      'Check both files'
+    );
+    expect(stripLeadingImagePlaceholders('[Image #1]')).toBe('');
+  });
 });
 
 describe('inboxTimelineRows', () => {
@@ -165,7 +219,7 @@ describe('inboxTimelineRows', () => {
     expect(store.getState().keys).toEqual([]);
   });
 
-  test('the transcript draws queued rows after the history and keeps streaming on history', () => {
+  test('the transcript folds queued prompts into one deck row after history and keeps streaming on history', () => {
     const store = createAgentTranscriptStore();
     const answer: TimelineItem = {
       id: 'answer',
@@ -178,10 +232,37 @@ describe('inboxTimelineRows', () => {
     };
     store.getState().setTimeline([answer]);
     store.getState().configure({ windowStart: 0, status: 'busy' });
-    store.getState().setInbox([inbox('msg_q', { text: 'next one' })]);
-    expect(store.getState().keys).toEqual(['grp_answer', 'grp_inbox_msg_q']);
+    const q1 = inbox('msg_1', { text: 'first follow-up' });
+    const q2 = inbox('msg_2', { text: 'second follow-up' }, 'steer');
+    const q3 = inbox('msg_3', { text: 'latest follow-up' });
+    store.getState().setInbox([q1, q2, q3]);
+    expect(store.getState().keys).toEqual(['grp_answer', 'grp_inbox']);
+    expect(store.getState().rows.grp_inbox?.queuedDeck).toBe(true);
+    expect(store.getState().rows.grp_inbox?.items).toHaveLength(3);
     expect(store.getState().streamingKey).toBe('grp_answer');
+
+    // Defaults to the latest queued item, then cycles through the stack on tap.
+    const items = () => store.getState().rows.grp_inbox?.items ?? [];
+    expect(resolveQueueActiveIndex(items(), store.getState().queueActiveId)).toBe(2);
+    store.getState().cycleQueueActive();
+    expect(resolveQueueActiveIndex(items(), store.getState().queueActiveId)).toBe(0);
+    store.getState().cycleQueueActive();
+    expect(resolveQueueActiveIndex(items(), store.getState().queueActiveId)).toBe(1);
+
+    // Cancelling the active middle item clamps smoothly to the remaining card at that slot.
+    store.getState().toggleQueueExpanded();
+    expect(store.getState().queueExpanded).toBe(true);
+    store.getState().setInbox([q1, q3]);
+    expect(resolveQueueActiveIndex(items(), store.getState().queueActiveId)).toBe(1);
+    expect(store.getState().queueExpanded).toBe(true);
+
+    // Dropping from multiple items down to one collapses the multi-item expansion,
+    // and emptying the queue resets deck state cleanly.
+    store.getState().setInbox([q3]);
+    expect(store.getState().keys).toEqual(['grp_answer', 'grp_inbox']);
+    expect(store.getState().queueExpanded).toBe(false);
     store.getState().setInbox([]);
     expect(store.getState().keys).toEqual(['grp_answer']);
+    expect(store.getState().queueActiveId).toBeUndefined();
   });
 });

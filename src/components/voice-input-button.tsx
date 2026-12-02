@@ -59,35 +59,11 @@ const LIVE_LINE_HEIGHT = 20;
 const LIVE_MAX_LINES = 3;
 
 /**
- * What a recording reports many times a second: the elapsed time and the
- * words so far. Held in a store rather than in `VoiceRecording`'s state, so a
+ * What a recording reports many times a second: the words so far. Held in a store rather than in `VoiceRecording`'s state, so a
  * clock tick or a new partial renders only the text that shows it -- not the
  * panel, its controls and its waveform around it.
  */
-type RecordingReadout = StoreApi<{ seconds: number; partial: string }>;
-
-function RecordingElapsed({
-  readout,
-  status,
-  compact,
-}: {
-  readout: RecordingReadout;
-  status: string;
-  compact: boolean;
-}) {
-  const theme = useThemeTokens();
-  const seconds = useStore(readout, (state) => state.seconds);
-  const elapsed = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-  return (
-    <Text
-      weight="regular"
-      color={theme.colors.textMuted}
-      style={[styles.elapsed, compact && styles.compactElapsed]}
-      accessibilityLabel={`${status} ${elapsed}`}>
-      {elapsed}
-    </Text>
-  );
-}
+type RecordingReadout = StoreApi<{ partial: string }>;
 
 function PartialText({
   readout,
@@ -131,12 +107,9 @@ const WORD =
 
 function LiveTranscript({
   readout,
-  fallback = '',
   onHeightChange,
 }: {
   readout: RecordingReadout;
-  /** Shown until the first words arrive. */
-  fallback?: string;
   onHeightChange?: (height: number) => void;
 }) {
   const partial = useStore(readout, (state) => state.partial);
@@ -147,7 +120,7 @@ function LiveTranscript({
   // scrolled up out of the subtitle, and the full text lands in the composer.
   const words = partial.match(WORD) ?? [];
   // Each word is its own Animated.Text, outside the theme's Text, so it takes
-  // the theme's face and colour here, as the fallback's Text does.
+  // the theme's face and colour here.
   const face = useMemo(
     () => ({
       ...resolveFontStyle(theme.fonts, theme.typeStyles.body.fontFamily, 'regular', {
@@ -174,7 +147,9 @@ function LiveTranscript({
       onContentSizeChange={(_, height) => {
         // A new line scrolls the subtitle up rather than cutting to it.
         if (following.current) scroll.current?.scrollToEnd({ animated: true });
-        onHeightChange?.(Math.ceil(Math.min(height, LIVE_MAX_LINES * LIVE_LINE_HEIGHT)));
+        onHeightChange?.(
+          partial ? Math.ceil(Math.min(height, LIVE_MAX_LINES * LIVE_LINE_HEIGHT)) : 0
+        );
       }}>
       {partial ? (
         <View
@@ -192,11 +167,7 @@ function LiveTranscript({
             )
           )}
         </View>
-      ) : (
-        <Text weight="regular" color={theme.colors.text} style={styles.liveText}>
-          {fallback}
-        </Text>
-      )}
+      ) : null}
     </ScrollView>
   );
 }
@@ -225,9 +196,7 @@ function VoiceRecording({
   // A press on Stop starts the hand-over to transcribing at once, rather than
   // when the recorder reports it.
   const [finishing, setFinishing] = useState(false);
-  const [readout] = useState<RecordingReadout>(() =>
-    createStore(() => ({ seconds: 0, partial: '' }))
-  );
+  const [readout] = useState<RecordingReadout>(() => createStore(() => ({ partial: '' })));
   const hasPartial = useStore(readout, (current) => current.partial.length > 0);
   const { fontScale } = useWindowDimensions();
   const [height, setHeight] = useState(0);
@@ -245,7 +214,6 @@ function VoiceRecording({
           const samples = meter.push(value, duration);
           // Raw: the waveform slides and eases between samples on the UI thread.
           if (samples) history.set(samples);
-          readout.setState({ seconds: Math.floor(duration) });
         },
         (text) => {
           if (text.trim()) latest().onText(text.trim());
@@ -387,19 +355,12 @@ function VoiceRecording({
       style={[styles.recording, compact && styles.compactRecording]}>
       {!error ? (
         <>
-          {recording && (
-            <Animated.View
-              entering={fadeIn('micro')}
-              exiting={fadeOut('micro')}
-              style={[styles.timer, compact && styles.compactTimer]}>
-              <RecordingElapsed readout={readout} status={status} compact={compact} />
-            </Animated.View>
-          )}
           <View
             testID={`voice-visual-${state === 'starting' ? 'idle' : state}`}
-            accessible={!recording}
-            accessibilityLabel={!recording ? status : undefined}
-            accessibilityLiveRegion={!recording ? 'polite' : undefined}
+            // The phase is spoken, not shown: the row keeps the composer's height.
+            accessible={!(recording && hasPartial)}
+            accessibilityLabel={status}
+            accessibilityLiveRegion="polite"
             style={[
               styles.pending,
               compact && styles.compactPending,
@@ -416,9 +377,11 @@ function VoiceRecording({
                 style={styles.realtimeField}>
                 <LiveTranscript
                   readout={readout}
-                  fallback={status}
                   onHeightChange={(textHeight) =>
-                    onHeightChange?.(textHeight + REALTIME_TOP_INSET + REALTIME_BOTTOM_INSET)
+                    // Only words grow the composer; starting to listen does not.
+                    onHeightChange?.(
+                      textHeight > 0 ? textHeight + REALTIME_TOP_INSET + REALTIME_BOTTOM_INSET : 0
+                    )
                   }
                 />
               </Animated.View>
@@ -639,10 +602,6 @@ const styles = StyleSheet.create({
   compactPendingActions: { top: 0, left: 2, right: 2 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { fontSize: 14, lineHeight: 20, flex: 1 },
-  elapsed: { fontSize: 12, fontVariant: ['tabular-nums'] },
-  timer: { position: 'absolute', top: 8, right: 16 },
-  compactTimer: { top: 0, right: 46 },
-  compactElapsed: { fontSize: 10 },
   transcriptArea: { alignSelf: 'stretch', height: 36, flexShrink: 1 },
   readout: {
     flex: 1,

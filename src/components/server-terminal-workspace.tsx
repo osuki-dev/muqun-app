@@ -327,7 +327,7 @@ import {
   terminalBackendState,
   type TerminalBackendState,
 } from '@/lib/terminal-backend-state';
-import { terminalBackendCopy } from '@/lib/terminal-backend-copy';
+import { terminalBackendCopy, terminalSessionLabel } from '@/lib/terminal-backend-copy';
 import {
   followLanding,
   initialSelection,
@@ -7136,7 +7136,7 @@ function TerminalBackendDown({
           key={backend.sessionId}
           style={styles.backendDownRow}
           accessible
-          accessibilityLabel={`${backend.label}, ${backend.kind}, ${
+          accessibilityLabel={`${terminalSessionLabel(backend.label, backend.kind)}, ${
             backend.connected ? t`Connected` : t`Not connected`
           }`}>
           <StatusDot
@@ -7145,7 +7145,7 @@ function TerminalBackendDown({
             size={7}
           />
           <Text variant="caption" color={theme.colors.textMuted}>
-            {backend.label === backend.kind ? backend.label : `${backend.label} · ${backend.kind}`}
+            {terminalSessionLabel(backend.label, backend.kind)}
           </Text>
         </View>
       ))}

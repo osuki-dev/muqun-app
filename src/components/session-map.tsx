@@ -75,6 +75,7 @@ import {
 } from '@/lib/session-map-operations';
 import { useGatewayConnectionStore } from '@/stores/gateway-connection';
 import { recoverWith, settleAfter } from '@/lib/compiler-safe-control-flow';
+import { terminalSessionLabel } from '@/lib/terminal-backend-copy';
 
 /**
  * The session map: every panel in the current workspace, grouped under the tab
@@ -817,10 +818,9 @@ export function SessionMap({
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.railList}>
                 {rails.sessions.map((session) => {
-                  // Named placeholders, which the macro only writes for a plain
-                  // identifier: `{label}` and `{kind}` tell a translator which
-                  // slot is which, and `{0}` and `{1}` do not.
-                  const { label: name, kind } = session;
+                  // A named placeholder, which the macro only writes for a plain
+                  // identifier: `{name}` tells a translator what the slot is.
+                  const name = terminalSessionLabel(session.label, session.kind);
                   return (
                     <SessionChip
                       key={session.id}
@@ -828,7 +828,7 @@ export function SessionMap({
                       session={session}
                       accessibilityLabel={
                         // react-doctor-disable-next-line react-hooks-js/todo -- Lingui expands this macro before React Compiler runs.
-                        t`Use the ${name} session, ${kind}`
+                        t`Use the ${name} session`
                       }
                       onPress={() => onChooseSession(focusedId ?? serverId, session.id)}
                     />
@@ -1225,7 +1225,8 @@ function SessionChip({
 
   const restingStyle = useAnimatedStyle(() => ({ opacity: 1 - chosen.value }));
   const selectedStyle = useAnimatedStyle(() => ({ opacity: chosen.value }));
-  const kind = session.kind.toLowerCase() === session.label.toLowerCase() ? '' : session.kind;
+  // The backend kind is plumbing: the chip names the session only.
+  const label = terminalSessionLabel(session.label, session.kind);
 
   return (
     <Animated.View
@@ -1254,25 +1255,15 @@ function SessionChip({
         />
         <Animated.View style={[styles.sessionChipCopy, restingStyle]}>
           <Text variant="caption" color={theme.colors.text} numberOfLines={1}>
-            {session.label}
+            {label}
           </Text>
-          {kind ? (
-            <Text variant="caption" color={theme.colors.textSubtle} numberOfLines={1}>
-              {kind}
-            </Text>
-          ) : null}
         </Animated.View>
         <Animated.View
           style={[StyleSheet.absoluteFill, styles.sessionChipCopy, selectedStyle]}
           pointerEvents="none">
           <Text variant="caption" color={theme.colors.surface} numberOfLines={1}>
-            {session.label}
+            {label}
           </Text>
-          {kind ? (
-            <Text variant="caption" color={theme.colors.surface} numberOfLines={1}>
-              {kind}
-            </Text>
-          ) : null}
         </Animated.View>
       </PressableScale>
     </Animated.View>

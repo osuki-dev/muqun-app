@@ -2,6 +2,7 @@ import {
   createElement,
   memo,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ComponentType,
@@ -58,7 +59,7 @@ import { AGENT_TYPE } from '@/constants/agent-type';
  */
 
 /** Static icon per tool family — component references resolve to fixed imports. */
-const TOOL_ICONS: Record<ToolKind, ComponentType<{ size?: number; color?: string }>> = {
+export const TOOL_ICONS: Record<ToolKind, ComponentType<{ size?: number; color?: string }>> = {
   shell: TerminalIcon,
   read: DocumentIcon,
   edit: EditFileIcon,
@@ -107,6 +108,11 @@ export interface EmbeddedTerminalProps {
   /** Drawn when the card is expanded. */
   children?: ReactNode;
   defaultExpanded?: boolean;
+  /**
+   * Bring this call into view once it mounts (a group's failure badge), through
+   * the same expansion intent a tap uses.
+   */
+  revealOnMount?: boolean;
   /** Only explicit opening creates an intent; body layout completes it once. */
   onExpand?: (header: ViewInstance) => ToolExpansionIntent | undefined;
   /** A delegated task keeps its real child state visible; identity and actions expand. */
@@ -153,6 +159,7 @@ export const EmbeddedTerminalToolBlock = memo(function EmbeddedTerminalToolBlock
   preview,
   children,
   defaultExpanded = false,
+  revealOnMount = false,
   onExpand,
   taskSummary,
   onOpenDetail,
@@ -175,6 +182,12 @@ export const EmbeddedTerminalToolBlock = memo(function EmbeddedTerminalToolBlock
   const headerRef = useRef<ViewInstance>(null);
   const expansionIntent = useRef<ToolExpansionIntent | undefined>(undefined);
   useEffect(() => () => expansionIntent.current?.cancel(), []);
+  const revealHeader = useEffectEvent(() => {
+    if (headerRef.current) expansionIntent.current = onExpand?.(headerRef.current);
+  });
+  useEffect(() => {
+    if (revealOnMount) revealHeader();
+  }, [revealOnMount]);
 
   const pending = isToolPending(status) && !stopped;
   const failed = status === 'failed';

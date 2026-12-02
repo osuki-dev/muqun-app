@@ -56,6 +56,7 @@ import {
   useGatewayGeneration,
 } from '@/stores/gateway-connection-generation';
 import { isAgentSessionPreparingAt } from '@/lib/agent-session-prepare';
+import { earlierWindowStart, newestWindowStart } from '@/lib/agent-timeline-window';
 import { isPreparingSessionHistory } from '@/lib/session-read-feedback';
 import {
   foldPaneWindow,
@@ -1055,8 +1056,13 @@ function DrawerSession({
       if (!owns() || !initialized || paging) return;
       setHistoryFailed(false);
       if (windowStart > 0) {
-        windowStart = Math.max(0, windowStart - HISTORY_PAGE_SIZE);
         const transcript = store.getState();
+        windowStart = earlierWindowStart(
+          transcript.timeline,
+          windowStart,
+          HISTORY_PAGE_SIZE,
+          transcript.grouping
+        );
         transcript.configure({ ...transcript.config, windowStart });
         return;
       }
@@ -1102,7 +1108,11 @@ function DrawerSession({
         setReadError(null);
         const transcript = store.getState();
         if (!initialized || snapshot.history_reset) {
-          windowStart = Math.max(0, snapshot.timeline.length - HISTORY_PAGE_SIZE);
+          windowStart = newestWindowStart(
+            snapshot.timeline,
+            HISTORY_PAGE_SIZE,
+            transcript.grouping
+          );
           transcript.setTimeline(snapshot.timeline, windowStart);
           initialized = true;
         } else {

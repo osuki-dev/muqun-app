@@ -15,6 +15,7 @@ import { LADDER, SettingsSection } from '@/components/settings-chrome';
 import { StatusDot } from '@/components/status-dot';
 import { getFleetManifest, hasFleet, type FleetManifest } from '@/lib/fleet-manifest';
 import { useServerCapabilities } from '@/stores/server-capabilities';
+import { terminalBackendName } from '@/lib/terminal-backend-copy';
 
 type Load =
   | { status: 'loading' }
@@ -160,7 +161,7 @@ function CapabilityRows({ manifest }: { manifest: FleetManifest }) {
                   filled={backend.connected}
                 />
                 <Text variant="caption" style={styles.lineText}>
-                  {backend.kind}
+                  {terminalBackendName(backend.kind)}
                 </Text>
                 <Text variant="caption" color={theme.colors.textMuted} style={styles.valueText}>
                   {backendStatus(backend.connected)}
