@@ -1772,11 +1772,11 @@ function drawEntries(entries: readonly TimelineEntry[], options: DrawOptions): R
 /**
  * A run of the agent's tool calls between two messages, folded under one line.
  *
- * Folded, the line shows the newest call live and what the run came to; what
- * needs the reader stays in view under it -- the call waiting for approval,
- * pictures and presented files. Opened, every call is drawn as it is anywhere
- * else and opens on its own. Open/closed lives in the transcript store, keyed
- * by the row, so a recycled row and a growing run keep the reader's choice.
+ * Folded, the line shows the newest call live and what the run came to; only a
+ * call waiting for approval stays in view under it. Opened, every call is drawn
+ * as it is anywhere else and opens on its own. Open/closed lives in the
+ * transcript store, keyed by the row, so a recycled row and a growing run keep
+ * the reader's choice.
  */
 const AgentToolGroup = memo(function AgentToolGroup({
   group,
@@ -1844,10 +1844,9 @@ const AgentToolGroup = memo(function AgentToolGroup({
 
   const shown = useMemo(() => {
     if (open) return entries;
-    const ids = new Set(summary.media.map((index) => items[index].id));
-    if (awaitingId) ids.add(awaitingId);
-    return entries.filter((entry) => entry.kind === 'item' && ids.has(entry.item.id));
-  }, [open, entries, summary.media, items, awaitingId]);
+    if (!awaitingId) return [];
+    return entries.filter((entry) => entry.kind === 'item' && entry.item.id === awaitingId);
+  }, [open, entries, awaitingId]);
   const latest = summary.latest === undefined ? undefined : items[summary.latest];
 
   return (

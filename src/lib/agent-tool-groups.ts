@@ -5,7 +5,6 @@ import {
   diffFilesFromMetadata,
   editFilesFromMetadata,
   executeErrored,
-  filesFromContent,
   shellExitFromMetadata,
   shellTimedOutFromMetadata,
   toolInputRecord,
@@ -55,8 +54,6 @@ interface ItemFacts {
   call: boolean;
   failed: boolean;
   running: boolean;
-  /** Carries a picture or presented files: kept in view while folded. */
-  media: boolean;
   added: number;
   removed: number;
   start?: number;
@@ -115,7 +112,6 @@ function factsOf(item: TimelineItem): ItemFacts {
     call: false,
     failed: false,
     running: false,
-    media: false,
     added: 0,
     removed: 0,
   };
@@ -132,12 +128,6 @@ function factsOf(item: TimelineItem): ItemFacts {
         ((exit !== undefined && exit !== 0) || shellTimedOutFromMetadata(part.metadata))) ||
       (kind === 'execute' && executeErrored(part.metadata)) ||
       muqunToolPresentation(part)?.status === 'failed';
-    facts.media =
-      Boolean(part.image_assets?.length) ||
-      Boolean(part.image_attachments?.length) ||
-      Boolean(item.image_assets?.length) ||
-      filesFromContent(part.content).length > 0 ||
-      (muqunToolPresentation(part)?.files.length ?? 0) > 0;
     const start = part.time?.ran ?? part.time?.created;
     if (start !== undefined && part.time?.completed !== undefined) {
       facts.start = start;
@@ -172,8 +162,6 @@ export interface ToolGroupSummary {
   running: number | undefined;
   added: number;
   removed: number;
-  /** Items kept in view while folded: pictures and presented files. */
-  media: number[];
   /** First start to last finish, only once no call is still running. */
   elapsedMs: number | undefined;
 }
@@ -196,7 +184,6 @@ export function summarizeToolGroup(
     running: undefined,
     added: 0,
     removed: 0,
-    media: [],
     elapsedMs: undefined,
   };
   let start: number | undefined;
@@ -215,7 +202,6 @@ export function summarizeToolGroup(
       summary.firstFailed ??= index;
     }
     if (facts.running) summary.running = index;
-    if (facts.media) summary.media.push(index);
     summary.added += facts.added;
     summary.removed += facts.removed;
     if (facts.start !== undefined && facts.end !== undefined) {

@@ -45,7 +45,26 @@ describe('folding tool calls between messages', () => {
     expect(keysOf(store)).toEqual(['grp_a0-text', 'grp_a1']);
     const keys = keysOf(store);
 
-    // Streaming, finishing and failing calls, and thinking between them, stay in one row.
+    // Streaming, finishing and failing calls, image reads, and thinking between them, stay in one row.
+    const imageAsset = {
+      src: '/tmp/photo.jpg',
+      asset_id: 'ast_1',
+      url: '/api/assets/ast_1',
+      mime: 'image/jpeg',
+    };
+    const imageRead = item('a4z-image', {
+      image_assets: [imageAsset],
+      part: {
+        type: 'tool',
+        id: 'call-a4z-image',
+        name: 'read',
+        input: { filePath: '/tmp/photo.jpg' },
+        content: [{ type: 'file', uri: 'file:///tmp/photo.jpg', mime: 'image/jpeg' }],
+        image_assets: [imageAsset],
+        metadata: {},
+        state: 'completed',
+      },
+    });
     store.getState().setTimeline((timeline) =>
       upsertTimelineItems(timeline, [
         call('a1', 'completed'),
@@ -54,6 +73,7 @@ describe('folding tool calls between messages', () => {
         item('a4-shell', {
           part: { type: 'shell', shell_id: 's', command: 'ls', status: 'running' },
         }),
+        imageRead,
       ])
     );
     expect(keysOf(store)).toBe(keys);
@@ -62,8 +82,10 @@ describe('folding tool calls between messages', () => {
       'a2-thought',
       'a3',
       'a4-shell',
+      'a4z-image',
     ]);
     expect(store.getState().rows['grp_a1'].fold).toBe(true);
+    expect(store.getState().openGroups['grp_a1']).toBeUndefined();
     expect(store.getState().reasoningKey).toBeUndefined();
 
     // The agent's words seal it; the next calls start a new run.
@@ -207,7 +229,7 @@ describe('a folded group line', () => {
     expect(live.elapsedMs).toBeUndefined();
   });
 
-  test('keeps pictures in view and does not count a failed edit as lines changed', () => {
+  test('folds image tool calls inside the group and does not count a failed edit as lines changed', () => {
     const picture = call('p', 'completed', {
       content: [{ type: 'file', uri: 'file:///shot.png', mime: 'image/png' }],
     });
@@ -224,7 +246,8 @@ describe('a folded group line', () => {
       },
     });
     const summary = summarizeToolGroup([call('a'), picture, failedEdit]);
-    expect(summary.media).toEqual([1]);
+    expect(summary.calls).toBe(3);
+    expect('media' in summary).toBe(false);
     expect(summary.added).toBe(0);
     expect(summary.failed).toBe(1);
     expect(summary.latestFailed).toBe(true);
