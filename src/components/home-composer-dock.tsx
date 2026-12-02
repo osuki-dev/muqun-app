@@ -2346,13 +2346,7 @@ export function HomeComposerDock({
       selectedModel={selectedModel}
       modelName={modelName}
       canPickMode={canPickMode && !terminalAgent}
-      // A follow-up takes files where its own conversation does: a session by
-      // its agent's `attachments`, a pane as paths in the line.
-      canAttach={
-        thread?.kind === 'session'
-          ? threadFeatures.attachments
-          : thread?.kind === 'pane' || Boolean(terminalAgent) || features.attachments
-      }
+      canAttach
       attachmentTargetId={targetId}
       bottomInset={bottomInset}
       topInset={topInset}

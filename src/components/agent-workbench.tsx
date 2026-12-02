@@ -6535,7 +6535,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         onCreateNewSession={handleCreateNewSession}
         onOpenModeSheet={canPickMode ? openModeSheet : undefined}
         canPickMode={canPickMode}
-        canAttach={agentFeatures.attachments}
+        canAttach
         sessionLead={sessionLead}
         onOpenModelSheet={canPickModel ? openModelSheet : undefined}
         onOpenDiffSheet={openDiffSheet}
