@@ -13,13 +13,14 @@
  */
 
 import type { HomeAgentEntry, MirroredServerDiscovery } from '@/lib/agent-discovery';
-import type { AgentProfile } from '@/lib/agent-spawn';
+import { AGENT_SPAWN_CAPABILITY, type AgentProfile } from '@/lib/agent-spawn';
 import { agentBrandName } from '@/lib/herdr-entity';
 import {
   launchAgentCaption,
   partitionLaunchAgents,
   type LaunchAgentCaption,
 } from '@/lib/home-launch-model';
+import { TASK_LEDGER_PANE_CAPABILITY } from '@/lib/task-ledger';
 
 export type HomeAgentOption =
   | {
@@ -154,32 +155,62 @@ export function homeAgentNeedsTerminalLabel(
 }
 
 /**
+ * Whether a computer's advertised capabilities still include gateway-driven
+ * terminal-pane agents. `undefined` until `/health` capabilities are known.
+ */
+export function gatewaySupportsTerminalAgents(
+  capabilities: readonly string[] | undefined | null
+): boolean | undefined {
+  if (!Array.isArray(capabilities)) return undefined;
+  return (
+    capabilities.includes(AGENT_SPAWN_CAPABILITY) ||
+    capabilities.includes(TASK_LEDGER_PANE_CAPABILITY)
+  );
+}
+
+/**
  * The agent Send uses: the stored choice while the computer still offers it;
- * an unavailable terminal choice stays selected and must be rechecked before
- * sending. With no choice, use the first ready agent of the default group, then
- * its first agent, and only then anything under More.
+ * when a computer no longer drives terminal-pane agents (or its terminal
+ * catalog is known not to offer that kind while a session adapter for the same
+ * kind exists), a stale `terminal:<kind>` choice migrates to `session:<kind>`
+ * or falls back to a ready session agent. Before the terminal catalog has
+ * answered on a terminal-capable host, the stored terminal choice stays
+ * selected and Send rechecks it. With no choice, use the first ready agent of
+ * the default group, then its first agent, and only then anything under More.
  */
 export function resolveHomeAgent(
   options: readonly HomeAgentOption[],
   chosenKey: string | undefined,
   /** Whether the computer's terminal catalog has been read this launch. */
-  terminalCatalogKnown = true
+  terminalCatalogKnown = true,
+  /** Whether the computer advertises terminal-pane agent launch capabilities. */
+  supportsTerminalAgents?: boolean
 ): HomeAgentOption | null {
   if (chosenKey) {
     const chosen = options.find((option) => option.key === chosenKey);
     if (chosen) return chosen;
-    // A missing terminal entry stays the reader's choice. Send rechecks the
-    // catalog instead of silently dispatching to a different provider or plane.
     const kind = chosenKey.startsWith('terminal:') ? chosenKey.slice(9) : '';
     if (kind) {
-      return {
-        key: chosenKey,
-        kind: 'terminal',
-        agentKind: kind,
-        name: agentBrandName(kind),
-        ready: !terminalCatalogKnown,
-        confirmed: false,
-      };
+      const matchingSession = options.find(
+        (option): option is Extract<HomeAgentOption, { kind: 'session' }> =>
+          option.kind === 'session' &&
+          (option.key === sessionAgentKey(kind) || option.agentKind === kind) &&
+          option.caption !== 'off'
+      );
+      if (supportsTerminalAgents === false) {
+        if (matchingSession) return matchingSession;
+      } else if (terminalCatalogKnown && matchingSession) {
+        return matchingSession;
+      } else {
+        return {
+          key: chosenKey,
+          kind: 'terminal',
+          agentKind: kind,
+          name: agentBrandName(kind),
+          ready: !terminalCatalogKnown,
+          confirmed: false,
+        };
+      }
     }
   }
   const listed = options.filter((option) => option.kind === 'terminal' || !option.more);

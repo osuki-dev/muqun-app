@@ -106,6 +106,7 @@ import { loadTerminalCatalog, useTerminalAgentCatalog } from '@/hooks/use-termin
 import { agentSpawnRequest, terminalPromptWithAttachments } from '@/lib/agent-spawn';
 import { listPaneFiles, loadSessions, sendAgentText, spawnAgent } from '@/lib/gateway-client';
 import {
+  gatewaySupportsTerminalAgents,
   homeAgentNeedsTerminalLabel,
   homeAgentOptions,
   resolveHomeAgent,
@@ -418,12 +419,33 @@ export function HomeComposerDock({
   const markAgentUsed = useAgents((state) => state.markUsed);
   // The reader's Home agent for this computer, or its first ready agent.
   // Read for whichever computer the bar names, selected or not.
-  const terminalCatalog = useTerminalAgentCatalog(targetId, ready);
+  const supportsTerminalAgents = useServerCapabilities((state) =>
+    targetId ? gatewaySupportsTerminalAgents(state.byServer[targetId]) : undefined
+  );
+  const terminalCatalog = useTerminalAgentCatalog(
+    targetId,
+    ready && supportsTerminalAgents !== false
+  );
   const chosenAgentKey = useHomeAgentChoice((state) =>
     targetId ? state.byServer[targetId] : undefined
   );
   const agentOptions = homeAgentOptions(discovery, terminalCatalog);
-  const agent = resolveHomeAgent(agentOptions, chosenAgentKey, terminalCatalog !== undefined);
+  const agent = resolveHomeAgent(
+    agentOptions,
+    chosenAgentKey,
+    terminalCatalog !== undefined,
+    supportsTerminalAgents
+  );
+  useEffect(() => {
+    if (
+      targetId &&
+      chosenAgentKey?.startsWith('terminal:') &&
+      agent?.kind === 'session' &&
+      (supportsTerminalAgents === false || terminalCatalog !== undefined)
+    ) {
+      useHomeAgentChoice.getState().choose(targetId, agent.key);
+    }
+  }, [targetId, supportsTerminalAgents, terminalCatalog, chosenAgentKey, agent]);
   const terminalAgent = agent?.kind === 'terminal' ? agent : null;
   // Where the goal runs on this computer: the folder last picked here, if
   // any. Sent as `cwd` (ledger, spawn) or `directory` (session).
