@@ -1225,6 +1225,10 @@ msgstr "계산 중…"
 msgid "Call duration"
 msgstr "호출 소요 시간"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Call MCP tool"
+msgstr "MCP 도구 호출"
+
 #: src/lib/attachments.ts
 msgid "Camera access is off. Turn it on in Settings to take a photo."
 msgstr "카메라 접근이 꺼져 있습니다. 사진을 찍으려면 설정에서 켜 주세요"
@@ -4098,6 +4102,10 @@ msgstr "메시지가 클립보드에 복사되었습니다"
 msgid "Message not sent"
 msgstr "메시지를 보내지 못했습니다"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Message task"
+msgstr "작업에 메시지 보내기"
+
 #: src/components/settings-theme-sheet.tsx
 msgid "Mine"
 msgstr "내 테마"
@@ -5565,6 +5573,10 @@ msgid "Read release notes before downloading. Follow real download progress, the
 msgstr "다운로드 전에 릴리스 노트를 읽어보세요. 실제 다운로드 진행 상황을 확인하고, 준비되면 다시 시작하거나 나중으로 미룰 수 있습니다"
 
 #: src/components/agent-muqun-tool-body.tsx
+msgid "Read skill"
+msgstr "스킬 읽기"
+
+#: src/components/agent-muqun-tool-body.tsx
 msgid "Read task"
 msgstr "작업 읽기"
 
@@ -6269,6 +6281,10 @@ msgstr "폴더 검색 또는 경로 입력"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Search folders, or type a path"
 msgstr "폴더 검색 또는 경로 입력"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Search MCP tools"
+msgstr "MCP 도구 검색"
 
 #: src/components/agent-model-sheet.tsx
 msgid "Search models"
@@ -7088,6 +7104,10 @@ msgstr "{agentName} 자체를 {native}(으)로 전환합니다. 이 세션만"
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
 msgstr "기호"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Sync repository"
+msgstr "저장소 동기화"
 
 #: src/components/settings-appearance.tsx
 #: src/components/settings-language-sheet.tsx
@@ -7928,6 +7948,10 @@ msgstr "음성 인식에 실패했습니다. 음성 서비스를 확인하고 �
 #: src/app/settings-voice.tsx
 msgid "Transcription mode"
 msgstr "변환 모드"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Transfer file"
+msgstr "파일 전송"
 
 #: src/components/agent-tool-card.tsx
 #: src/components/bounded-markdown.tsx

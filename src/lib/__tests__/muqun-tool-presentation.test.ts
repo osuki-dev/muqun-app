@@ -24,25 +24,45 @@ describe('Muqun MCP result snapshots', () => {
   test('qualified operation identities support provider encodings without claiming other tools', () => {
     for (const operation of [
       'exec.run',
-      'tasks.delegate',
-      'tasks.wait',
-      'tasks.read',
+      'files.present',
+      'files.transfer',
+      'fleet.describe',
+      'fleet.list',
+      'git.sync',
+      'hub.call_tool',
+      'hub.search_tools',
+      'skills.read',
       'tasks.cancel',
       'tasks.complete',
-      'fleet.list',
-      'fleet.describe',
+      'tasks.delegate',
+      'tasks.read',
+      'tasks.send',
+      'tasks.wait',
     ] as const) {
-      for (const prefix of ['muqun:', 'muqun_', 'muqun__', 'muqun.', 'mcp__muqun__']) {
+      for (const prefix of [
+        'muqun:',
+        'muqun_',
+        'muqun__',
+        'muqun.',
+        'mcp_muqun_',
+        'mcp__muqun__',
+      ]) {
         expect(muqunOperation(`${prefix}${operation}`)).toBe(operation);
         expect(muqunOperation(`${prefix}${operation.replace('.', '_')}`)).toBe(operation);
       }
-      for (const name of [operation, `other:${operation}`, `mcp__other__${operation}`]) {
+      for (const name of [
+        operation,
+        `other:${operation}`,
+        `mcp_other_${operation}`,
+        `mcp__other__${operation}`,
+      ]) {
         expect(muqunOperation(name)).toBeUndefined();
       }
     }
     for (const name of [
       'muqun:exec.runner',
       'muqun_exec_run_extra',
+      'mcp_muqun_exec_run_extra',
       'mcp__muqun__tasks.waiting',
       'other_muqun_exec_run',
     ]) {
@@ -56,6 +76,7 @@ describe('Muqun MCP result snapshots', () => {
       'muqun_exec_run',
       'muqun__exec.run',
       'muqun.exec.run',
+      'mcp_muqun_exec_run',
       'mcp__muqun__exec.run',
       'mcp__muqun__exec_run',
     ]) {
@@ -242,10 +263,200 @@ describe('Muqun MCP result snapshots', () => {
       expect(muqunToolPresentation(call('exec.run', output))?.status).toBe('unknown');
     }
     expect(muqunToolPresentation(call('exec.run', {}, { name: 'other:exec.run' }))).toBeNull();
-    for (const name of ['mcp__muqun__exec_run', 'muqun_exec_run']) {
+    for (const name of ['mcp__muqun__exec_run', 'mcp_muqun_exec_run', 'muqun_exec_run']) {
       expect(muqunToolPresentation(call('exec.run', { state: 'done' }, { name }))?.status).toBe(
         'done'
       );
     }
+  });
+
+  test('presents resident command names and the v0.14.1 peer, hub, skill and task-send operations', () => {
+    const resident = muqunToolPresentation(
+      call(
+        'exec.run',
+        { task_id: 't-web', state: 'working', stdout_tail: 'Local: http://localhost:3000' },
+        {
+          name: 'mcp_muqun_exec_run',
+          input: { cwd: '~/app', command: 'bun run dev', name: 'web', machine: 'mini' },
+        }
+      )
+    );
+    expect(resident).toMatchObject({
+      operation: 'exec.run',
+      status: 'started',
+      machine: 'mini',
+      target: 'web',
+      command: 'bun run dev',
+      output: 'Local: http://localhost:3000',
+    });
+
+    const residentFallback = muqunToolPresentation(
+      call('exec.run', undefined, {
+        name: 'mcp_muqun_exec_run',
+        state: 'streaming',
+        input: { name: 'web' },
+      })
+    );
+    expect(residentFallback?.command).toBe('web');
+    expect(residentFallback?.target).toBeUndefined();
+
+    expect(
+      muqunToolPresentation(
+        call('tasks.wait', { task_id: 't-web', state: 'working' }, { input: { name: 'web' } })
+      )?.target
+    ).toBe('web');
+    expect(
+      muqunToolPresentation(
+        call('tasks.cancel', { task_id: 't-web', state: 'cancelled' }, { input: { name: 'web' } })
+      )?.target
+    ).toBe('web');
+
+    const transfer = muqunToolPresentation(
+      call(
+        'files.transfer',
+        {
+          state: 'done',
+          direction: 'pull',
+          machine: 'mini',
+          local_path: '/Users/ryu/build.ipa',
+          remote_path: '~/artifacts/build.ipa',
+        },
+        { name: 'mcp_muqun_files_transfer' }
+      )
+    );
+    expect(transfer).toMatchObject({
+      operation: 'files.transfer',
+      status: 'done',
+      machine: 'mini',
+      goal: '~/artifacts/build.ipa → /Users/ryu/build.ipa',
+    });
+
+    const sync = muqunToolPresentation(
+      call(
+        'git.sync',
+        {
+          state: 'done',
+          direction: 'push',
+          machine: 'mini',
+          head_sha: 'c5bf12e799998888',
+          branch: 'main',
+        },
+        {
+          name: 'mcp_muqun_git_sync',
+          input: {
+            direction: 'push',
+            machine: 'mini',
+            local_cwd: '~/Work/app',
+            remote_cwd: '~/app',
+          },
+        }
+      )
+    );
+    expect(sync).toMatchObject({
+      operation: 'git.sync',
+      status: 'done',
+      machine: 'mini',
+      cwd: '~/Work/app',
+      goal: '~/Work/app → ~/app',
+      output: 'main @ c5bf12e79999',
+    });
+
+    const search = muqunToolPresentation(
+      call(
+        'hub.search_tools',
+        {
+          servers: [{ id: 'github', healthy: true }],
+          tools: [{ server: 'github', name: 'list_prs', description: 'List PRs' }],
+          total_matches: 1,
+        },
+        { name: 'mcp_muqun_hub_search_tools', input: { query: 'pull request' } }
+      )
+    );
+    expect(search).toMatchObject({
+      operation: 'hub.search_tools',
+      status: 'returned',
+      target: 'pull request',
+      output: 'github/list_prs',
+    });
+
+    const hubOk = muqunToolPresentation(
+      call(
+        'hub.call_tool',
+        {
+          server: 'github',
+          tool: 'list_prs',
+          isError: false,
+          result: { content: [{ type: 'text', text: '#42 Ready for review' }] },
+        },
+        { name: 'mcp_muqun_hub_call_tool', input: { server: 'github', tool: 'list_prs' } }
+      )
+    );
+    expect(hubOk).toMatchObject({
+      operation: 'hub.call_tool',
+      status: 'returned',
+      target: 'github/list_prs',
+      output: '#42 Ready for review',
+    });
+
+    const hubFailed = muqunToolPresentation(
+      call(
+        'hub.call_tool',
+        {
+          server: 'github',
+          tool: 'list_prs',
+          isError: true,
+          result: { isError: true, content: [{ type: 'text', text: 'API rate limit exceeded' }] },
+        },
+        { name: 'mcp_muqun_hub_call_tool', input: { server: 'github', tool: 'list_prs' } }
+      )
+    );
+    expect(hubFailed).toMatchObject({
+      operation: 'hub.call_tool',
+      status: 'failed',
+      target: 'github/list_prs',
+      error: 'API rate limit exceeded',
+    });
+
+    const skill = muqunToolPresentation(
+      call(
+        'skills.read',
+        {
+          uri: 'skill://muqun/fleet-and-exec/SKILL.md',
+          name: 'fleet-and-exec',
+          title: 'Muqun Fleet Discovery & Command Execution',
+          content: '# Playbook',
+        },
+        { name: 'mcp_muqun_skills_read', input: { name: 'fleet-and-exec' } }
+      )
+    );
+    expect(skill).toMatchObject({
+      operation: 'skills.read',
+      status: 'returned',
+      target: 'fleet-and-exec',
+      output: 'Muqun Fleet Discovery & Command Execution',
+    });
+
+    const sent = muqunToolPresentation(
+      call(
+        'tasks.send',
+        {
+          task_id: 't-worker',
+          state: 'working',
+          goal: 'Initial review',
+          binding: { peer_name: 'mini' },
+        },
+        {
+          name: 'mcp_muqun_tasks_send',
+          input: { task_id: 't-worker', message: 'Re-check the Android storage numbers' },
+        }
+      )
+    );
+    expect(sent).toMatchObject({
+      operation: 'tasks.send',
+      status: 'working',
+      machine: 'mini',
+      taskId: 't-worker',
+      goal: 'Re-check the Android storage numbers',
+    });
   });
 });
