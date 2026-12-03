@@ -280,8 +280,19 @@ export function loadRememberedAgentDefaults(
   const last = memory.last ?? legacy?.last;
   // The pick for this very place, when it was made in this launch: it outranks
   // a host that also remembers (`resolveNewSessionDefaults`), whose record of
-  // it only lands once a session is created.
-  const here = directory ? memory.workspaces[directory] : memory.last;
+  // it only lands once a session is created. An unscoped pick made in this
+  // launch before the default workspace directory was known (`memory.last`
+  // newer than every workspace entry) stands in until that directory gets a
+  // newer pick of its own.
+  const newestWorkspaceAt = Object.values(memory.workspaces).reduce(
+    (latest, entry) => Math.max(latest, entry.at),
+    0
+  );
+  const unscopedThisLaunch =
+    memory.last && memory.last.at >= LAUNCHED_AT_MS && memory.last.at > newestWorkspaceAt
+      ? memory.last
+      : undefined;
+  const here = directory ? (memory.workspaces[directory] ?? unscopedThisLaunch) : memory.last;
   return {
     ...(workspace ? { workspace: choiceOf(workspace) } : {}),
     ...(last ? { server: choiceOf(last) } : {}),

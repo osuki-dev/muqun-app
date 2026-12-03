@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { AgentModelSheet } from '@/components/agent-model-sheet';
+import { rememberAgentModel } from '@/lib/agent-model-memory';
 import { useAgentSheetBridge } from '@/stores/agent-sheet-bridge';
 import { useHomeComposerSheet } from '@/stores/home-composer-sheet';
 
@@ -29,7 +30,6 @@ export default function AgentModelScreen() {
   const bridgeModel = useAgentSheetBridge((state) => state.selectedModel);
   const bridgeSelect = useAgentSheetBridge((state) => state.actions.selectModel);
   const homeModel = useHomeComposerSheet((state) => state.selectedModel);
-  const homeSelect = useHomeComposerSheet((state) => state.onSelectModel);
   // Home names everything in the params; nothing of the bridge's applies.
   const fromHome = params.owner === 'home';
   const selectedModel = fromHome ? homeModel : bridgeModel;
@@ -43,8 +43,12 @@ export default function AgentModelScreen() {
       agentId={params.agentId || (fromHome ? undefined : bridgeAgentId) || undefined}
       selectedModel={selectedModel}
       onSelectModel={(model) => {
-        if (fromHome) homeSelect?.(model);
-        else if (!params.asid || params.asid === useAgentSheetBridge.getState().activeAsid)
+        if (fromHome) {
+          const { onSelectModel: select, scope } = useHomeComposerSheet.getState();
+          if (select) select(model);
+          else if (scope?.serverId)
+            rememberAgentModel(scope.serverId, scope.directory, model, scope.agentId);
+        } else if (!params.asid || params.asid === useAgentSheetBridge.getState().activeAsid)
           bridgeSelect(model);
         router.back();
       }}

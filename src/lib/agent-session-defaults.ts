@@ -144,7 +144,8 @@ export function catalogModelRef(
   if (!entry || entry.enabled === false) return undefined;
   const base: ModelRef = { provider_id: ref.provider_id, model_id: ref.model_id };
   if (!ref.variant) return base;
-  const listed = entry.variants?.some((variant) => variant.id === ref.variant) ?? false;
+  if (!entry.variants?.length) return { ...base, variant: ref.variant };
+  const listed = entry.variants.some((variant) => variant.id === ref.variant);
   return listed ? { ...base, variant: ref.variant } : base;
 }
 
@@ -360,7 +361,7 @@ export function resolveNewSessionDefaults(input: NewSessionDefaultsInput): NewSe
   const refused = unsupportedModelRefs(sessions);
   // A host that remembers answers right after this launch's own pick, ahead of
   // this device's older memory: another device may have chosen since.
-  const shared = input.catalogRemembers ? input.thisLaunch : undefined;
+  const shared = input.thisLaunch;
   const hostMode = input.catalogRemembers ? catalogModeId(catalogDefaults?.mode, modes) : undefined;
   const hostModel = input.catalogRemembers
     ? catalogModelRef(usableCatalogDefaultModel(catalogDefaults?.model, refused), models)
@@ -375,11 +376,16 @@ export function resolveNewSessionDefaults(input: NewSessionDefaultsInput): NewSe
     catalogModeId(anywhere.mode, modes) ??
     catalogModeId(catalogDefaults?.mode, modes);
   const modeModel = modes.find((entry) => entry.id === mode)?.model;
+  const pickedModeModel = picked.mode
+    ? modes.find((entry) => entry.id === picked.mode)?.model
+    : undefined;
+  const sharedModel = models.length === 0 ? shared?.model : catalogModelRef(shared?.model, models);
   const model =
     picked.model ??
-    catalogModelRef(modeModel, models) ??
-    catalogModelRef(shared?.model, models) ??
+    catalogModelRef(pickedModeModel, models) ??
+    sharedModel ??
     hostModel ??
+    catalogModelRef(modeModel, models) ??
     catalogModelRef(workspace?.model, models) ??
     catalogModelRef(server?.model, models) ??
     catalogModelRef(here.model, models) ??
