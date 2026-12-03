@@ -16,7 +16,13 @@ import type {
 export const muqunOperationWord: Record<MuqunOperation, ReturnType<typeof msg>> = {
   'exec.run': msg`Run command`,
   'files.present': msg`Preview file`,
+  'files.transfer': msg`Transfer file`,
+  'git.sync': msg`Sync repository`,
+  'hub.call_tool': msg`Call MCP tool`,
+  'hub.search_tools': msg`Search MCP tools`,
+  'skills.read': msg`Read skill`,
   'tasks.delegate': msg`Start task`,
+  'tasks.send': msg`Message task`,
   'tasks.wait': msg`Wait for task`,
   'tasks.read': msg`Read task`,
   'tasks.cancel': msg`Cancel task`,

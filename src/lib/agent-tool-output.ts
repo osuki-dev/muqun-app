@@ -293,7 +293,23 @@ export function extractTarget(kind: ToolKind, input: unknown): string {
       return pickString(rec, ['url', 'action', 'tabID']) ?? '';
     default:
       return (
-        pickString(rec, ['command', 'cmd', ...PATH_KEYS, 'query', 'url', 'pattern', 'name']) ?? ''
+        pickString(rec, [
+          'command',
+          'cmd',
+          ...PATH_KEYS,
+          'local_path',
+          'remote_path',
+          'local_cwd',
+          'remote_cwd',
+          'query',
+          'url',
+          'pattern',
+          'tool',
+          'name',
+          'message',
+          'goal',
+          'task_id',
+        ]) ?? ''
       );
   }
 }

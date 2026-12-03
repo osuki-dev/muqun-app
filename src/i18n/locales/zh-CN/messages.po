@@ -1225,6 +1225,10 @@ msgstr "计算中…"
 msgid "Call duration"
 msgstr "调用耗时"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Call MCP tool"
+msgstr "调用 MCP 工具"
+
 #: src/lib/attachments.ts
 msgid "Camera access is off. Turn it on in Settings to take a photo."
 msgstr "相机访问已关闭。请在“设置”中开启后再拍照"
@@ -4098,6 +4102,10 @@ msgstr "消息已复制到剪贴板"
 msgid "Message not sent"
 msgstr "消息未发送"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Message task"
+msgstr "向任务发送消息"
+
 #: src/components/settings-theme-sheet.tsx
 msgid "Mine"
 msgstr "我的"
@@ -5565,6 +5573,10 @@ msgid "Read release notes before downloading. Follow real download progress, the
 msgstr "下载前先阅读更新说明。查看真实下载进度，准备好后重启，也可以留待稍后"
 
 #: src/components/agent-muqun-tool-body.tsx
+msgid "Read skill"
+msgstr "读取技能"
+
+#: src/components/agent-muqun-tool-body.tsx
 msgid "Read task"
 msgstr "读取任务"
 
@@ -6269,6 +6281,10 @@ msgstr "搜索文件夹或输入路径"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Search folders, or type a path"
 msgstr "搜索文件夹或输入路径"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Search MCP tools"
+msgstr "搜索 MCP 工具"
 
 #: src/components/agent-model-sheet.tsx
 msgid "Search models"
@@ -7088,6 +7104,10 @@ msgstr "把 {agentName} 本身切换到 {native}。仅限本会话"
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
 msgstr "符号"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Sync repository"
+msgstr "同步仓库"
 
 #: src/components/settings-appearance.tsx
 #: src/components/settings-language-sheet.tsx
@@ -7928,6 +7948,10 @@ msgstr "转写失败。请检查语音服务后重试"
 #: src/app/settings-voice.tsx
 msgid "Transcription mode"
 msgstr "转录模式"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Transfer file"
+msgstr "传输文件"
 
 #: src/components/agent-tool-card.tsx
 #: src/components/bounded-markdown.tsx

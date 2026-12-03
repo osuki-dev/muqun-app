@@ -1225,6 +1225,10 @@ msgstr "กำลังคำนวณ…"
 msgid "Call duration"
 msgstr "ระยะเวลาการเรียก"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Call MCP tool"
+msgstr "เรียกเครื่องมือ MCP"
+
 #: src/lib/attachments.ts
 msgid "Camera access is off. Turn it on in Settings to take a photo."
 msgstr "ปิดการเข้าถึงกล้องอยู่ เปิดในหน้าการตั้งค่าเพื่อถ่ายรูป"
@@ -4098,6 +4102,10 @@ msgstr "คัดลอกข้อความไปยังคลิปบอ
 msgid "Message not sent"
 msgstr "ยังไม่ได้ส่งข้อความ"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Message task"
+msgstr "ส่งข้อความถึงงาน"
+
 #: src/components/settings-theme-sheet.tsx
 msgid "Mine"
 msgstr "ของฉัน"
@@ -5565,6 +5573,10 @@ msgid "Read release notes before downloading. Follow real download progress, the
 msgstr "อ่านบันทึกประจำรุ่นก่อนดาวน์โหลด ดูความคืบหน้าการดาวน์โหลดจริง แล้วเริ่มใหม่เมื่ออัปเดตพร้อม หรือเก็บไว้ทำภายหลัง"
 
 #: src/components/agent-muqun-tool-body.tsx
+msgid "Read skill"
+msgstr "อ่านสกิล"
+
+#: src/components/agent-muqun-tool-body.tsx
 msgid "Read task"
 msgstr "อ่านงาน"
 
@@ -6269,6 +6281,10 @@ msgstr "ค้นหาโฟลเดอร์หรือป้อนพาธ
 #: src/components/agent-workspace-sheet.tsx
 msgid "Search folders, or type a path"
 msgstr "ค้นหาโฟลเดอร์หรือป้อนพาธ"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Search MCP tools"
+msgstr "ค้นหาเครื่องมือ MCP"
 
 #: src/components/agent-model-sheet.tsx
 msgid "Search models"
@@ -7088,6 +7104,10 @@ msgstr "สลับ {agentName} เองเป็น {native} เฉพาะ�
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
 msgstr "สัญลักษณ์"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Sync repository"
+msgstr "ซิงก์ที่เก็บโค้ด"
 
 #: src/components/settings-appearance.tsx
 #: src/components/settings-language-sheet.tsx
@@ -7928,6 +7948,10 @@ msgstr "ถอดเสียงไม่สำเร็จ ตรวจสอ�
 #: src/app/settings-voice.tsx
 msgid "Transcription mode"
 msgstr "โหมดถอดเสียง"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Transfer file"
+msgstr "โอนย้ายไฟล์"
 
 #: src/components/agent-tool-card.tsx
 #: src/components/bounded-markdown.tsx

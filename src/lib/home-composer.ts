@@ -137,7 +137,10 @@ export function homeHiddenClientCommands(
  * an older gateway has one and no `agent_id` to read.
  */
 export function homeSessionParams(input: {
+  /** What the reader picked in this launch (in the dock or `thisLaunch`). */
   picked: RememberedAgentChoice;
+  /** Older picks stored on this device (`workspace`, `server`, legacy dock choice). */
+  remembered?: RememberedAgentChoice;
   catalogDefaults: CatalogDefaults;
   models: readonly ModelInfo[];
   modes: readonly ModeInfo[];
@@ -147,7 +150,8 @@ export function homeSessionParams(input: {
   refused?: ReadonlySet<string>;
   /**
    * The catalog's `defaults` are the host's memory of the last choice here
-   * (`AGENT_SESSION_DEFAULTS_CAPABILITY`), so its mode is sent as well.
+   * (`AGENT_SESSION_DEFAULTS_CAPABILITY`), so its mode is sent as well and its
+   * defaults rank ahead of older picks stored on this device.
    */
   catalogRemembers?: boolean;
   /**
@@ -161,30 +165,48 @@ export function homeSessionParams(input: {
   params: { mode?: string; model?: ModelRef; agentId?: string };
   shown: { mode?: string; model?: ModelRef };
 } {
-  const { picked, catalogDefaults, models, modes } = input;
+  const { picked, remembered, catalogDefaults, models, modes } = input;
   const agent = input.agentsDiscovered && input.agentId ? { agentId: input.agentId } : {};
+  const fallbackModel = picked.model ?? (input.catalogRemembers ? undefined : remembered?.model);
   if (input.catalogRead === false) {
     // The model only: a mode the catalog cannot confirm is not sent or
     // shown, and the host's primary mode is a real default to fall back on.
-    const stored = picked.model ? { model: picked.model } : {};
+    const stored = fallbackModel ? { model: fallbackModel } : {};
     return { params: { ...stored, ...agent }, shown: stored };
   }
-  const mode = catalogModeId(picked.mode, modes);
-  const modeModel = modes.find((entry) => entry.id === mode)?.model;
-  const model = catalogModelRef(picked.model, models) ?? catalogModelRef(modeModel, models);
-  const shownMode = mode ?? catalogModeId(catalogDefaults.mode, modes);
+  const pickedMode = catalogModeId(picked.mode, modes);
+  const rememberedMode = catalogModeId(remembered?.mode, modes);
+  const hostMode = catalogModeId(catalogDefaults.mode, modes);
+  const mode = pickedMode ?? (input.catalogRemembers ? undefined : rememberedMode);
+  const shownMode =
+    pickedMode ??
+    (input.catalogRemembers ? (hostMode ?? rememberedMode) : (rememberedMode ?? hostMode));
+  const pickedModeModel = pickedMode
+    ? modes.find((entry) => entry.id === pickedMode)?.model
+    : undefined;
+  const shownModeModel = shownMode
+    ? modes.find((entry) => entry.id === shownMode)?.model
+    : undefined;
+  const resolvedPickedModel =
+    models.length === 0 ? picked.model : catalogModelRef(picked.model, models);
+  const resolvedRememberedModel =
+    models.length === 0 ? remembered?.model : catalogModelRef(remembered?.model, models);
   // With nothing picked the model is still sent, and it is the one the pill
-  // names: the shown mode's own model, else the host's default unless this
-  // server refused it, else the first usable model in the catalog. Omitting
-  // it would let OpenCode fall back to list order, which a host can refuse
-  // on every turn (`resolveNewSessionDefaults`). The mode stays pick-only:
-  // OpenCode's agent fallback is its primary agent, a real default.
+  // names: the host's remembered default (when `catalogRemembers`) or the
+  // shown mode's own model, else older device memory, else the first usable
+  // model in the catalog. Omitting it would let OpenCode fall back to list
+  // order, which a host can refuse on every turn (`resolveNewSessionDefaults`).
   const refused = input.refused ?? new Set<string>();
-  const shownModeModel = modes.find((entry) => entry.id === shownMode)?.model;
+  const hostModel = catalogModelRef(
+    usableCatalogDefaultModel(catalogDefaults.model, refused),
+    models
+  );
   const shownModel =
-    model ??
-    catalogModelRef(shownModeModel, models) ??
-    catalogModelRef(usableCatalogDefaultModel(catalogDefaults.model, refused), models) ??
+    resolvedPickedModel ??
+    catalogModelRef(pickedModeModel, models) ??
+    (input.catalogRemembers
+      ? (hostModel ?? resolvedRememberedModel ?? catalogModelRef(shownModeModel, models))
+      : (resolvedRememberedModel ?? catalogModelRef(shownModeModel, models) ?? hostModel)) ??
     firstUsableModel(models, refused);
   const sentMode = mode ?? (input.catalogRemembers ? shownMode : undefined);
   return {

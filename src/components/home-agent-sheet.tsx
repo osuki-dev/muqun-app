@@ -24,6 +24,7 @@ import { AGENT_VISIBILITY_CAPABILITY } from '@/lib/agent-discovery';
 import type { AgentVisibility } from '@/lib/agent-protocol';
 import { setAgentVisibility } from '@/lib/agent-visibility-client';
 import {
+  gatewaySupportsTerminalAgents,
   homeAgentNeedsTerminalLabel,
   homeAgentOptions,
   resolveHomeAgent,
@@ -42,7 +43,10 @@ export function HomeAgentSheet() {
   const insets = useSafeAreaInsets();
   const { serverId = '' } = useLocalSearchParams<{ serverId?: string }>();
   const discovery = useAgents((state) => (serverId ? state.index.servers[serverId] : undefined));
-  const terminal = useTerminalAgentCatalog(serverId);
+  const supportsTerminalAgents = useServerCapabilities((state) =>
+    serverId ? gatewaySupportsTerminalAgents(state.byServer[serverId]) : undefined
+  );
+  const terminal = useTerminalAgentCatalog(serverId, supportsTerminalAgents !== false);
   const chosenKey = useHomeAgentChoice((state) => state.byServer[serverId]);
   const choose = useHomeAgentChoice((state) => state.choose);
   // Hide and Show exist only where the computer keeps the choice.
@@ -50,7 +54,12 @@ export function HomeAgentSheet() {
     (state) => state.byServer[serverId]?.includes(AGENT_VISIBILITY_CAPABILITY) === true
   );
   const listed = homeAgentOptions(discovery, terminal);
-  const current = resolveHomeAgent(listed, chosenKey, terminal !== undefined);
+  const current = resolveHomeAgent(
+    listed,
+    chosenKey,
+    terminal !== undefined,
+    supportsTerminalAgents
+  );
   // A stored terminal agent the catalog has not confirmed yet is still listed,
   // as the selected row, rather than vanishing until the catalog answers.
   const options =

@@ -65,8 +65,13 @@ import type { ServerAgentsSnapshot } from '@/lib/server-agents';
 import { settleAfter } from '@/lib/compiler-safe-control-flow';
 import { useAgents } from '@/stores/agents';
 import { useHomeAgentChoice } from '@/stores/home-agent-choice';
+import { useServerCapabilities } from '@/stores/server-capabilities';
 import { useTerminalAgentCatalog } from '@/hooks/use-terminal-agent-catalog';
-import { homeAgentOptions, resolveHomeAgent } from '@/lib/home-agent-choice';
+import {
+  gatewaySupportsTerminalAgents,
+  homeAgentOptions,
+  resolveHomeAgent,
+} from '@/lib/home-agent-choice';
 
 /** Server management is mounted only when its settings sheet opens. */
 export function SettingsServers({ initialOpenId }: { initialOpenId?: string } = {}) {
@@ -454,12 +459,16 @@ function HomeAgentNavRow({ serverId }: { serverId: string }) {
   const { t } = useLingui();
   const router = useRouter();
   const discovery = useAgents((state) => state.index.servers[serverId]);
-  const terminal = useTerminalAgentCatalog(serverId);
+  const supportsTerminalAgents = useServerCapabilities((state) =>
+    gatewaySupportsTerminalAgents(state.byServer[serverId])
+  );
+  const terminal = useTerminalAgentCatalog(serverId, supportsTerminalAgents !== false);
   const chosenKey = useHomeAgentChoice((state) => state.byServer[serverId]);
   const agent = resolveHomeAgent(
     homeAgentOptions(discovery, terminal),
     chosenKey,
-    terminal !== undefined
+    terminal !== undefined,
+    supportsTerminalAgents
   );
   return (
     <SettingsNavRow

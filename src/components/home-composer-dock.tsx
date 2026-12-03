@@ -50,6 +50,7 @@ import {
 import {
   AGENT_SESSION_DEFAULTS_CAPABILITY,
   unsupportedModelRefs,
+  type RememberedAgentChoice,
 } from '@/lib/agent-session-defaults';
 import {
   rememberAgentChoice,
@@ -105,6 +106,7 @@ import { loadTerminalCatalog, useTerminalAgentCatalog } from '@/hooks/use-termin
 import { agentSpawnRequest, terminalPromptWithAttachments } from '@/lib/agent-spawn';
 import { listPaneFiles, loadSessions, sendAgentText, spawnAgent } from '@/lib/gateway-client';
 import {
+  gatewaySupportsTerminalAgents,
   homeAgentNeedsTerminalLabel,
   homeAgentOptions,
   resolveHomeAgent,
@@ -417,12 +419,33 @@ export function HomeComposerDock({
   const markAgentUsed = useAgents((state) => state.markUsed);
   // The reader's Home agent for this computer, or its first ready agent.
   // Read for whichever computer the bar names, selected or not.
-  const terminalCatalog = useTerminalAgentCatalog(targetId, ready);
+  const supportsTerminalAgents = useServerCapabilities((state) =>
+    targetId ? gatewaySupportsTerminalAgents(state.byServer[targetId]) : undefined
+  );
+  const terminalCatalog = useTerminalAgentCatalog(
+    targetId,
+    ready && supportsTerminalAgents !== false
+  );
   const chosenAgentKey = useHomeAgentChoice((state) =>
     targetId ? state.byServer[targetId] : undefined
   );
   const agentOptions = homeAgentOptions(discovery, terminalCatalog);
-  const agent = resolveHomeAgent(agentOptions, chosenAgentKey, terminalCatalog !== undefined);
+  const agent = resolveHomeAgent(
+    agentOptions,
+    chosenAgentKey,
+    terminalCatalog !== undefined,
+    supportsTerminalAgents
+  );
+  useEffect(() => {
+    if (
+      targetId &&
+      chosenAgentKey?.startsWith('terminal:') &&
+      agent?.kind === 'session' &&
+      (supportsTerminalAgents === false || terminalCatalog !== undefined)
+    ) {
+      useHomeAgentChoice.getState().choose(targetId, agent.key);
+    }
+  }, [targetId, supportsTerminalAgents, terminalCatalog, chosenAgentKey, agent]);
   const terminalAgent = agent?.kind === 'terminal' ? agent : null;
   // Where the goal runs on this computer: the folder last picked here, if
   // any. Sent as `cwd` (ledger, spawn) or `directory` (session).
@@ -559,9 +582,15 @@ export function HomeComposerDock({
       ? state.byServer[targetId]?.includes(AGENT_SESSION_DEFAULTS_CAPABILITY) === true
       : false
   );
-  const choiceDirectory = folder && folder !== '~' ? folder : defaultCwd;
+  const choiceDirectory = folder ?? defaultCwd;
   const catalogDirectory = catalogRemembers ? choiceDirectory : undefined;
   const catalogKey = `${targetId ?? ''}\u0000${agentId ?? ''}\u0000${catalogDirectory ?? ''}`;
+  const dockScopeKey = `${targetId ?? ''}\u0000${agentId ?? ''}`;
+  const [dockChoice, setDockChoice] = useState<{
+    scopeKey: string;
+    choice: RememberedAgentChoice;
+  } | null>(null);
+  const activeDockChoice = dockChoice?.scopeKey === dockScopeKey ? dockChoice.choice : undefined;
   const [catalogRead, setCatalogRead] = useState<{ key: string; catalog: AgentCatalog } | null>(
     null
   );
@@ -575,6 +604,24 @@ export function HomeComposerDock({
   const [refusedRead, setRefusedRead] = useState<{ key: string; refused: Set<string> } | null>(
     null
   );
+  const syncCachedCatalog = useEffectEvent(() => {
+    if (!ready || !selected || terminalAgent) return;
+    const peeked = peekAgentCatalog(HOME_AGENT_SESSION_ID, {
+      ...(agentId ? { agentId } : {}),
+      ...(catalogDirectory ? { directory: catalogDirectory } : {}),
+    });
+    if (peeked) {
+      setCatalogRead((previous) =>
+        previous?.key === catalogKey && previous.catalog === peeked
+          ? previous
+          : { key: catalogKey, catalog: peeked }
+      );
+      setCatalogFailedKey((failed) => (failed === catalogKey ? null : failed));
+    }
+  });
+  useEffect(() => {
+    if (focused) syncCachedCatalog();
+  }, [focused]);
   useEffect(() => {
     if (!ready || !selected || terminalAgent) return;
     let current = true;
@@ -584,13 +631,19 @@ export function HomeComposerDock({
     };
     const peeked = peekAgentCatalog(HOME_AGENT_SESSION_ID, scope);
     if (peeked) setCatalogRead({ key: catalogKey, catalog: peeked });
-    getAgentCatalog(HOME_AGENT_SESSION_ID, undefined, scope)
+    getAgentCatalog(HOME_AGENT_SESSION_ID, undefined, {
+      ...scope,
+      requireFresh: !peeked,
+    })
       .then((catalog) => {
-        if (current) setCatalogRead({ key: catalogKey, catalog });
+        if (current) {
+          setCatalogRead({ key: catalogKey, catalog });
+          setCatalogFailedKey((failed) => (failed === catalogKey ? null : failed));
+        }
       })
       .catch((failure: unknown) => {
         console.warn('Failed to load the agent catalog for Home:', failure);
-        if (current) setCatalogFailedKey(catalogKey);
+        if (current && !peeked) setCatalogFailedKey(catalogKey);
       });
     listAgentSessions(HOME_AGENT_SESSION_ID, {
       roots: true,
@@ -701,13 +754,15 @@ export function HomeComposerDock({
   const legacyPicked = useHomeAgentChoice((state) =>
     targetId ? state.modelChoice[homeModelChoiceKey(targetId, agentId)] : undefined
   );
-  const picked =
-    remembered.thisLaunch ??
-    (catalogRemembers
-      ? undefined
-      : { ...legacyPicked, ...remembered.server, ...remembered.workspace });
+  const picked = { ...remembered.thisLaunch, ...activeDockChoice };
+  const rememberedFallback = {
+    ...legacyPicked,
+    ...remembered.server,
+    ...remembered.workspace,
+  };
   const { params: sessionParams, shown } = homeSessionParams({
-    picked: picked ?? {},
+    picked,
+    remembered: rememberedFallback,
     catalogRemembers,
     ...(refused ? { refused } : {}),
     catalogDefaults: catalog?.defaults ?? {},
@@ -749,17 +804,52 @@ export function HomeComposerDock({
   const threadPills = (current: HomeThreadTarget): HomeSessionParams | undefined => current.pills;
 
   const selectModel = useStableHandler((model: ModelRef) => {
+    setDockChoice((previous) => ({
+      scopeKey: dockScopeKey,
+      choice: {
+        ...(previous?.scopeKey === dockScopeKey && previous.choice.mode
+          ? { mode: previous.choice.mode }
+          : {}),
+        model,
+      },
+    }));
     if (targetId) rememberAgentModel(targetId, choiceDirectory, model, agentId);
+    if (ready && selected && !terminalAgent) {
+      const peeked = peekAgentCatalog(HOME_AGENT_SESSION_ID, {
+        ...(agentId ? { agentId } : {}),
+        ...(catalogDirectory ? { directory: catalogDirectory } : {}),
+      });
+      if (peeked) {
+        setCatalogRead((previous) =>
+          previous?.key === catalogKey && previous.catalog === peeked
+            ? previous
+            : { key: catalogKey, catalog: peeked }
+        );
+        setCatalogFailedKey((failed) => (failed === catalogKey ? null : failed));
+      }
+    }
   });
   useEffect(() => () => useHomeComposerSheet.getState().release(selectModel), [selectModel]);
   function openModelSheet() {
+    setOptionsOpen(false);
     beginChoice();
-    useHomeComposerSheet.getState().open(selectedModel, selectModel);
+    useHomeComposerSheet.getState().open(
+      selectedModel,
+      selectModel,
+      targetId
+        ? {
+            serverId: targetId,
+            ...(choiceDirectory ? { directory: choiceDirectory } : {}),
+            ...(agentId ? { agentId } : {}),
+          }
+        : undefined
+    );
     router.push({
       pathname: '/agent-model',
       params: {
         sessionId: HOME_AGENT_SESSION_ID,
         ...(targetId ? { memoryScope: targetId } : {}),
+        ...(catalogDirectory ? { directory: catalogDirectory } : {}),
         ...(agentId ? { agentId } : {}),
         owner: 'home',
       },
@@ -770,6 +860,17 @@ export function HomeComposerDock({
   // that names none keeps the model the reader picked.
   function selectMode(mode: string) {
     const modeModel = modes.find((entry) => entry.id === mode)?.model;
+    setDockChoice((previous) => {
+      const keptModel =
+        modeModel ?? (previous?.scopeKey === dockScopeKey ? previous.choice.model : undefined);
+      return {
+        scopeKey: dockScopeKey,
+        choice: {
+          mode,
+          ...(keptModel ? { model: keptModel } : {}),
+        },
+      };
+    });
     if (targetId) {
       if (modeModel) {
         rememberAgentChoice(
@@ -896,6 +997,10 @@ export function HomeComposerDock({
    * reader picked another one on this computer while it went out.
    */
   function startedThread(target: HomeThreadTarget) {
+    if (activeDockChoice) {
+      rememberAgentChoice(target.serverId, choiceDirectory, activeDockChoice, Date.now(), agentId);
+      setDockChoice(null);
+    }
     if (useHomeThreads.getState().byServer[target.serverId]) return;
     useHomeThreads.getState().target(target);
   }
@@ -1483,14 +1588,13 @@ export function HomeComposerDock({
             if (task.binding.kind === 'agent_session')
               markAgentUsed(serverId, task.binding.agentId);
             markPromptedSession(serverId, asid);
-            // Fallback for a gateway that ignores `variant` in the body: its
-            // first turn ran at the agent's default effort, and the session
-            // takes the picked variant for every turn after. On one that
-            // applied it, this sets what is already set.
+            // Fallback for an older gateway (before `task_ledger_delivery`)
+            // that ignores `variant` in `POST /api/tasks`. Current gateways
+            // apply `model` and `variant` at session creation before the first
+            // turn starts, where a mid-turn `/model` call would race or fail
+            // on a busy session.
             const pickedModel = params.model;
-            // Creation may finish after the reader selected another computer.
-            // The shared client's fallback write still belongs to this one.
-            if (pickedModel?.variant && owns()) {
+            if (pickedModel?.variant && !ledgerDelivery && owns()) {
               void switchAgentModel(HOME_AGENT_SESSION_ID, asid, pickedModel).catch(
                 (failure: unknown) => console.warn('Home could not set the model variant:', failure)
               );
@@ -1733,7 +1837,7 @@ export function HomeComposerDock({
       !attachments?.length &&
       !startedRef.current
     ) {
-      return openLedgerTask(text, { delivery: 'session' });
+      return openLedgerTask(text, { delivery: 'session', agentId: sessionEntry.id });
     }
     // Wait for acceptance so any failure retains the complete draft. Passing
     // the goal also binds Home's status row without opening another screen.

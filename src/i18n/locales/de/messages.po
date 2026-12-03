@@ -1225,6 +1225,10 @@ msgstr "Wird berechnet…"
 msgid "Call duration"
 msgstr "Aufrufdauer"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Call MCP tool"
+msgstr "MCP-Tool aufrufen"
+
 #: src/lib/attachments.ts
 msgid "Camera access is off. Turn it on in Settings to take a photo."
 msgstr "Der Kamerazugriff ist aus. Schalte ihn in den Einstellungen ein, um ein Foto aufzunehmen"
@@ -4098,6 +4102,10 @@ msgstr "Nachricht in Zwischenablage kopiert"
 msgid "Message not sent"
 msgstr "Nachricht nicht gesendet"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Message task"
+msgstr "Nachricht an Aufgabe"
+
 #: src/components/settings-theme-sheet.tsx
 msgid "Mine"
 msgstr "Meine"
@@ -5565,6 +5573,10 @@ msgid "Read release notes before downloading. Follow real download progress, the
 msgstr "Lies die Versionshinweise vor dem Download. Verfolge den tatsächlichen Downloadfortschritt und starte neu, sobald das Update bereit ist – oder erst später"
 
 #: src/components/agent-muqun-tool-body.tsx
+msgid "Read skill"
+msgstr "Skill lesen"
+
+#: src/components/agent-muqun-tool-body.tsx
 msgid "Read task"
 msgstr "Aufgabe lesen"
 
@@ -6269,6 +6281,10 @@ msgstr "Ordner suchen oder Pfad eingeben"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Search folders, or type a path"
 msgstr "Ordner suchen oder Pfad eingeben"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Search MCP tools"
+msgstr "MCP-Tools suchen"
 
 #: src/components/agent-model-sheet.tsx
 msgid "Search models"
@@ -7088,6 +7104,10 @@ msgstr "Schaltet {agentName} selbst in {native}. Nur diese Sitzung"
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
 msgstr "Symbole"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Sync repository"
+msgstr "Repository synchronisieren"
 
 #: src/components/settings-appearance.tsx
 #: src/components/settings-language-sheet.tsx
@@ -7928,6 +7948,10 @@ msgstr "Die Transkription ist fehlgeschlagen. Prüfe deinen Sprachdienst und ver
 #: src/app/settings-voice.tsx
 msgid "Transcription mode"
 msgstr "Transkriptionsmodus"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Transfer file"
+msgstr "Datei übertragen"
 
 #: src/components/agent-tool-card.tsx
 #: src/components/bounded-markdown.tsx

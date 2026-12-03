@@ -1225,6 +1225,10 @@ msgstr "Calcul en cours…"
 msgid "Call duration"
 msgstr "Durée de l’appel"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Call MCP tool"
+msgstr "Appeler l’outil MCP"
+
 #: src/lib/attachments.ts
 msgid "Camera access is off. Turn it on in Settings to take a photo."
 msgstr "L’accès à la caméra est désactivé. Activez-le dans Réglages pour prendre une photo"
@@ -4098,6 +4102,10 @@ msgstr "Message copié dans le presse-papiers"
 msgid "Message not sent"
 msgstr "Message non envoyé"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Message task"
+msgstr "Envoyer un message à la tâche"
+
 #: src/components/settings-theme-sheet.tsx
 msgid "Mine"
 msgstr "Les miens"
@@ -5565,6 +5573,10 @@ msgid "Read release notes before downloading. Follow real download progress, the
 msgstr "Lisez les notes de version avant le téléchargement. Suivez sa progression réelle, puis redémarrez quand la mise à jour est prête, ou remettez cela à plus tard"
 
 #: src/components/agent-muqun-tool-body.tsx
+msgid "Read skill"
+msgstr "Lire la compétence"
+
+#: src/components/agent-muqun-tool-body.tsx
 msgid "Read task"
 msgstr "Lire la tâche"
 
@@ -6269,6 +6281,10 @@ msgstr "Rechercher des dossiers ou saisir un chemin"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Search folders, or type a path"
 msgstr "Rechercher des dossiers ou saisir un chemin"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Search MCP tools"
+msgstr "Rechercher des outils MCP"
 
 #: src/components/agent-model-sheet.tsx
 msgid "Search models"
@@ -7088,6 +7104,10 @@ msgstr "Passe {agentName} lui-même en {native}. Cette session seulement"
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
 msgstr "Symboles"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Sync repository"
+msgstr "Synchroniser le dépôt"
 
 #: src/components/settings-appearance.tsx
 #: src/components/settings-language-sheet.tsx
@@ -7928,6 +7948,10 @@ msgstr "La transcription a échoué. Vérifiez votre service vocal et réessayez
 #: src/app/settings-voice.tsx
 msgid "Transcription mode"
 msgstr "Mode de transcription"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Transfer file"
+msgstr "Transférer le fichier"
 
 #: src/components/agent-tool-card.tsx
 #: src/components/bounded-markdown.tsx

@@ -490,6 +490,7 @@ export const AgentToolCard = memo(function AgentToolCard({
     ? [
         i18n._(muqunOperationWord[muqun.operation]),
         muqun.machine === 'self' ? t`This computer` : muqun.machine,
+        muqun.target,
       ]
         .filter(Boolean)
         .join(' · ')

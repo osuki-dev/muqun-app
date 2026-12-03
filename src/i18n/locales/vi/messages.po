@@ -1225,6 +1225,10 @@ msgstr "Đang tính…"
 msgid "Call duration"
 msgstr "Thời gian gọi"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Call MCP tool"
+msgstr "Gọi công cụ MCP"
+
 #: src/lib/attachments.ts
 msgid "Camera access is off. Turn it on in Settings to take a photo."
 msgstr "Quyền truy cập camera đang tắt. Hãy bật trong Cài đặt để chụp ảnh"
@@ -4098,6 +4102,10 @@ msgstr "Đã sao chép tin nhắn vào khay nhớ tạm"
 msgid "Message not sent"
 msgstr "Chưa gửi được tin nhắn"
 
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Message task"
+msgstr "Nhắn cho tác vụ"
+
 #: src/components/settings-theme-sheet.tsx
 msgid "Mine"
 msgstr "Của tôi"
@@ -5565,6 +5573,10 @@ msgid "Read release notes before downloading. Follow real download progress, the
 msgstr "Đọc ghi chú phát hành trước khi tải xuống. Theo dõi tiến độ tải thực tế, rồi khởi động lại khi bản cập nhật sẵn sàng hoặc để sau"
 
 #: src/components/agent-muqun-tool-body.tsx
+msgid "Read skill"
+msgstr "Đọc kỹ năng"
+
+#: src/components/agent-muqun-tool-body.tsx
 msgid "Read task"
 msgstr "Đọc tác vụ"
 
@@ -6269,6 +6281,10 @@ msgstr "Tìm thư mục hoặc nhập đường dẫn"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Search folders, or type a path"
 msgstr "Tìm thư mục hoặc nhập đường dẫn"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Search MCP tools"
+msgstr "Tìm công cụ MCP"
 
 #: src/components/agent-model-sheet.tsx
 msgid "Search models"
@@ -7088,6 +7104,10 @@ msgstr "Chuyển chính {agentName} sang {native}. Chỉ phiên này"
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
 msgstr "Ký hiệu"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Sync repository"
+msgstr "Đồng bộ kho mã"
 
 #: src/components/settings-appearance.tsx
 #: src/components/settings-language-sheet.tsx
@@ -7928,6 +7948,10 @@ msgstr "Phiên âm thất bại. Kiểm tra dịch vụ giọng nói và thử l
 #: src/app/settings-voice.tsx
 msgid "Transcription mode"
 msgstr "Chế độ phiên âm"
+
+#: src/components/agent-muqun-tool-body.tsx
+msgid "Transfer file"
+msgstr "Chuyển tệp"
 
 #: src/components/agent-tool-card.tsx
 #: src/components/bounded-markdown.tsx

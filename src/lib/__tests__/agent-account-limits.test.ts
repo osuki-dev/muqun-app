@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   canReadAgentAccountLimits,
+  formatAccountCredits,
   parseAgentAccountLimits,
   accountCreditState,
   hasAccountLimitValues,
@@ -152,7 +153,7 @@ test('metadata-only buckets are suppressed while credit and monthly snapshots su
   expect(
     hasAccountLimitValues({
       ...bucket,
-      credits: { unlimited: null, has_credits: null, balance: null },
+      credits: { unlimited: null, has_credits: null, balance: null, currency: 'CNY' },
       individual_limit: { used: null, limit: null, remaining_percent: null, resets_at_ms: null },
     })
   ).toBe(false);
@@ -168,4 +169,40 @@ test('metadata-only buckets are suppressed while credit and monthly snapshots su
       individual_limit: { used: null, limit: null, remaining_percent: 28, resets_at_ms: null },
     })
   ).toBe(true);
+});
+
+test('credit currency trims non-empty codes, drops blank values, and formats exact decimals', () => {
+  const cny = parseAgentAccountLimits({
+    ...snapshot,
+    limits: [
+      {
+        ...snapshot.limits[0],
+        windows: [],
+        credits: { unlimited: false, has_credits: true, balance: '42.50', currency: '  CNY  ' },
+      },
+      {
+        ...snapshot.limits[0],
+        id: 'blank-currency',
+        windows: [],
+        credits: { unlimited: false, has_credits: true, balance: '15.00', currency: '   ' },
+      },
+    ],
+  });
+  expect(cny.limits[0]!.credits!.currency).toBe('CNY');
+  expect(cny.limits[1]!.credits!.currency).toBeUndefined();
+  expect(formatAccountCredits('42.50', cny.limits[0]!.credits!.currency)).toBe('CNY 42.5');
+  expect(formatAccountCredits('9007199254740993.125', 'USD')).toBe('USD 9,007,199,254,740,993.125');
+  expect(formatAccountCredits('15.00', cny.limits[1]!.credits!.currency)).toBe('15');
+  expect(() =>
+    parseAgentAccountLimits({
+      ...snapshot,
+      limits: [
+        {
+          ...snapshot.limits[0],
+          windows: [],
+          credits: { unlimited: false, has_credits: true, balance: '10', currency: 123 },
+        },
+      ],
+    })
+  ).toThrow();
 });

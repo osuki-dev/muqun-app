@@ -11,20 +11,31 @@ import type { ModelRef } from '@/lib/agent-session';
  * it opens the same route with `owner=home` and hands the route its choice and
  * its handler here instead; the workbench's bridge is never touched.
  */
+export interface HomeComposerSheetScope {
+  serverId: string;
+  directory?: string;
+  agentId?: string;
+}
+
 interface HomeComposerSheetState {
   selectedModel?: ModelRef;
+  scope?: HomeComposerSheetScope;
   onSelectModel: ((model: ModelRef) => void) | null;
-  open: (selectedModel: ModelRef | undefined, onSelectModel: (model: ModelRef) => void) => void;
+  open: (
+    selectedModel: ModelRef | undefined,
+    onSelectModel: (model: ModelRef) => void,
+    scope?: HomeComposerSheetScope
+  ) => void;
   /** Forget the handler, if it is still the one this caller registered. */
   release: (onSelectModel: (model: ModelRef) => void) => void;
 }
 
 export const useHomeComposerSheet = create<HomeComposerSheetState>((set, get) => ({
   selectedModel: undefined,
+  scope: undefined,
   onSelectModel: null,
-  open: (selectedModel, onSelectModel) => set({ selectedModel, onSelectModel }),
+  open: (selectedModel, onSelectModel, scope) => set({ selectedModel, onSelectModel, scope }),
   release: (onSelectModel) => {
-    if (get().onSelectModel === onSelectModel)
-      set({ selectedModel: undefined, onSelectModel: null });
+    if (get().onSelectModel === onSelectModel) set({ onSelectModel: null });
   },
 }));
