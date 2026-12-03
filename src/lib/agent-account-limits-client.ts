@@ -10,7 +10,8 @@ import { useGatewayConnectionStore } from '@/stores/gateway-connection';
 export async function readAgentAccountLimits(
   serverId: string,
   agentId: string,
-  signal: AbortSignal
+  signal: AbortSignal,
+  options?: { refresh?: boolean }
 ) {
   if (!agentId || agentId === '.' || agentId === '..') {
     throw new Error('Invalid account limits agent identity');
@@ -28,9 +29,10 @@ export async function readAgentAccountLimits(
   )
     throw new Error('Account limits connection unavailable');
   const endpoint = { ...record, url };
+  const query = options?.refresh ? '?refresh=1' : '';
   const response = await gatewayEndpointFetch(
     endpoint,
-    `${url.replace(/\/$/, '')}/api/agents/${encodeURIComponent(agentId)}/account-limits`,
+    `${url.replace(/\/$/, '')}/api/agents/${encodeURIComponent(agentId)}/account-limits${query}`,
     { method: 'GET', headers: { Authorization: `Bearer ${record.token}` }, signal }
   );
   if (!response.ok) throw new Error('Account limits request failed');

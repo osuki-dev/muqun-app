@@ -18,10 +18,19 @@ const decimal = z
   .max(256)
   .regex(/^-?(?:\d+\.?\d*|\.\d+)$/)
   .nullish();
+const currencyCode = z.preprocess((value) => {
+  if (value == null) return undefined;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+  return value;
+}, z.string().max(32).optional());
 const creditsSchema = z.object({
   has_credits: z.boolean().nullable(),
   unlimited: z.boolean().nullable(),
   balance: decimal,
+  currency: currencyCode,
 });
 const bucketSchema = z.object({
   id: z.string(),
@@ -96,12 +105,28 @@ export function accountCreditState(
 export function hasAccountLimitValues(bucket: AccountLimitBucket): boolean {
   return (
     bucket.windows.length > 0 ||
-    (bucket.credits != null && Object.values(bucket.credits).some((value) => value != null)) ||
+    (bucket.credits != null &&
+      (bucket.credits.has_credits != null ||
+        bucket.credits.unlimited != null ||
+        bucket.credits.balance != null)) ||
     (bucket.individual_limit != null &&
       Object.values(bucket.individual_limit).some((value) => value != null)) ||
     bucket.spend_control_reached != null ||
     bucket.limit_reached_reason != null
   );
+}
+
+/** Display grouping only: never convert exact decimal credit evidence to a floating-point number. */
+export function formatAccountCredits(value: string, currency?: string | null): string {
+  const [integer, fraction = ''] = value.split('.');
+  const grouped = (integer === '' ? '0' : integer === '-' ? '-0' : integer!).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ','
+  );
+  const significant = fraction.replace(/0+$/, '');
+  const amount = significant ? `${grouped}.${significant}` : grouped;
+  const unit = currency?.trim();
+  return unit ? `${unit} ${amount}` : amount;
 }
 
 // Matches the official CLI status snapshot threshold. No polling is required.

@@ -9,6 +9,7 @@ import { useServerCapabilities } from '@/stores/server-capabilities';
 import {
   canReadAgentAccountLimits,
   accountCreditState,
+  formatAccountCredits,
   hasAccountLimitValues,
   ACCOUNT_LIMIT_STALE_MS,
   type AccountLimitBucket,
@@ -71,7 +72,9 @@ function AccountLimits({ serverId, agentId }: { serverId: string; agentId: strin
     setLoading(true);
     setFailed(false);
     setResult(null);
-    void readAgentAccountLimits(serverId, agentId, controller.signal)
+    void readAgentAccountLimits(serverId, agentId, controller.signal, {
+      refresh: revision > 0,
+    })
       .then((value) => {
         if (active) setResult(value);
       })
@@ -258,7 +261,7 @@ function QuotaBucket({
                 creditState === 'unlimited'
                   ? t`Unlimited`
                   : creditState === 'balance'
-                    ? formatCredits(credit.balance!)
+                    ? formatCredits(credit.balance!, credit.currency)
                     : creditState === 'available'
                       ? t`Available`
                       : creditState === 'unavailable'
@@ -285,7 +288,7 @@ function QuotaBucket({
           ) : null}
           <CompactRow
             label={t`Credits used`}
-            value={`${monthly.used == null ? t`Not reported` : formatCredits(monthly.used)} / ${monthly.limit == null ? t`Not reported` : formatCredits(monthly.limit)}`}
+            value={`${monthly.used == null ? t`Not reported` : formatCredits(monthly.used, credit?.currency)} / ${monthly.limit == null ? t`Not reported` : formatCredits(monthly.limit, credit?.currency)}`}
           />
           {monthly.resets_at_ms !== null ? (
             <CompactNotice text={t`Resets at ${new Date(monthly.resets_at_ms).toLocaleString()}`} />
@@ -299,15 +302,8 @@ function QuotaBucket({
   );
 }
 
-/** Display grouping only: never convert exact decimal credit evidence to a floating-point number. */
-function formatCredits(value: string): string {
-  const [integer, fraction = ''] = value.split('.');
-  const grouped = (integer === '' ? '0' : integer === '-' ? '-0' : integer!).replace(
-    /\B(?=(\d{3})+(?!\d))/g,
-    ','
-  );
-  const significant = fraction.replace(/0+$/, '');
-  return significant ? `${grouped}.${significant}` : grouped;
+function formatCredits(value: string, currency?: string | null): string {
+  return formatAccountCredits(value, currency);
 }
 
 const styles = StyleSheet.create({

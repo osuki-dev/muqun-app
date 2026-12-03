@@ -92,11 +92,19 @@ test('account read captures the exact server endpoint and opaque agent, independ
     'https://a.example/api/agents/agent%2Fopaque%20%3F%2B/account-limits'
   );
   expect(f.requests[0]!.init.signal).toBe(signal);
+  await f.read('a', 'agent/opaque ?+', signal, { refresh: false });
+  expect(f.requests[1]!.url).toBe(
+    'https://a.example/api/agents/agent%2Fopaque%20%3F%2B/account-limits'
+  );
+  await f.read('a', 'agent/opaque ?+', signal, { refresh: true });
+  expect(f.requests[2]!.url).toBe(
+    'https://a.example/api/agents/agent%2Fopaque%20%3F%2B/account-limits?refresh=1'
+  );
   await expect(f.read('missing', 'agent', signal)).rejects.toThrow();
   for (const agentId of ['', '.', '..']) {
     await expect(f.read('a', agentId, new AbortController().signal)).rejects.toThrow();
   }
-  expect(f.requests).toHaveLength(1);
+  expect(f.requests).toHaveLength(3);
 });
 
 test('tunnel records never fall back to their stored address and use only an active tunnel', async () => {
