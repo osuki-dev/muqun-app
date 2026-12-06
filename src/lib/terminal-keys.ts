@@ -57,11 +57,7 @@ const SHELL: TerminalKey[] = [
   { label: '⌃L', key: 'ctrl+l', accessibilityLabel: 'Control L, clear screen' },
 ];
 
-/**
- * Herdr rejects `home`, `end`, `pageup` and `pagedown` with `invalid_key`,
- * verified by sending every key here to a real pane. Word motions are the
- * accepted equivalents.
- */
+/** Cursor and word navigation keys on the compact terminal row. */
 const NAVIGATION: TerminalKey[] = [
   { label: '←', key: 'left', accessibilityLabel: 'Left arrow' },
   { label: '↓', key: 'down', accessibilityLabel: 'Down arrow' },
@@ -246,41 +242,26 @@ export const EDITOR_ACTIONS: TerminalKey[] = [
  * though today they share one answer:
  *
  *  - **Does this pane own the screen** -- it repaints in place, keeps no
- *    scrollback, and must not slide under the floating header. The true
- *    answer is tmux's `alternate_on`, and agent panes (claude, codex) are
- *    `alternate_on = 1` too, exactly like an editor.
+ *    scrollback, and must not slide under the floating header.
  *  - **Is this an editor** -- it gets `:`, `/`, `i`, `u` on the key row, gets
  *    nvim mode parsed off its own screen, and a composer send does not get an
  *    implicit Enter. This is `foreground_command`/profile/title against a
  *    list of editor names, and an agent is never one.
  *
- * This function only answers the second question. It is safe to reuse for the
- * first *only because*, today, every screen-owning pane this app treats
- * specially is an editor -- agent panes are deliberately left alone here, so
- * nothing about them changes. `alternate_on` is not forwarded to the app at
- * all (checked end to end through `muqun-gateway`'s pane serialisation,
- * `src/backend/tmux.rs`/`compat.rs`): widening this to the real screen-owning
- * question would need `#{alternate_on}` added to the gateway's `list-panes`
- * format string, and a separate proof that agent panes are unaffected by
- * whatever reads it -- the governing rule is that behaviour must not change
- * for a pane that works today, and an agent pane works today specifically
- * because it answers `false` here. Deferred; not attempted in this card.
+ * This function answers the editor/TUI question while leaving agent panes
+ * alone so their existing scrollback and composer behaviour stay unchanged.
  *
  * The gateway's `profile` field wins when it says `editor` -- an explicit
  * claim outranks every inference below it, including a `foreground_command`
  * that happens to disagree (a `:terminal` split briefly runs a shell inside
  * a pane the gateway has already resolved as an editor). Otherwise
- * `foreground_command` (`#{pane_current_command}`) is checked next: it is
- * tmux's own live account of what the pane is running, already on the wire
- * (`muqun-gateway`'s `pane()` in `compat.rs`) and current in a way neither
- * `profile` nor the title is. Both of those are resolved from the pane's OSC
- * title, and a shell does not rewrite its tmux pane title when a foreground
- * program takes over -- measured on a real machine, every nvim pane's title
- * and gateway-resolved profile still said the shell that exec'd it. Only once
- * neither says anything does the title pattern get asked directly, which
- * covers the window before the shortcuts request answers and a gateway too
- * old to resolve a profile at all -- the same pattern `terminalKeysForPane`
- * falls back to, so there is one list of editors in the app rather than two.
+ * `foreground_command` is checked next: it is the backend's live account of
+ * what the pane is running, current even when a shell does not rewrite its
+ * OSC pane title after a foreground program takes over. Only once neither
+ * says anything does the title pattern get asked directly, covering the
+ * window before the shortcuts request answers and older gateways -- the same
+ * pattern `terminalKeysForPane` falls back to, so there is one list of
+ * editors in the app rather than two.
  */
 export function isFullScreenTuiPane(
   profile: string | null | undefined,
@@ -433,6 +414,12 @@ const BARE_CAPS: Record<string, string> = {
   tab: 'Tab',
   backspace: '⌫',
   space: 'Space',
+  home: 'Home',
+  end: 'End',
+  pageup: 'PgUp',
+  pagedown: 'PgDn',
+  insert: 'Ins',
+  delete: 'Del',
   left: '←',
   down: '↓',
   up: '↑',
@@ -517,7 +504,7 @@ export function keyCap(key: string, cap?: string): string {
   if (cap) return cap;
   const direct = BARE_CAPS[key];
   if (direct) return direct;
-  const parts = key.split('+');
+  const parts = key.split(/(?<=.)\+(?=.)/);
   if (parts.length === 1) return parts[0].toUpperCase();
   const base = parts[parts.length - 1];
   const mods = parts.slice(0, -1).map((mod) => MODIFIER_WORDS[mod] ?? mod);
@@ -528,10 +515,9 @@ export function keyCap(key: string, cap?: string): string {
 /**
  * nvim's mode, the way its own screen writes it down.
  *
- * tmux's formats do not carry it -- `#{pane_mode}` is empty for an nvim pane,
- * checked against a live one -- so the only place the mode is written is the
- * screen nvim itself painted. Two shapes, because a statusline is config, not
- * a protocol:
+ * Pane metadata does not carry the editor's internal mode, so the only place
+ * the mode is written is the screen nvim itself painted. Two shapes, because a
+ * statusline is config, not a protocol:
  *
  *  - a plugin (lualine and the like) prints the mode word first on its own
  *    line, e.g. ` NORMAL   main  docs/report.md  ...`, confirmed against four

@@ -140,6 +140,7 @@ import {
 } from '@/lib/quick-commands';
 import { quickCommandName } from '@/i18n/labels';
 import { recoverWith } from '@/lib/compiler-safe-control-flow';
+import { paneTextMode } from '@/lib/pane-input';
 
 /**
  * Spread into every style that carries the terminal's face.
@@ -382,7 +383,9 @@ export default function QuickCommandsScreen() {
       } else if (command.kind === 'keys') {
         await sendPaneKeys(params.sessionId, params.paneId, quickCommandKeys(command));
       } else {
-        await sendPaneText(params.sessionId, params.paneId, command.value);
+        await sendPaneText(params.sessionId, params.paneId, command.value, {
+          mode: paneTextMode(command.value, 'composer'),
+        });
         await sendPaneKeys(params.sessionId, params.paneId, ['enter']);
       }
       router.back();
@@ -412,7 +415,7 @@ export default function QuickCommandsScreen() {
       } else {
         // An editor's `:q` is text plus Return, not an agent message: this pane
         // has no agent to send to.
-        await sendPaneText(params.sessionId, params.paneId, entry.command);
+        await sendPaneText(params.sessionId, params.paneId, entry.command, { mode: 'keys' });
         await sendPaneKeys(params.sessionId, params.paneId, ['enter']);
       }
       router.back();

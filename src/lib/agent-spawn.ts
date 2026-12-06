@@ -53,7 +53,7 @@ export const AGENT_SPAWN_CAPABILITY = 'agent_spawn';
  * why a constant is no longer doing anything a constant was needed for:
  *
  *  - The gateway stopped over-promising. `agent_collaboration` used to be
- *    announced by every gateway, tmux-only ones included; it is now earned per
+ *    announced by every gateway unconditionally; it is now earned per
  *    session by a connected Herdr 0.9.0+ (muqun-gateway
  *    `fix/collaboration-capability`). So a capability answer is now evidence
  *    about the machine rather than about the gateway's build date.

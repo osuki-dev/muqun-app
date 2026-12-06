@@ -26,6 +26,7 @@ is hidden "label=\"Control ✓\""
 press "label=\"Alt\""
 is visible "label=\"Alt ✓\""
 press "label=\"Left arrow\""
+wait absent "label=\"Alt ✓\"" 2000
 is hidden "label=\"Alt ✓\""
 # All three modifiers survive until the named navigation key consumes them.
 press "id=\"virtual-key-ctrl\""
@@ -48,6 +49,7 @@ wait "id=\"virtual-key-[\"" 5000
 press "id=\"virtual-key-[\""
 press "label=\"Letters\""
 wait "id=\"virtual-key-q\"" 5000
+press "label=\"Space\""
 screenshot "shots/soft-keyboard-qwerty.png"
 press "label=\"Hide keyboard\""
 wait "label=\"Open on-screen keyboard\"" 10000

@@ -35,7 +35,7 @@ test('cached pane text and its grid remain scoped to the same computer and sessi
   const restored = mirroredPaneWindow('mini', 'herdr', 'pane', 101);
   expect(restored?.pane?.raw.width).toBe(30);
   expect(restored?.pane?.title).toBe('shell');
-  expect(mirroredPaneWindow('mini', 'tmux', 'pane', 101)).toBeNull();
+  expect(mirroredPaneWindow('mini', 'herdr-core', 'pane', 101)).toBeNull();
   const geometry = { viewportWidth: 411, cellWidth: 7.6, fontSize: 13 };
   expect(terminalFitToWidthScale(geometry, restored?.pane?.raw.width as number)).toBeGreaterThan(1);
   expect(terminalFitToWidthScale(geometry)).toBe(1);

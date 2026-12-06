@@ -14,7 +14,7 @@ import {
 } from '../herdr-compatibility';
 
 describe('a backend that starts after the Gateway', () => {
-  for (const backendKind of ['herdr', 'tmux', undefined]) {
+  for (const backendKind of ['herdr-core', 'herdr', undefined]) {
     test(`identifies unavailable ${backendKind ?? 'legacy Herdr'} without rejecting later recovery`, () => {
       let failure: unknown;
       try {
@@ -174,20 +174,13 @@ describe('a backend that is not there', () => {
     ).toThrow(expected);
   });
 
-  test('names tmux when tmux is the backend that is down', () => {
-    // The `herdr` key is a legacy envelope carrying the primary backend's
-    // verdict whatever that backend is. Reading it as a statement about Herdr
-    // is how a server whose tmux was unreachable told its owner to go and
-    // start a program they were not running and did not need.
+  test('explains built-in terminal startup without asking the reader to start a daemon', () => {
     expect(() =>
       assertSupportedHerdr({
         herdr: { connected: false },
-        backend: { kind: 'tmux' },
+        backend: { kind: 'herdr-core' },
       })
-    ).toThrow(
-      'Muqun Gateway cannot reach tmux on this server. Check that a tmux server is ' +
-        'running and that the gateway can find the tmux program, then try again.'
-    );
+    ).toThrow("Muqun Gateway's terminal is not responding yet. Wait a moment, then try again.");
   });
 
   test('names a backend this build has never heard of', () => {
@@ -202,7 +195,7 @@ describe('a backend that is not there', () => {
   });
 
   test('still asks for Herdr when the gateway names no backend', () => {
-    // A gateway old enough to omit `backend` predates tmux being one, so Herdr
+    // Older gateways omit `backend`, where Herdr is the default.
     // is the only thing it can have meant.
     const expected = `Start Herdr ${MINIMUM_HERDR_VERSION} or newer, then try again.`;
     expect(() => assertSupportedHerdr({ herdr: { connected: false } })).toThrow(expected);

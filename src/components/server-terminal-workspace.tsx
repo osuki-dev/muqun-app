@@ -124,12 +124,7 @@ import { keyDeliverable, resolveTerminalKeys, terminalKeyDelivery } from '@/lib/
 import { WorkspaceTitleSwitcher } from '@/components/workspace-title-switcher';
 import { appChrome } from '@/constants/appearance';
 import { KEY_ROW_HEIGHT } from '@/constants/key-row';
-import {
-  isSendableAsKeystrokes,
-  paneInputDelivery,
-  paneKeystrokes,
-  type PaneInputSource,
-} from '@/lib/pane-input';
+import { paneInputDelivery, paneTextMode, type PaneInputSource } from '@/lib/pane-input';
 import { NAV_HEADER_TOP_GAP } from '@/constants/nav-header';
 import { useAttachmentUploads } from '@/hooks/use-attachment-uploads';
 import { useComposerAssignment } from '@/hooks/use-composer-assignment';
@@ -201,6 +196,7 @@ import {
   type PanePart,
   sendAgentText,
   sendPaneKeys,
+  sendPaneText,
   sendBoundPaneText,
   type FileMentionHit,
   type FileMentionSearch,
@@ -2262,9 +2258,9 @@ export function ServerTerminalWorkspace({
     }
   }, [data.panes, snapshotGeneration]);
 
-  // tmux's `layout_updated` is its only activity event: it carries every
-  // window and pane created, closed or moved, and also moves with every title
-  // or command change on the host, every 500 ms next to a working agent. So it
+  // `layout_updated` carries terminal creation, exit, removal, label and size
+  // changes, and can also arrive frequently alongside title updates next to a
+  // working agent. So it
   // is answered with one pane-list read -- at once after a quiet spell, at most
   // every LAYOUT_CHECK_MS while it keeps coming -- and the workspace is read
   // again only when that list shows structure or an open-pane resize.
@@ -2878,11 +2874,10 @@ export function ServerTerminalWorkspace({
   // Four decisions hang off this one fact -- which output to read, whether a
   // send needs Enter after it, whether the grid clears the floating header, and
   // whether the editor's own commands go on the key row. `foreground_command`
-  // is the field that makes this correct on a pane like `%27` in the card #795
-  // report: a shell that exec'd nvim never rewrites its tmux pane title, so
-  // both the title and the gateway's own title-derived `profile` still say
-  // `shell` for as long as the pane lives, and only `foreground_command`
-  // (`#{pane_current_command}`) tracks what the pane is actually running.
+  // is the field that makes this correct when a shell execs nvim without
+  // rewriting its OSC pane title, so both the title and the gateway's own
+  // title-derived `profile` still say `shell` while `foreground_command`
+  // tracks what the pane is actually running.
   //
   // Read off `paneReading`, which answers this and the three questions below
   // it from the same two fields -- see its docblock for why the shape in
@@ -3026,8 +3021,8 @@ export function ServerTerminalWorkspace({
   const selectedPaneCursorRow = optionalNumberField(displayPane, 'cursor_y');
 
   // nvim's own mode, read off the screen it just painted rather than asked
-  // for -- tmux's formats carry nothing about it (`#{pane_mode}` is empty for
-  // an nvim pane). Gated on `fullScreenPane`, the same "is this actually an
+  // for -- pane metadata carries nothing about the editor's internal mode.
+  // Gated on `fullScreenPane`, the same "is this actually an
   // editor" answer the row and the layout already trust -- which now already
   // incorporates `foreground_command` (see `fullScreenPane` above), so this
   // does not need a signal of its own. Parsed from the same text every other
@@ -3039,9 +3034,6 @@ export function ServerTerminalWorkspace({
   );
 
   // What this pane's backend says it can deliver, from the discovery mirror.
-  // Asked again whenever the screen connects, so a tmux whose extended-keys
-  // option changed is seen on the next visit. Undefined on a gateway older
-  // than the field, which keeps the SSH encoder as the judge.
   useAgentsDiscoveryRefresh(serverId, ready && connection.phase === 'connected' && openSettled);
   const terminalPlane = useAgents((state) => state.index.servers[serverId]?.terminal ?? null);
   const simulatorPlatform = useAgents((state) => state.index.servers[serverId]?.platform);
@@ -3076,13 +3068,7 @@ export function ServerTerminalWorkspace({
     void refreshAgentsDiscovery(serverId, undefined, { force: true });
     setRetryNonce((value) => value + 1);
   }, [serverId]);
-  // Narrowed by the pane's own answer: tmux can speak extended keys and the
-  // program in this pane may still not have asked for them.
-  const paneExtended = shortcuts?.keyboard?.extended;
-  const keyVocabulary = useMemo(
-    () => paneVocabulary(backendVocabulary, paneExtended),
-    [backendVocabulary, paneExtended]
-  );
+  const keyVocabulary = useMemo(() => paneVocabulary(backendVocabulary), [backendVocabulary]);
 
   // The gateway lists a key like `⌃↵` whatever the backend can deliver; a key
   // this pane cannot take is left off the row rather than drawn as a tap that
@@ -3220,9 +3206,8 @@ export function ServerTerminalWorkspace({
   // Data in hand is enough. The warm snapshot Home prefetched paints the pane on
   // the first frame, and the dock used to wait on top of it for this screen's
   // own first refresh (health, sessions and the session snapshot -- several
-  // round trips, each a tmux fork on the gateway) before drawing at all. On a
-  // loaded Mac that was the 3-6 s the iOS pass saw the dock arrive after the
-  // terminal. Its shortcuts and vocabulary fill in as they land.
+  // round trips) before drawing at all. On a loaded host that delayed the dock
+  // behind the terminal. Its shortcuts and vocabulary fill in as they land.
   const composerVisible =
     onScreen &&
     (((hasLoadedData || !loadingData) && Boolean(selectedPane) && targetReady) ||
@@ -4022,11 +4007,9 @@ export function ServerTerminalWorkspace({
             // A range-addressed page is disjoint from the window, so it costs its
             // own rows rather than every line beneath it. Without one this is the
             // widening tail read it has always been, byte-for-byte. Which of the
-            // two answered, whether the backend honoured the range (herdr's
-            // accepts `start`/`end` and answers with its own tail; the Mac's tmux
-            // refuses it outright, `502 backend_error`, for want of `capture-pane
-            // -F`), and the one retry a transient failure gets are all decided in
-            // `pullEarlierPage`, where they can be tested without a screen.
+            // two answered, whether the backend honoured the range, and the one
+            // retry a transient failure gets are all decided in `pullEarlierPage`,
+            // where they can be tested without a screen.
             const outcome = await pullEarlierPage({
               // The gateway's captured history first, where it serves it and
               // this pane has not turned out uncaptured; a shell pane answers
@@ -5025,13 +5008,11 @@ export function ServerTerminalWorkspace({
   /**
    * Characters into a pane, by the one rule that decides how they travel.
    *
-   * `send-text` is a *paste* -- the gateway loads a tmux buffer and pastes it
-   * bracketed -- and a full-screen program reads a bracketed paste as content
-   * rather than as keys. So a keypress that went out this way did not press
-   * anything: `i` typed the letter into the file instead of entering insert
-   * mode, and on nvim's dashboard or a file tree, where the buffer cannot be
-   * written, it did nothing at all. `lib/pane-input` is the rule and the
-   * reason; this is the only place on this screen that acts on it.
+   * `send-text` with `mode: 'keys'` writes raw UTF-8 bytes directly to
+   * `herdr-core`'s PTY without bracketed paste, so spaces, shifted symbols,
+   * Unicode, and Vim normal-mode commands act as typed input. Multi-line
+   * composer payloads use `mode: 'paste'` so newlines stay inside one bracketed
+   * paste rather than submitting each line separately.
    */
   function sendPaneCharacters(
     paneId: string,
@@ -5039,10 +5020,14 @@ export function ServerTerminalWorkspace({
     source: PaneInputSource,
     submit = false
   ): Promise<unknown> {
-    if (paneInputDelivery(source) === 'keystrokes' && isSendableAsKeystrokes(text)) {
-      // The submit rides in the same request, so an Enter cannot land between
-      // two halves of a command line.
-      return sendPaneKeys(data.sessionId, paneId, paneKeystrokes(text, { submit }));
+    if (paneInputDelivery(source) === 'keystrokes') {
+      return sendPaneText(data.sessionId, paneId, text, { mode: 'keys' }).then(() =>
+        submit
+          ? sendPaneKeys(data.sessionId, paneId, ['enter'], {
+              extended: backendVocabulary?.extended,
+            })
+          : undefined
+      );
     }
     if (!record) return Promise.reject(new Error('Not connected to a server.'));
     const capturedRecord = record;
@@ -5059,7 +5044,8 @@ export function ServerTerminalWorkspace({
           useGatewayConnectionStore.getState().record === capturedRecord &&
           activeServerRef.current === requestServerId &&
           activePaneRef.current === paneId
-      )
+      ),
+      { mode: paneTextMode(text, source) }
     );
   }
 
@@ -5200,7 +5186,9 @@ export function ServerTerminalWorkspace({
     if (!targetReady || connection.phase !== 'connected' || !ready || !requestPaneId) {
       return Promise.resolve('failed' as const);
     }
-    return sendPaneKeys(data.sessionId, requestPaneId, [key]).then(
+    return sendPaneKeys(data.sessionId, requestPaneId, [key], {
+      extended: backendVocabulary?.extended,
+    }).then(
       () => {
         refreshOutputRef.current();
         return 'sent' as const;
@@ -5229,12 +5217,11 @@ export function ServerTerminalWorkspace({
       async () => {
         return recoverWith(
           async () => {
-            // The same rule the drawer's row sends by (`terminalKeyDelivery`):
-            // a cap made of characters goes as keys, and only characters the
-            // gateway cannot take as key names fall back to a paste.
             const delivery = terminalKeyDelivery(item);
             if (delivery.kind === 'keys') {
-              await sendPaneKeys(data.sessionId, requestPaneId, delivery.keys);
+              await sendPaneKeys(data.sessionId, requestPaneId, delivery.keys, {
+                extended: backendVocabulary?.extended,
+              });
             } else {
               await sendPaneCharacters(
                 requestPaneId,
@@ -5592,8 +5579,8 @@ export function ServerTerminalWorkspace({
   // Shown on capability, not on loaded data: the catalog is fetched when the
   // strip opens, so gating the toggle on `assistantKinds` would hide the only
   // control that loads them. `assignmentStripState` holds the rest of the rule,
-  // including the one a tmux session hits -- no toggle, no sentence, an ordinary
-  // composer, exactly as before.
+  // including a session without collaboration -- no toggle, no sentence, an
+  // ordinary composer, exactly as before.
   const assignmentStrip = assignmentStripState(collaborationReason, {
     canSpawn: gatewaySupportsAgentSpawn(data.health?.capabilities),
     candidates: assignmentCandidates.length,
@@ -7409,7 +7396,7 @@ function entitySignature(entities: HerdrEntity[]): string {
         // command to the render is the one thing that throws it away first.
         field(entity, 'foreground_command'),
         // A pane's own size, which the canvas fits its drawing to: without it
-        // a resize (tmux `resize-window`, a re-split) was "no news" and the
+        // a resize or re-split was "no news" and the
         // old width stayed on screen until the pane was opened again.
         numberField(entity, 'width'),
         numberField(entity, 'height'),

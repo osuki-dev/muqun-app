@@ -345,7 +345,7 @@ export function shouldShowHomeContinueOverflow(
  *
  * Every row -- agent session, terminal pane, connection shortcut -- is
  * ordered by its most recent activity alone, so an agent that only exists as
- * a terminal pane (Claude Code in tmux, say) sits where its recency puts it
+ * a terminal pane sits where its recency puts it
  * rather than under every session. "Session over terminal" is only a rule of
  * identity: when the gateway says a listed session runs in a terminal pane
  * (`GatewayAgentSession.terminal`, from the session's `runtime.terminal`),

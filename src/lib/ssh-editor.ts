@@ -1,7 +1,7 @@
 /**
  * Is the SSH shell running an editor, and which nvim mode is it in?
  *
- * The gateway answers the first question from what tmux tells it -- the
+ * The gateway answers the first question from what the terminal backend tells it -- the
  * pane's foreground command, its profile, its title -- and none of that
  * exists for a shell the app is talking to directly. What the SSH screen does
  * have is the terminal emulator's own account of the program on the far side:

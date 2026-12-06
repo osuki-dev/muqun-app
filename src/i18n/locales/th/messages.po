@@ -4214,10 +4214,6 @@ msgid "Muqun follows the language your phone is set to."
 msgstr "Muqun ใช้ภาษาตามการตั้งค่าโทรศัพท์ของคุณ"
 
 #: src/lib/terminal-backend-copy.ts
-msgid "Muqun Gateway is running, but it cannot reach a tmux server on its computer"
-msgstr "Muqun Gateway ทำงานอยู่ แต่เชื่อมต่อเซิร์ฟเวอร์ tmux บนคอมพิวเตอร์ของมันไม่ได้"
-
-#: src/lib/terminal-backend-copy.ts
 msgid "Muqun Gateway is running, but it cannot reach Herdr on its computer"
 msgstr "Muqun Gateway ทำงานอยู่ แต่เชื่อมต่อ Herdr บนคอมพิวเตอร์ของมันไม่ได้"
 
@@ -6865,10 +6861,6 @@ msgstr "เปิด Herdr บนเครื่องนั้น แล้ว�
 #: src/lib/terminal-backend-copy.ts
 msgid "Start it there, then tap Retry"
 msgstr "เปิดมันบนเครื่องนั้น แล้วแตะ ลองอีกครั้ง"
-
-#: src/lib/terminal-backend-copy.ts
-msgid "Start one there, then tap Retry:"
-msgstr "เปิดเซิร์ฟเวอร์บนเครื่องนั้น แล้วแตะ ลองอีกครั้ง:"
 
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/new-task-sheet.tsx

@@ -143,9 +143,8 @@ async function attempt(
  * takes, unchanged.
  *
  * The range read goes first when there is a page to ask for. A gateway that
- * *answers* it with an error has refused range addressing for this backend --
- * the Mac's tmux has no `capture-pane -F`, which the gateway's range path
- * needs, and every range read there came back `502 backend_error` -- so that
+ * *answers* it with an error has refused range addressing for this backend
+ * (`502 backend_error`) -- so that
  * answer is remembered (`rangeUnsupported`) and the same pull falls through
  * to the widening tail, which the same backend serves without complaint. Only
  * a failure with no answer at all (timeout, network) is the same question

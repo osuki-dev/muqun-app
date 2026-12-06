@@ -4214,10 +4214,6 @@ msgid "Muqun follows the language your phone is set to."
 msgstr "Muqun follows the language your phone is set to"
 
 #: src/lib/terminal-backend-copy.ts
-msgid "Muqun Gateway is running, but it cannot reach a tmux server on its computer"
-msgstr "Muqun Gateway is running, but it cannot reach a tmux server on its computer"
-
-#: src/lib/terminal-backend-copy.ts
 msgid "Muqun Gateway is running, but it cannot reach Herdr on its computer"
 msgstr "Muqun Gateway is running, but it cannot reach Herdr on its computer"
 
@@ -6865,10 +6861,6 @@ msgstr "Start Herdr there, then tap Retry"
 #: src/lib/terminal-backend-copy.ts
 msgid "Start it there, then tap Retry"
 msgstr "Start it there, then tap Retry"
-
-#: src/lib/terminal-backend-copy.ts
-msgid "Start one there, then tap Retry:"
-msgstr "Start one there, then tap Retry:"
 
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/new-task-sheet.tsx

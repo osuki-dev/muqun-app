@@ -125,7 +125,7 @@ export interface BoundedMarkdownProps {
   imageRequestHeaders?: Record<string, string>;
   /** A tapped image, by the URL it was loaded from. Images are inert without it. */
   onImagePress?: (url: string) => void;
-  /** A tapped link to a host file (absolute, relative or `file://`). Inert without it. */
+  /** A tapped link to a host file (absolute, relative, `file://` or `sandbox:`). Inert without it. */
   onFileLinkPress?: (path: string) => void;
   /**
    * The row variant: one inline run (`inlineMarkdown`) clamped to this many

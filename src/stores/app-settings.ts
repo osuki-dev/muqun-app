@@ -33,7 +33,7 @@ export type { TerminalTextSize };
  * Which panes a server card lists: `'agents'` for only the ones running a
  * recognised agent binary, `'all'` for every pane in the session.
  *
- * A tmux window/pane and a herdr tab/pane are the same concept, so `'agents'`
+ * Every terminal pane shares the same representation on the wire, so `'agents'`
  * is a filter on that one list, not a different, smaller list -- see
  * `mirroredServerAgents` vs `mirroredServerPanes` in `lib/server-agents.ts`.
  */

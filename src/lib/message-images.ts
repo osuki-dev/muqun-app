@@ -97,14 +97,59 @@ export function parseMessageImageAssets(value: unknown): MessageImageAsset[] {
 
 /**
  * True when a source names a file on the host rather than something the phone
- * can fetch: a `file:` URL, or anything with no scheme at all (an absolute or
- * relative path). Web URLs, data URIs and every other scheme are not.
+ * can fetch: a `file:` or OpenAI/Codex `sandbox:` URI, or anything with no
+ * scheme at all (an absolute, `~`, or relative path). Web URLs, data URIs and
+ * every other scheme are not.
  */
 export function isHostPathSource(src: string): boolean {
   const trimmed = src.trim();
   if (!trimmed || trimmed.startsWith('//')) return false;
-  if (/^file:/i.test(trimmed)) return true;
+  if (/^(?:file|sandbox):/i.test(trimmed)) return true;
   return !/^[a-z][a-z0-9+.-]+:/i.test(trimmed);
+}
+
+/**
+ * Normalize a host file source (`file:///path`, `file://localhost/path`,
+ * `sandbox:///path`, `sandbox://localhost/path`, `sandbox:/path`,
+ * `sandbox:~/path`, or a bare host path) into the host path the Gateway
+ * resolves, or `null` when it names another host or an invalid path.
+ *
+ * URI schemes (`file:` and `sandbox:`) decode percent-escapes once; bare paths
+ * are preserved verbatim so literal `%` in a filename stays intact.
+ */
+export function normalizeHostPathSource(src: string): string | null {
+  const trimmed = src.trim();
+  if (!trimmed || !isHostPathSource(trimmed)) return null;
+  let path = trimmed;
+  if (/^file:/i.test(path)) {
+    try {
+      const url = new URL(path);
+      if (url.host) return null;
+      path = decodeURIComponent(url.pathname);
+    } catch {
+      return null;
+    }
+  } else if (/^sandbox:/i.test(path)) {
+    const rest = path.slice('sandbox:'.length);
+    if (!rest) return null;
+    let rawPath: string;
+    if (rest.startsWith('//')) {
+      const slash = rest.indexOf('/', 2);
+      if (slash < 0) return null;
+      const host = rest.slice(2, slash);
+      if (host && host.toLowerCase() !== 'localhost') return null;
+      rawPath = rest.slice(slash);
+    } else {
+      rawPath = rest;
+    }
+    try {
+      path = decodeURIComponent(rawPath);
+    } catch {
+      return null;
+    }
+  }
+  // oxlint-disable-next-line no-control-regex -- a decoded NUL or control char is never a filename
+  return path && !/[\u0000-\u001f\u007f]/.test(path) ? path : null;
 }
 
 /** What to do with one image source. */

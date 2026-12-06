@@ -1,6 +1,5 @@
 import type { PaneShortcuts } from '@/lib/gateway-client';
 import { allowChord, type KeyboardVocabulary } from '@/lib/key-vocabulary';
-import { isSendableAsKeystrokes, paneKeystrokes } from '@/lib/pane-input';
 import { loadUsage, orderByUsage, usageScope } from '@/lib/shortcut-usage';
 import {
   terminalKeysFromGateway,
@@ -8,6 +7,8 @@ import {
   withEditorActions,
   type TerminalKey,
 } from '@/lib/terminal-keys';
+
+export { terminalKeyDelivery, type TerminalKeyDelivery } from '@/lib/pane-input';
 
 /**
  * The key row's contents and how a press travels, shared by the terminal
@@ -80,25 +81,4 @@ export function resolveTerminalKeys({
     scope ? loadUsage()[scope] : undefined,
     (item) => item.key
   );
-}
-
-export type TerminalKeyDelivery =
-  | { kind: 'keys'; keys: string[] }
-  /** Characters the gateway cannot take as keys: a paste, submitted or not. */
-  | { kind: 'text'; text: string; submit: boolean };
-
-/**
- * What one press of a key sends. A cap made of characters is still a key the
- * reader pressed, so it goes as keys: `:` has to open nvim's command line
- * rather than arrive in the buffer, and `dd` has to delete a line rather than
- * type two. The submit rides in the same request, so an Enter cannot land
- * between two halves of a command line. Only characters the gateway rejects
- * as key names fall back to a paste (`lib/pane-input`).
- */
-export function terminalKeyDelivery(item: TerminalKey): TerminalKeyDelivery {
-  if (item.text === undefined) return { kind: 'keys', keys: item.keys ?? [item.key] };
-  if (isSendableAsKeystrokes(item.text)) {
-    return { kind: 'keys', keys: paneKeystrokes(item.text, { submit: item.submit === true }) };
-  }
-  return { kind: 'text', text: item.text, submit: item.submit === true };
 }

@@ -1299,8 +1299,9 @@ export function terminalFrameText(frame: TerminalFrame): string {
  * "see /etc/hosts" or "3/4 done" therefore stays plain text.
  */
 const TERMINAL_FILE_PATH_PATTERN =
-  /(^|[\s"'`([{<>|=,:（【])((?:file:\/\/\/|~?\/)[\p{L}\p{N}\p{M}_.~@+%/-]+)/gu;
-const QUOTED_FILE_PATH_PATTERN = /(["'`])((?:file:\/\/\/|~?\/)[^\r\n]*?)\1/gu;
+  /(^|[\s"'`([{<>|=,:（【])((?:(?:file|sandbox):\/\/\/|sandbox:~?\/|~?\/)[\p{L}\p{N}\p{M}_.~@+%/-]+)/gu;
+const QUOTED_FILE_PATH_PATTERN =
+  /(["'`])((?:(?:file|sandbox):\/\/\/|sandbox:~?\/|~?\/)[^\r\n]*?)\1/gu;
 
 /**
  * Extensions worth turning into a tap target: the ones the gateway's content
@@ -1371,6 +1372,18 @@ function terminalFilePath(printed: string): string | null {
   if (printed.startsWith('file:///')) {
     try {
       path = decodeURIComponent(printed.slice('file://'.length));
+    } catch {
+      return null;
+    }
+  } else if (printed.startsWith('sandbox:///')) {
+    try {
+      path = decodeURIComponent(printed.slice('sandbox://'.length));
+    } catch {
+      return null;
+    }
+  } else if (printed.startsWith('sandbox:')) {
+    try {
+      path = decodeURIComponent(printed.slice('sandbox:'.length));
     } catch {
       return null;
     }

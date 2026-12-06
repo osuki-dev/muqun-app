@@ -222,10 +222,14 @@ async function loadCustomCommands(): Promise<QuickCommand[]> {
 export function quickCommandKeys(command: QuickCommand): string[] {
   // Split only on separators between keys in a sequence. A "+" joins a modifier
   // to its key ("ctrl+c") and must survive, or the gateway receives "ctrl" and
-  // "c" as two invalid keys.
+  // "c" as two invalid keys; a single space token spells `space`.
   return command.value
     .split(/[,\n]/)
-    .map((key) => key.trim().toLowerCase())
+    .map((raw) => {
+      if (raw === ' ') return 'space';
+      const spaceChord = /^[ \t]*((?:[a-z]+\+)+) [ \t]*$/i.exec(raw);
+      return spaceChord ? `${spaceChord[1]!.toLowerCase()}space` : raw.trim().toLowerCase();
+    })
     .filter(Boolean);
 }
 

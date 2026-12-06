@@ -11,10 +11,9 @@
  *  - approvals -- an agent started or stopped waiting on a permission menu.
  *  - structural events -- a workspace, tab or pane appeared, vanished, was
  *    renamed or moved, or an agent attached.
- *  - `layout.updated` -- tmux's topology fingerprint moved. It is tmux's only
- *    activity event, so it carries every window and pane created, closed or
- *    moved -- but it also moves on every title or command change of any pane
- *    on the host (a working agent's spinner title flips it every 500 ms). So
+ *  - `layout.updated` -- terminal layout or metadata changed (`herdr-core`
+ *    terminal creation, exit, label, title or size updates). It can fire
+ *    frequently alongside title changes of a working agent, so
  *    it is answered with one pane-list read, at most every 2 s, and the
  *    workspace is read again only when that list shows a change that matters
  *    ({@link layoutNeedsRefresh}).

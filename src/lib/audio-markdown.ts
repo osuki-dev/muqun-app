@@ -1,5 +1,5 @@
 import { videoFileMime } from '@/lib/media-file';
-import { isHostPathSource } from '@/lib/message-images';
+import { isHostPathSource, normalizeHostPathSource } from '@/lib/message-images';
 
 /** Local media and file links become players or chips; code examples and web links stay markdown. */
 export type AudioMarkdownPart =
@@ -12,11 +12,12 @@ export type AudioMarkdownPart =
   /** The body of a closed ```muqun-theme fence, offered as a preview below it. */
   | { kind: 'theme'; source: string; start: number };
 
-/** A theme manifest or package path as an agent prints it: absolute, `~`, relative or `file://`. */
-const THEME_PATH = /^(?:file:\/\/)?[^\s`'"<>()[\]:*]+\.muqun-theme(?:\.json)?$/i;
+/** A theme manifest or package path as an agent prints it: absolute, `~`, relative, `file://` or `sandbox:`. */
+const THEME_PATH =
+  /^(?:(?:file|sandbox):(?:\/\/(?:localhost)?)?)?[^\s`'"<>()[\]:*]+\.muqun-theme(?:\.json)?$/i;
 
 export function isThemeFilePath(path: string): boolean {
-  return THEME_PATH.test(path) && isHostPathSource(path);
+  return THEME_PATH.test(path) && normalizeHostPathSource(path) !== null;
 }
 
 function mediaKind(path: string): 'audio' | 'video' | 'file' {
@@ -44,35 +45,25 @@ function stripLocation(uri: string): string {
  * The host path a local file link names, or `null` when it names none.
  *
  * The one place a link destination becomes a path, for the chip and for the
- * link left inline in a sentence alike. A `file:` URL is parsed, refused when
- * it names another host (`localhost` is this one), and its path decoded once;
- * a plain absolute, `~` or relative path is passed as written, because the
- * Gateway resolves those itself. A location suffix (`:12`, `#L3`) is dropped
- * before decoding, so an encoded `%3A10` stays part of the name.
+ * link left inline in a sentence alike. A `file:` or `sandbox:` URI is parsed,
+ * refused when it names another host (`localhost` is this one), and its path
+ * decoded once; a plain absolute, `~` or relative path is passed as written,
+ * because the Gateway resolves those itself. A location suffix (`:12`, `#L3`)
+ * is dropped before decoding, so an encoded `%3A10` stays part of the name.
  */
 export function localFileLinkPath(destination: string): string | null {
   const trimmed = destination.trim();
   if (trimmed.startsWith('#') || !isHostPathSource(trimmed)) return null;
-  let path = stripLocation(trimmed);
-  if (/^file:/i.test(path)) {
-    try {
-      const url = new URL(path);
-      if (url.host) return null;
-      path = decodeURIComponent(url.pathname);
-    } catch {
-      return null;
-    }
-  }
-  // oxlint-disable-next-line no-control-regex -- a decoded NUL or newline is never a filename
-  return path && !/[\u0000-\u001f\u007f]/.test(path) ? path : null;
+  return normalizeHostPathSource(stripLocation(trimmed));
 }
 
 /**
  * Destinations `localFileLinkPath` may accept, as a native link-variant pattern
- * (valid for both ICU and Java regex): `file:`, or no scheme and neither a
- * network path nor an in-page anchor. The renderer draws these as files.
+ * (valid for both ICU and Java regex): `file:`, `sandbox:`, or no scheme and
+ * neither a network path nor an in-page anchor. The renderer draws these as files.
  */
-export const LOCAL_FILE_LINK_PATTERN = '^(?:[Ff][Ii][Ll][Ee]:|(?!//|#|[A-Za-z][A-Za-z0-9+.-]+:))';
+export const LOCAL_FILE_LINK_PATTERN =
+  '^(?:[Ff][Ii][Ll][Ee]:|[Ss][Aa][Nn][Dd][Bb][Oo][Xx]:|(?!//|#|[A-Za-z][A-Za-z0-9+.-]+:))';
 
 /** A line that is nothing but a theme path, optionally bulleted or in a code span. */
 function wholeLineThemePath(line: string): string | undefined {
@@ -96,9 +87,10 @@ export function splitAudioMarkdown(text: string): AudioMarkdownPart[] {
     cursor = Math.max(cursor, end);
   };
   const pushThemeFile = (uri: string, start: number) => {
-    if (themePaths.has(uri)) return;
-    themePaths.add(uri);
-    parts.push({ kind: 'file', uri, name: basename(uri), start });
+    const resolved = normalizeHostPathSource(uri);
+    if (!resolved || themePaths.has(resolved)) return;
+    themePaths.add(resolved);
+    parts.push({ kind: 'file', uri: resolved, name: basename(resolved), start });
   };
   for (const line of text.split('\n')) {
     const lineEnd = offset + line.length;
@@ -123,7 +115,8 @@ export function splitAudioMarkdown(text: string): AudioMarkdownPart[] {
         themeFenceStart = Math.min(lineEnd + 1, text.length);
     } else if (!/^(?: {4}|\t)/.test(line)) {
       const whole = wholeLineThemePath(line);
-      if (whole && !themePaths.has(whole)) {
+      const wholeResolved = whole ? normalizeHostPathSource(whole) : null;
+      if (whole && wholeResolved && !themePaths.has(wholeResolved)) {
         flushTo(offset);
         pushThemeFile(whole, offset);
         cursor = lineEnd;
@@ -132,7 +125,7 @@ export function splitAudioMarkdown(text: string): AudioMarkdownPart[] {
         // A theme path printed in prose or in a code span keeps the sentence and
         // gets its chip below the line.
         const tokens =
-          /(`+)(.*?)\1|:codex-file-citation\{([^}\n]*)\}|\[([^\]\n]+)\]\(\s*(?:<([^>\n]+)>|([^\s()]+))\s*(?:"[^"\n]*"\s*)?\)|(^|[\s(（"'“:：])((?:file:\/\/)?[^\s`'"<>()[\]:*]+?\.muqun-theme(?:\.json)?)(?![\w-]|\.\w)/gi;
+          /(`+)(.*?)\1|:codex-file-citation\{([^}\n]*)\}|\[([^\]\n]+)\]\(\s*(?:<([^>\n]+)>|([^\s()]+))\s*(?:"[^"\n]*"\s*)?\)|(^|[\s(（"'“:：])((?:(?:file|sandbox):(?:\/\/(?:localhost)?)?)?[^\s`'"<>()[\]:*]+?\.muqun-theme(?:\.json)?)(?![\w-]|\.\w)/gi;
         const trailing: { uri: string; start: number }[] = [];
         for (const match of line.matchAll(tokens)) {
           if (match[1]) {
@@ -155,7 +148,7 @@ export function splitAudioMarkdown(text: string): AudioMarkdownPart[] {
             if (!cited || !path) continue;
             const start = offset + match.index;
             flushTo(start);
-            if (isThemeFilePath(cited)) themePaths.add(cited);
+            if (isThemeFilePath(cited)) themePaths.add(path);
             parts.push({ kind: mediaKind(path), uri: path, name: basename(path), start });
             cursor = start + match[0].length;
             continue;
@@ -164,8 +157,8 @@ export function splitAudioMarkdown(text: string): AudioMarkdownPart[] {
           const destination = match[5] ?? match[6];
           const path = destination ? localFileLinkPath(destination) : null;
           if (!destination || !path) continue;
-          // Theme mentions are deduplicated as written, so a link and a bare
-          // mention of the same theme file still collapse into one chip.
+          // Theme mentions are deduplicated by normalized host path, so a link
+          // and a bare mention of the same theme file still collapse into one chip.
           const written = stripLocation(destination.trim());
           const start = offset + match.index;
           const kind = mediaKind(path);
@@ -177,11 +170,14 @@ export function splitAudioMarkdown(text: string): AudioMarkdownPart[] {
             continue;
           }
           flushTo(start);
-          if (isThemeFilePath(written)) themePaths.add(written);
+          if (isThemeFilePath(written)) themePaths.add(path);
           parts.push({ kind, uri: path, name: match[4]!, start });
           cursor = start + match[0].length;
         }
-        const fresh = trailing.filter(({ uri }) => !themePaths.has(uri));
+        const fresh = trailing.filter(({ uri }) => {
+          const resolved = normalizeHostPathSource(uri);
+          return Boolean(resolved && !themePaths.has(resolved));
+        });
         if (fresh.length > 0) {
           flushTo(lineEnd);
           for (const { uri, start } of fresh) pushThemeFile(uri, start);

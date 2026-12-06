@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { runInNewContext } from 'node:vm';
 import { declaration, transpile } from '../../test-support/production-source';
-import { isHostPathSource } from '../message-images';
+import { isHostPathSource, normalizeHostPathSource } from '../message-images';
 import { sessionAssetsFromResponse } from '../session-assets';
 import { mcpFileAssets } from '../mcp-file-reference';
 
@@ -20,6 +20,7 @@ function resolver(status: number, selection: boolean, changed = false) {
     ),
     {
       isHostPathSource,
+      normalizeHostPathSource,
       sessionAssetsFromResponse,
       FileComputerSelection: Choice,
       configuredGatewayServerId: () => owner,
@@ -49,6 +50,7 @@ function resolver(status: number, selection: boolean, changed = false) {
   ) as (asid: string, uri: string, signal: AbortSignal, owner: string) => Promise<unknown>;
   return {
     calls,
+    resolve,
     run: () => resolve('session', '/Users/me/movie.mp4', new AbortController().signal, 'osk'),
   };
 }
@@ -97,4 +99,27 @@ test('a chosen computer uses the existing paired-file reader without forwarding 
     'Invalid file reference'
   );
   expect(calls).toHaveLength(1);
+});
+
+test('sandbox: file links strip their scheme before querying the Gateway and reject foreign hosts', async () => {
+  const signal = new AbortController().signal;
+  for (const [input, expectedPath] of [
+    ['sandbox:/home/ryu/Documents/半刻留白/README.md', '/home/ryu/Documents/半刻留白/README.md'],
+    ['sandbox:///home/ryu/Documents/README.md', '/home/ryu/Documents/README.md'],
+    ['sandbox://localhost/home/ryu/Documents/README.md', '/home/ryu/Documents/README.md'],
+    ['sandbox:~/Documents/README.md', '~/Documents/README.md'],
+  ] as const) {
+    const current = resolver(200, false);
+    await expect(current.resolve('session', input, signal, 'osk')).rejects.toThrow(
+      'File output unavailable'
+    );
+    expect(current.calls[1]).toBe(
+      `/api/agent-sessions/session/file-asset?uri=${encodeURIComponent(expectedPath)}`
+    );
+  }
+  const blocked = resolver(200, false);
+  await expect(
+    blocked.resolve('session', 'sandbox://evil.example/etc/passwd', signal, 'osk')
+  ).rejects.toThrow('File output unavailable');
+  expect(blocked.calls).toEqual([]);
 });

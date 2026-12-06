@@ -145,7 +145,11 @@ export async function readPaneOutputCommand(sessionId: string, paneId?: string):
 
 export function sendPaneTextCommand(sessionId: string, text: string): Promise<void> {
   const { selectedPaneId } = selectCurrentSessionState(useSessionControlStore.getState());
-  return runGatewayAction(() => sendPaneText(sessionId, selectedPaneId, text), 'Text sent');
+  const mode = /[\r\n]/.test(text) ? 'paste' : 'keys';
+  return runGatewayAction(
+    () => sendPaneText(sessionId, selectedPaneId, text, { mode }),
+    'Text sent'
+  );
 }
 
 export function renamePaneCommand(sessionId: string, label: string): Promise<void> {

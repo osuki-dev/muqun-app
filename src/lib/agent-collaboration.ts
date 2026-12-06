@@ -80,8 +80,8 @@ export const AGENT_COLLABORATION_CAPABILITY = 'agent_collaboration';
  * The reason matters as much as the verdict, because AGENTS.md asks for an
  * *actionable* explanation and there are two different upgrades behind a no:
  *
- * - `backend` -- this session is not Herdr. Nothing to upgrade; an assignment
- *   binds to an opaque agent instance id and tmux has none. Ordinary terminal
+ * - `backend` -- this session is not legacy Herdr. Nothing to upgrade; an
+ *   assignment binds to an opaque Herdr agent instance id. Ordinary terminal
  *   use is unaffected, and the composer says nothing at all.
  * - `unavailable` -- the session's backend is not answering, or `/health` does
  *   not describe it. A transient state, not an upgrade.
@@ -155,10 +155,10 @@ export type CollaborationAvailability = ReturnType<typeof collaborationAvailabil
  *  - **Somebody's upgrade** (`gateway`, `herdr`). The toggle opens the strip on a
  *    sentence naming what to update. AGENTS.md asks for an actionable
  *    explanation, and these are the two answers where one exists.
- *  - **Neither** (`backend`, `unavailable`). No toggle and no sentence. tmux has
- *    no agent instance identity to bind an assignment to, so there is nothing to
- *    upgrade and nothing the reader did wrong; ordinary terminal use is
- *    untouched, which is the rule AGENTS.md states for it.
+ *  - **Neither** (`backend`, `unavailable`). No toggle and no sentence. Without
+ *    a legacy Herdr agent instance identity to bind an assignment to, there is
+ *    nothing to upgrade and nothing the reader did wrong; ordinary terminal use
+ *    is untouched, which is the rule AGENTS.md states for it.
  */
 export function assignmentStripState(
   availability: CollaborationAvailability,

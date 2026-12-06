@@ -26,7 +26,7 @@ const health: HealthResponse = {
   serverId: 'server',
   label: 'Server',
   capabilities: ['agent_collaboration'],
-  backend: { sessionId: 'tmux', kind: 'tmux', connected: true, version: '3.6' },
+  backend: { sessionId: 'default', kind: 'herdr-core', connected: true, version: '0.14.1' },
   backends: [
     { sessionId: 'herdr', kind: 'herdr', connected: true, version: '0.9.0' },
     { sessionId: 'old', kind: 'herdr', connected: true, version: '0.8.9' },
@@ -34,10 +34,10 @@ const health: HealthResponse = {
 };
 
 describe('collaboration compatibility', () => {
-  test('uses the selected backend, not the primary tmux version', () => {
+  test('uses the selected backend, not the primary built-in terminal version', () => {
     expect(collaborationAvailability(health, 'herdr', 'herdr')).toBe('ready');
     expect(collaborationAvailability(health, 'old', 'herdr')).toBe('herdr');
-    expect(collaborationAvailability(health, 'tmux', 'tmux')).toBe('backend');
+    expect(collaborationAvailability(health, 'default', 'herdr-core')).toBe('backend');
     expect(collaborationAvailability(health, 'missing', 'herdr')).toBe('unavailable');
   });
   test('gives old gateways a specific upgrade reason', () => {
@@ -102,10 +102,8 @@ describe('collaboration compatibility', () => {
     });
     expect(assignmentStripState('herdr', nothing)).toEqual({ toggle: true, upgrade: 'herdr' });
 
-    // tmux, and a backend that is not answering. No toggle and no sentence: an
-    // upgrade is not advice anybody can act on here, and ordinary terminal use
-    // is untouched. A session with candidates cannot happen on tmux -- the join
-    // drops an agent with no instance id -- but the rule does not depend on it.
+    // A non-Herdr session or a backend that is not answering: no toggle and no
+    // sentence, leaving ordinary terminal use untouched.
     for (const availability of ['backend', 'unavailable'] as const) {
       expect(assignmentStripState(availability, offering)).toEqual({ toggle: false });
       expect(assignmentStripState(availability, nothing)).toEqual({ toggle: false });
@@ -114,7 +112,7 @@ describe('collaboration compatibility', () => {
   test('does not enable a disconnected or mismatched backend', () => {
     for (const backend of [
       { sessionId: 'herdr', kind: 'herdr', connected: false, version: '0.9.0' },
-      { sessionId: 'herdr', kind: 'tmux', connected: true, version: '1.0.0' },
+      { sessionId: 'herdr', kind: 'herdr-core', connected: true, version: '0.14.1' },
       { sessionId: 'herdr', kind: 'herdr', connected: true },
     ]) {
       expect(collaborationAvailability({ ...health, backends: [backend] }, 'herdr', 'herdr')).toBe(

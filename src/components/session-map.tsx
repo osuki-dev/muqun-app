@@ -478,10 +478,9 @@ export function SessionMap({
    * the panels can be made to agree about which session is on screen.
    *
    * What is in each workspace is counted rather than read off the workspace
-   * record: `pane_count` and `agent_status` are both optional on the wire and
-   * the tmux backend sends neither -- `tmux list-sessions` has no per-session
-   * pane count to report -- so the rail's number was `0` and its dot grey on
-   * every chip, forever, however much was running. Everything needed to answer
+   * record: `pane_count` and `agent_status` are both optional on the wire, so
+   * counting from the loaded session keeps the rail's number and status dot
+   * accurate for every workspace. Everything needed to answer
    * is already here: `load` fetches the whole session before the sheet draws.
    */
   const rails = useMemo(
@@ -1163,7 +1162,7 @@ function RailChip({
         </View>
         <View style={styles.flexOne}>
           {/* `bodySmall`, not `label`. The `label` style is uppercased, and a
-              workspace name is something a person typed -- it turned a tmux
+              workspace name is something a person typed -- uppercasing turned a
               session called `card829` into `CARD829` on the one surface whose
               job is recognising it. Uppercase belongs to the WORKSPACE eyebrow,
               which is furniture, not to the data underneath it. */}
@@ -1198,9 +1197,8 @@ function RailChip({
  * either side of it. That is the whole of what "quieter" means here: less to
  * read, not greyer. The rail only exists when there are two or more of them.
  *
- * The kind (`herdr`, `tmux`) rides after the label, and only when it is not
- * simply the label again: a gateway that labels its tmux socket "tmux" would
- * otherwise draw "tmux tmux". Same rule, same reason, as `panelTitle`.
+ * The chip displays `terminalSessionLabel(session.label, session.kind)`, so an
+ * internal backend kind such as `herdr-core` reads simply as "Terminal".
  *
  * Selection is the rail's own device -- ink and surface swapped -- rather than
  * the accent, which this sheet spends once, on the panel you are in.

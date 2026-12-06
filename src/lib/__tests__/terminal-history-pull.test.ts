@@ -47,8 +47,8 @@ const {
   HISTORY_EXHAUSTED_NOTICE_MS,
 } = await import('../terminal-history-pull');
 
-// What the gateway answers when its tmux adapter cannot serve a read: the
-// Mac's tmux has no `capture-pane -F`, and every range read came back this.
+// What the gateway answers when a backend cannot serve a range read:
+// `502 backend_error` on range requests, prompting fallback to tail reads.
 const BACKEND_ERROR = new Error(
   'HTTP 502: {"error":{"code":"backend_error","message":"terminal backend request failed"}}'
 );
@@ -320,8 +320,8 @@ describe('discovery features.pagedHistory', () => {
       backends: [
         {
           sessionId: 'default',
-          label: 'tmux',
-          kind: 'tmux',
+          label: 'Terminal',
+          kind: 'herdr-core',
           connected: true,
           capabilities: [],
           ...(features === undefined ? {} : { features }),

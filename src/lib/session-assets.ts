@@ -10,6 +10,7 @@
 
 /** What the gateway sniffed the file to be; decides which viewer opens. */
 import { imageAssetPath } from './gateway-image-previews';
+import { normalizeHostPathSource } from './message-images';
 import { gatewayUploadName } from './uploaded-attachments';
 import { isVideoManifest, normalizedFileMime, videoFileMime } from './media-file';
 export type AssetKind = 'image' | 'audio' | 'video' | 'markdown' | 'text' | 'pdf' | 'binary';
@@ -305,7 +306,7 @@ export function assetFromToolFile(
   sessionId?: string
 ): SessionAsset | null {
   const uri = file.uri ?? '';
-  const path = uri.startsWith('file://') ? decodeURI(uri.slice('file://'.length)) : uri;
+  const path = /^(?:file|sandbox):/i.test(uri) ? (normalizeHostPathSource(uri) ?? '') : uri;
   if (!path.startsWith('/')) return null;
   const mime =
     videoFileMime(file) ?? (isPdfFile(file) ? 'application/pdf' : normalizedFileMime(file.mime));

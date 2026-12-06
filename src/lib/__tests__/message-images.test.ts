@@ -5,6 +5,7 @@ import {
   groupBlockImages,
   isHostPathSource,
   messageImageResolver,
+  normalizeHostPathSource,
   parseMessageImageAssets,
   rewriteMessageImages,
   splitBlockImages,
@@ -105,6 +106,11 @@ describe('isHostPathSource', () => {
     ['/home/me/Work/x.png', true],
     ['file:///home/me/x.png', true],
     ['FILE:///x.png', true],
+    ['sandbox:/home/ryu/Documents/半刻留白/README.md', true],
+    ['sandbox:///home/me/x.png', true],
+    ['sandbox://localhost/home/me/x.png', true],
+    ['sandbox:~/Downloads/x.pdf', true],
+    ['SANDBOX:/tmp/x.png', true],
     ['图 表/深色 流程.png', true],
     ['https://example.com/a.png', false],
     ['http://example.com/a.png', false],
@@ -113,6 +119,28 @@ describe('isHostPathSource', () => {
     ['', false],
   ])('%s -> %p', (src, expected) => {
     expect(isHostPathSource(src)).toBe(expected);
+  });
+});
+
+describe('normalizeHostPathSource', () => {
+  test.each<[string, string | null]>([
+    ['sandbox:/home/ryu/Documents/半刻留白/README.md', '/home/ryu/Documents/半刻留白/README.md'],
+    ['sandbox:///home/me/a%20b/%E5%9B%BE.md', '/home/me/a b/图.md'],
+    ['sandbox://localhost/home/me/x.md', '/home/me/x.md'],
+    ['sandbox:~/Documents/README.md', '~/Documents/README.md'],
+    ['sandbox:./out/flow.png', './out/flow.png'],
+    ['sandbox://other-host/home/me/x.md', null],
+    ['sandbox://~/x.md', null],
+    ['sandbox:/home/me/%00secret', null],
+    ['sandbox:/home/me/%E5', null],
+    ['sandbox:', null],
+    ['file:///home/me/a%20b.md', '/home/me/a b.md'],
+    ['file://localhost/home/me/x.md', '/home/me/x.md'],
+    ['file://other-host/home/me/x.md', null],
+    ['/home/me/a%20b.md', '/home/me/a%20b.md'],
+    ['https://example.com/x.md', null],
+  ])('%s -> %p', (src, expected) => {
+    expect(normalizeHostPathSource(src)).toBe(expected);
   });
 });
 

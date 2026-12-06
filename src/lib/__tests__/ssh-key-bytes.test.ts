@@ -5,8 +5,24 @@
  */
 import { describe, expect, test } from 'bun:test';
 
-import { encodeTerminalKey, encodeTerminalText } from '@/lib/ssh-key-bytes';
+import {
+  encodeGatewayKeyInput,
+  encodeGatewayKeySequence,
+  encodeTerminalKey,
+  encodeTerminalText,
+} from '@/lib/ssh-key-bytes';
+import {
+  allowChord,
+  chordGlyph,
+  isClassicHerdrCoreKey,
+  normalizeGatewayKeyName,
+  paneVocabulary,
+  parseKeyboardVocabulary,
+} from '@/lib/key-vocabulary';
+import { terminalKeyDelivery } from '@/lib/pane-input';
 import { EDITOR_ACTIONS, terminalKeysForPane } from '@/lib/terminal-keys';
+import { resolveKeyboardInput } from '@/lib/virtual-keyboard-input';
+import { resolveWideKey, wideKeyEnabled, wideKeyboardRows } from '@/lib/virtual-keyboard-layout';
 
 const ESC = 0x1b;
 
@@ -156,5 +172,96 @@ describe('encodeTerminalText', () => {
     const text = 'naïve 日本語 🎉 tail';
     expect(new TextDecoder().decode(encodeTerminalText(text))).toBe(text);
     expect(encodeTerminalKey('esc')![0]).toBe(ESC);
+  });
+});
+
+describe('herdr-core terminal key vocabulary and PTY encoding', () => {
+  test('normalizes space and modifier chords for Gateway send-keys', () => {
+    expect(normalizeGatewayKeyName(' ')).toBe('space');
+    expect(normalizeGatewayKeyName('ctrl+ ')).toBe('ctrl+space');
+    expect(normalizeGatewayKeyName('alt+ ')).toBe('alt+space');
+    expect(normalizeGatewayKeyName('shift+ ')).toBe('shift+space');
+    expect(normalizeGatewayKeyName('ctrl++')).toBe('ctrl++');
+    expect(normalizeGatewayKeyName('cmd+left')).toBe('alt+left');
+    expect(chordGlyph('ctrl++')).toBe('⌃+');
+  });
+
+  test('promotes older extended: false discovery answers to full PTY capability', () => {
+    const legacy = parseKeyboardVocabulary({
+      version: 1,
+      bases: ['enter', 'esc', 'tab', 'backspace', 'space', 'up', 'down', 'left', 'right'],
+      modifiers: ['ctrl', 'alt', 'shift'],
+      extended: false,
+    });
+    expect(legacy?.extended).toBe(false);
+    const vocabulary = paneVocabulary(legacy);
+    expect(vocabulary.extended).toBe(true);
+    for (const chord of [
+      'space',
+      'shift+tab',
+      'shift+enter',
+      'ctrl+enter',
+      'ctrl+shift+a',
+      'ctrl+up',
+      'alt+left',
+      'alt+d',
+      'ctrl++',
+      'ctrl+1',
+      'f12',
+      'pageup',
+    ]) {
+      expect(allowChord(chord, vocabulary)).toBe(true);
+      expect(encodeGatewayKeyInput(chord)).not.toBeNull();
+    }
+    expect(encodeGatewayKeySequence(['ctrl+enter', 'shift+tab', 'space'])).toBe(
+      '\x1b[13;5u\x1b[Z '
+    );
+    expect(isClassicHerdrCoreKey('space')).toBe(true);
+    expect(isClassicHerdrCoreKey('shift+tab')).toBe(true);
+    expect(isClassicHerdrCoreKey('ctrl+c')).toBe(true);
+    expect(isClassicHerdrCoreKey('ctrl+enter')).toBe(false);
+    expect(isClassicHerdrCoreKey('alt+left')).toBe(false);
+    expect(isClassicHerdrCoreKey('ctrl+shift+a')).toBe(false);
+  });
+
+  test('character key-row actions travel as send-text keys mode rather than key names', () => {
+    for (const item of EDITOR_ACTIONS) {
+      expect(terminalKeyDelivery(item)).toEqual({
+        kind: 'text',
+        text: item.text!,
+        submit: item.submit === true,
+        mode: 'keys',
+      });
+    }
+    expect(terminalKeyDelivery({ label: '␣', key: ' ', accessibilityLabel: 'Space' })).toEqual({
+      kind: 'keys',
+      keys: ['space'],
+    });
+  });
+
+  test('every key and sticky-modifier combination on the virtual keyboards is enabled and deliverable', () => {
+    const vocabulary = paneVocabulary(undefined);
+    const modifierSets = [
+      { ctrl: false, alt: false, shift: false },
+      { ctrl: true, alt: false, shift: false },
+      { ctrl: false, alt: true, shift: false },
+      { ctrl: false, alt: false, shift: true },
+      { ctrl: true, alt: true, shift: false },
+      { ctrl: true, alt: false, shift: true },
+      { ctrl: false, alt: true, shift: true },
+    ];
+    for (const mods of modifierSets) {
+      expect(resolveKeyboardInput(' ', 'character', mods, vocabulary)).not.toBeNull();
+      expect(resolveKeyboardInput('+', 'character', mods, vocabulary)).not.toBeNull();
+      for (const row of wideKeyboardRows(true)) {
+        for (const item of [...row.main, ...row.nav]) {
+          expect(wideKeyEnabled(item, mods, vocabulary)).toBe(true);
+          const resolved = resolveWideKey(item, mods, vocabulary);
+          if (resolved && 'key' in resolved) {
+            expect(encodeGatewayKeyInput(resolved.key)).not.toBeNull();
+          }
+        }
+      }
+    }
   });
 });

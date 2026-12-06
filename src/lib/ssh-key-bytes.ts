@@ -171,6 +171,35 @@ function controlByte(base: string): number | null {
 }
 
 /**
+ * Peel modifier prefixes (`ctrl+`, `alt+`, `shift+`, ...) from the front of a
+ * key name so `+` and `' '` survive as bases in `ctrl++` and `ctrl+ `.
+ */
+export function splitKeyChord(
+  raw: string
+): { mods: Set<'ctrl' | 'alt' | 'shift'>; base: string } | null {
+  if (raw === ' ') return { mods: new Set(), base: 'space' };
+  const spaceChord = /^[ \t]*((?:[a-z]+\+)+) [ \t]*$/i.exec(raw);
+  const normalized = spaceChord ? `${spaceChord[1]}space` : raw.trim();
+  if (!normalized) return null;
+  if (normalized.length === 1) {
+    return { mods: new Set(), base: normalized };
+  }
+  const mods = new Set<'ctrl' | 'alt' | 'shift'>();
+  let rest = normalized;
+  for (;;) {
+    const plus = rest.indexOf('+');
+    if (plus <= 0 || plus === rest.length - 1) break;
+    const prefix = rest.slice(0, plus).toLowerCase();
+    const modifier = MODIFIER_ALIASES[prefix];
+    if (!modifier) break;
+    mods.add(modifier);
+    rest = rest.slice(plus + 1);
+  }
+  if (!rest || rest.slice(0, -1).includes('+')) return null;
+  return { mods, base: rest };
+}
+
+/**
  * The bytes for one named key, or `null` for a name that carries no bytes of
  * its own.
  *
@@ -183,21 +212,18 @@ export function encodeTerminalKey(
   keyName: string,
   encoding: TerminalKeyEncoding = {}
 ): Uint8Array | null {
-  const name = keyName.trim().toLowerCase();
-  if (!name) return null;
+  if (keyName === ' ') return PLAIN_BYTES.space;
+  const trimmed = keyName.trim();
+  if (!trimmed) return null;
+  const name = trimmed.toLowerCase();
 
   const plain = PLAIN_BYTES[name] ?? WORD_MOTIONS[name];
   if (plain) return plain;
 
-  const parts = name.split('+');
-  const base = parts[parts.length - 1];
-  if (!base) return null;
-  const mods = new Set<'ctrl' | 'alt' | 'shift'>();
-  for (const part of parts.slice(0, -1)) {
-    const modifier = MODIFIER_ALIASES[part];
-    if (!modifier) return null;
-    mods.add(modifier);
-  }
+  const parsed = splitKeyChord(keyName);
+  if (!parsed) return null;
+  const { mods } = parsed;
+  const base = parsed.base.toLowerCase();
 
   // `cmd+left` and `meta+left` are `alt+left` once the aliases are resolved,
   // so the spelled-out tables are consulted again under the canonical name.
@@ -230,7 +256,7 @@ export function encodeTerminalKey(
 
   // Ctrl wins over Shift: `ctrl+shift+w` and `ctrl+w` are the same byte.
   if (mods.has('ctrl')) {
-    const byte = base === 'space' ? 0x00 : controlByte(base);
+    const byte = base === 'space' || base === ' ' ? 0x00 : controlByte(base);
     if (byte === null) return null;
     return mods.has('alt') ? bytes(ESC, byte) : bytes(byte);
   }
@@ -251,6 +277,66 @@ export function encodeTerminalKey(
   if (base.length === 1) return bytes(base.toUpperCase().charCodeAt(0));
   const shifted = PLAIN_BYTES[base];
   return shifted ?? null;
+}
+
+const CSI_U_NAMED_CODEPOINTS: Readonly<Record<string, number>> = {
+  enter: 13,
+  return: 13,
+  tab: 9,
+  esc: 27,
+  escape: 27,
+};
+
+/**
+ * Encode one key or modified chord as the UTF-8 text a `herdr-core` PTY expects
+ * when sent via `send-text` (`mode: 'keys'`). Uses classic xterm bytes where
+ * defined and CSI-u (`\x1b[<codepoint>;<modifier>u`) for extended chords such as
+ * `ctrl+enter`, `ctrl+tab`, or `ctrl+1`.
+ */
+export function encodeGatewayKeyInput(keyName: string): string | null {
+  const classic = encodeTerminalKey(keyName);
+  if (classic !== null) {
+    return String.fromCharCode(...classic);
+  }
+  const parsed = splitKeyChord(keyName);
+  if (!parsed) return null;
+  const { mods } = parsed;
+  const rawBase = parsed.base;
+  const lower = rawBase.toLowerCase();
+
+  if (lower === 'backspace') {
+    if (mods.has('ctrl')) return mods.has('alt') ? '\x1b\x08' : '\x08';
+    return mods.has('alt') ? '\x1b\x7f' : '\x7f';
+  }
+  if (lower === 'space' || rawBase === ' ') {
+    if (mods.has('ctrl')) return mods.has('alt') ? '\x1b\x00' : '\x00';
+    return mods.has('alt') ? '\x1b ' : ' ';
+  }
+  if (lower in CSI_U_NAMED_CODEPOINTS && mods.size > 0) {
+    return `\x1b[${CSI_U_NAMED_CODEPOINTS[lower]};${modifierParameter(mods)}u`;
+  }
+
+  const scalars = Array.from(rawBase);
+  if (scalars.length !== 1) return null;
+  const code = scalars[0]!.codePointAt(0) ?? 0;
+  if (code < 0x20 || (code >= 0x7f && code <= 0x9f)) return null;
+  if (mods.size === 0) return scalars[0]!;
+  if (!mods.has('ctrl') && mods.has('alt') && code >= 0x80) {
+    return `\x1b${mods.has('shift') ? scalars[0]!.toUpperCase() : scalars[0]!}`;
+  }
+  const baseCode = lower.codePointAt(0) ?? code;
+  return `\x1b[${baseCode};${modifierParameter(mods)}u`;
+}
+
+/** Encode a sequence of Gateway keys into one raw PTY input string, or `null` if any is invalid. */
+export function encodeGatewayKeySequence(keys: readonly string[]): string | null {
+  let out = '';
+  for (const key of keys) {
+    const encoded = encodeGatewayKeyInput(key);
+    if (encoded === null) return null;
+    out += encoded;
+  }
+  return out;
 }
 
 /** Encode a whole shortcut before writing, so an invalid suffix sends nothing. */

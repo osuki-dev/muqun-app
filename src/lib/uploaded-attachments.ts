@@ -1,6 +1,11 @@
 /** Gateway uploads have generated UUID names, never a client-supplied filename. */
 export function gatewayUploadName(path: string): string | null {
-  const absolute = path.startsWith('file:///') ? path.slice('file://'.length) : path;
+  let absolute = path;
+  if (/^file:\/\/\//i.test(path)) {
+    absolute = path.slice('file://'.length);
+  } else if (/^sandbox:(?:\/\/(?:localhost)?)?\//i.test(path)) {
+    absolute = path.replace(/^sandbox:(?:\/\/(?:localhost)?)?/i, '');
+  }
   if (!absolute.startsWith('/') || /[\\%?#\u0000-\u001f\u007f]/.test(absolute)) return null;
   const segments = absolute.split('/');
   if (segments.slice(1).some((segment) => !segment || segment === '.' || segment === '..'))

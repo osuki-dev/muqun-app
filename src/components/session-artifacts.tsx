@@ -196,13 +196,7 @@ export function SessionArtifacts({
   label,
 }: {
   sessionId: string;
-  /**
-   * Which tab on the backend to scope the listing to. A tmux backend's
-   * workspace is a whole tmux session -- commonly one long-running session
-   * with a window per project -- so without narrowing to the tab (the tmux
-   * window) the gateway would have no way to tell this session's files from
-   * another project's.
-   */
+  /** Which tab on the backend to scope the asset listing to. */
   tabId: string;
   /** The server's name, for the line under the title. */
   label: string;

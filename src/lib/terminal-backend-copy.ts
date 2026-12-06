@@ -32,17 +32,7 @@ export function terminalSessionLabel(label: string, kind: string): string {
   return label === kind || label === BUILT_IN_TERMINAL_KIND ? terminalBackendName(kind) : label;
 }
 
-/** Starts a detached tmux server with one session: the smallest thing that works. */
-export const TMUX_START_COMMAND = 'tmux new-session -d';
-
 export function terminalBackendCopy(backend: string): TerminalBackendCopy {
-  if (backend === 'tmux') {
-    return {
-      reason: t`Muqun Gateway is running, but it cannot reach a tmux server on its computer`,
-      hint: t`Start one there, then tap Retry:`,
-      command: TMUX_START_COMMAND,
-    };
-  }
   if (backend === 'herdr') {
     return {
       reason: t`Muqun Gateway is running, but it cannot reach Herdr on its computer`,

@@ -60,11 +60,11 @@ export function HomeReplyKeyRow({
   // What this pane's backend says it can deliver, from the discovery mirror the
   // Stage already keeps for this computer.
   const terminalPlane = useAgents((state) => state.index.servers[serverId]?.terminal ?? null);
-  const vocabulary = useMemo(
-    () =>
-      paneVocabulary(vocabularyForSession(terminalPlane, sessionId), shortcuts?.keyboard?.extended),
-    [sessionId, shortcuts?.keyboard?.extended, terminalPlane]
+  const backendVocabulary = useMemo(
+    () => vocabularyForSession(terminalPlane, sessionId),
+    [sessionId, terminalPlane]
   );
+  const vocabulary = useMemo(() => paneVocabulary(backendVocabulary), [backendVocabulary]);
   const keys = useMemo(
     () => resolveTerminalKeys({ serverId, shortcuts, vocabulary }),
     [serverId, shortcuts, vocabulary]
@@ -77,9 +77,15 @@ export function HomeReplyKeyRow({
     const delivery = terminalKeyDelivery(item);
     void (
       delivery.kind === 'keys'
-        ? sendPaneKeys(sessionId, paneId, delivery.keys)
-        : sendPaneText(sessionId, paneId, delivery.text).then(() =>
-            delivery.submit ? sendPaneKeys(sessionId, paneId, ['enter']) : undefined
+        ? sendPaneKeys(sessionId, paneId, delivery.keys, {
+            extended: backendVocabulary?.extended,
+          })
+        : sendPaneText(sessionId, paneId, delivery.text, { mode: delivery.mode }).then(() =>
+            delivery.submit
+              ? sendPaneKeys(sessionId, paneId, ['enter'], {
+                  extended: backendVocabulary?.extended,
+                })
+              : undefined
           )
     )
       .catch((failure: unknown) => {

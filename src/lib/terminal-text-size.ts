@@ -12,8 +12,8 @@ import { TERMINAL_GRID_HORIZONTAL_PADDING, TERMINAL_TEXT_SIZES } from '@/termina
  * (`terminalScaleOnPaneOpen`), both keyed on the pane's id and its column
  * count (`terminalScaleKey`).
  *
- * It does not survive the id itself going stale -- a tmux server restart hands
- * out fresh pane ids, so a pane reopened after one starts over at the
+ * It does not survive the id itself going stale -- a terminal backend restart
+ * hands out fresh pane ids, so a pane reopened after one starts over at the
  * setting's size, indistinguishable from a pane that was never pinched. That
  * is a silent, harmless miss rather than a wrong answer: the orphaned entry is
  * never read again and ages out on its own (see
@@ -69,7 +69,7 @@ export const TERMINAL_MAX_SCALE = 2.4;
  * How far the fit below may zoom a pane that is narrower than the phone's grid.
  *
  * The fit exists because a pane the reader did not choose the width of --
- * tmux's third split, 36 columns of an 80-column window -- otherwise draws its
+ * a third split, 36 columns of an 80-column window -- otherwise draws its
  * text across the left 40% of the phone and leaves the rest blank. Scaling it
  * up until its columns reach the edge is the whole idea, and for the panes that
  * motivated it the ratio does the work on its own: 36 columns on a 49-column
@@ -256,7 +256,7 @@ export type TerminalPaneScales = Readonly<Record<string, number>>;
 /**
  * Where a pane's pinch is filed: its id and the column count it was pinched
  * at (home-dispatch-ux §10). A pinch is a statement about this pane at this
- * width; when tmux reports another width the entry no longer matches, the
+ * width; when the host reports another width the entry no longer matches, the
  * pane opens at the fit again (`terminalFitToWidthScale`), and the next pinch
  * replaces the old entry. A pane whose width was never reported files under
  * its id alone.
@@ -287,7 +287,7 @@ export const TERMINAL_MAX_REMEMBERED_PANE_SCALES = 64;
  *
  * `remembered` is the table as the canvas last loaded or saved it; this
  * function only decides what a lookup against it means, so a missing entry
- * (never pinched), a stale one (the pane id came from a tmux server that has
+ * (never pinched), a stale one (the pane id came from a backend that has
  * since restarted and reused it for something else), or a corrupted one falls
  * back to 1 -- the setting's own size -- exactly as if nothing had ever been
  * remembered.
@@ -351,7 +351,7 @@ export interface TerminalOpenScaleInput {
  *
  * **A fit is never written down**, and a pinch is filed with the column count
  * it was made at (`terminalScaleKey`). So a width change -- the window re-split
- * on the Mac, `tmux resize-window` -- reaches neither: the fit is recomputed
+ * or resized on the host -- reaches neither: the fit is recomputed
  * from the pane's new width, and a pinch made at the old width no longer
  * matches and is not applied (home-dispatch-ux §10). The reader pinches again
  * if the new width wants another size.
@@ -528,8 +528,8 @@ const TERMINAL_OPEN_VIEW_ORIGIN: TerminalOpenView = { column: 0, row: 0 };
 /**
  * Which corner of a pane the reader is put in front of when it opens.
  *
- * The problem this answers is not width and not height but *area*. A tmux
- * window at 359x82 -- one editor, no splits -- is 29,000 cells; the phone's
+ * The problem this answers is not width and not height but *area*. A desktop
+ * terminal window at 359x82 -- one editor, no splits -- is 29,000 cells; the phone's
  * grid is about 50x30. Drawn 1:1 and parked at the origin, which is what the
  * canvas does today, the reader is shown the top-left 5% of the pane: rows 1-30
  * of 82 and columns 1-50 of 359. nvim's dashboard is centred around row 41,
