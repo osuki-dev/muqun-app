@@ -23,6 +23,8 @@ export interface MuqunToolPresentation {
   operation: MuqunOperation;
   files: SessionAsset[];
   status: MuqunToolStatus;
+  /** Gateway-reported computer identity where this call ran, when valid. */
+  serverId?: string;
   /** Display only. Neither a name nor an unscoped task ID authorizes navigation. */
   machine?: string;
   target?: string;
@@ -102,6 +104,8 @@ function resultRecord(value: unknown, depth = 0): Record<string, unknown> | null
     'servers' in record ||
     'skills' in record ||
     'commands' in record ||
+    'server_id' in record ||
+    'files' in record ||
     ('all_settled' in record && Array.isArray(record.tasks)) ||
     (typeof record.uri === 'string' && typeof record.content === 'string') ||
     (typeof record.server === 'string' && typeof record.tool === 'string' && 'result' in record)
@@ -314,6 +318,7 @@ export function muqunToolPresentation(part: ToolPart): MuqunToolPresentation | n
     operation,
     files: !pending && !failed ? mcpFileAssets(result) : [],
     status,
+    serverId: validServerId(result?.server_id) ?? validServerId(binding?.peer_server_id),
     machine: text(result?.machine) ?? text(binding?.peer_name) ?? text(input.machine),
     target,
     taskId: text(result?.task_id) ?? text(input.task_id),
@@ -330,6 +335,10 @@ export function muqunToolPresentation(part: ToolPart): MuqunToolPresentation | n
     gatewayVersion: text(result?.gatewayVersion),
     machines,
   };
+}
+
+function validServerId(value: unknown): string | undefined {
+  return typeof value === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(value) ? value : undefined;
 }
 
 function namedVersions(value: unknown): string | undefined {

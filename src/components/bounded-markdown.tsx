@@ -19,7 +19,7 @@ import { DiagramMarkdown } from '@/components/diagram-markdown';
 import { usePaneChatColors } from '@/components/pane-chat-blocks';
 import { useMonoFontFamily } from '@/hooks/use-user-fonts';
 import { isSafeExternalLink } from '@/lib/safe-link';
-import { LOCAL_FILE_LINK_PATTERN, localFileLinkPath } from '@/lib/audio-markdown';
+import { LOCAL_FILE_LINK_PATTERN, localFileLinkReference } from '@/lib/audio-markdown';
 import {
   MARKDOWN_CHUNK_CHARS,
   MARKDOWN_NATIVE_CEILING,
@@ -126,7 +126,7 @@ export interface BoundedMarkdownProps {
   /** A tapped image, by the URL it was loaded from. Images are inert without it. */
   onImagePress?: (url: string) => void;
   /** A tapped link to a host file (absolute, relative, `file://` or `sandbox:`). Inert without it. */
-  onFileLinkPress?: (path: string) => void;
+  onFileLinkPress?: (path: string, location?: { line?: number; column?: number }) => void;
   /**
    * The row variant: one inline run (`inlineMarkdown`) clamped to this many
    * lines with a tail ellipsis, not selectable, links drawn as text and
@@ -266,8 +266,12 @@ export const BoundedMarkdown = memo(function BoundedMarkdown({
                   void Linking.openURL(url);
                   return;
                 }
-                const path = onFileLinkPress ? localFileLinkPath(url) : null;
-                if (path) onFileLinkPress?.(path);
+                const ref = onFileLinkPress ? localFileLinkReference(url) : null;
+                if (ref)
+                  onFileLinkPress?.(
+                    ref.path,
+                    ref.line !== undefined ? { line: ref.line, column: ref.column } : undefined
+                  );
               },
             }
           : {})}

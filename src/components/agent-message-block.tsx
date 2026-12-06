@@ -74,7 +74,11 @@ import { TranscriptBlockImage } from '@/components/transcript-block-image';
 import { videoFileMime } from '@/lib/media-file';
 import { gatewayUploadName } from '@/lib/uploaded-attachments';
 import { InlineVideoFile } from '@/components/video-asset-preview';
-import { InlineFileLink, useSessionFileOpener } from '@/components/inline-file-link';
+import {
+  InlineFileLink,
+  RemoteHostImage,
+  useSessionFileOpener,
+} from '@/components/inline-file-link';
 import { useFileResolver } from '@/components/file-computer-picker';
 import { ThemeFencePreview } from '@/components/theme-fence-preview';
 import { InlineAudioFile } from '@/components/audio-asset-preview';
@@ -226,7 +230,7 @@ const MessageAttachments = memo(function MessageAttachments({
           );
         }
         if (file ? file.image : isImageAttachment(att)) {
-          return (
+          const unmapped = (
             <UnmappedImageThumbnail
               key={`${att}-${attIdx}`}
               uri={att}
@@ -242,6 +246,18 @@ const MessageAttachments = memo(function MessageAttachments({
               />
             </UnmappedImageThumbnail>
           );
+          if (asid && isHostPathSource(att)) {
+            return (
+              <RemoteHostImage
+                key={`${att}-${attIdx}`}
+                asid={asid}
+                uri={att}
+                label={fileName}
+                fallback={unmapped}
+              />
+            );
+          }
+          return unmapped;
         }
         if (asid && (isPdfFile({ uri: att }) || gatewayUploadName(att))) {
           return (
@@ -743,8 +759,13 @@ const MessageTextPart = memo(function MessageTextPart({
   const [fileServerId] = useState(configuredGatewayServerId);
   const openFileLink =
     audioSessionId &&
-    ((path: string) =>
-      fileOpener.open((signal) => resolveFile(audioSessionId, path, signal, fileServerId)));
+    ((path: string, location?: { line?: number }) =>
+      fileOpener.open(async (signal) => {
+        const asset = await resolveFile(audioSessionId, path, signal, fileServerId);
+        return location?.line !== undefined && asset.line === undefined
+          ? { ...asset, line: location.line }
+          : asset;
+      }));
   const [preview, setPreview] = useState<{
     images: PreviewImageDescriptor[];
     index: number;
@@ -836,9 +857,12 @@ const MessageTextPart = memo(function MessageTextPart({
           if (shown.length === 1) {
             const image = shown[0]!;
             const metadata = imageAssets?.find(
-              (asset) => asset.src === image.uri || images.uris.get(asset.src) === image.uri
+              (asset) =>
+                !asset.unavailable_reason &&
+                asset.mime.startsWith('image/') &&
+                (asset.src === image.uri || images.uris.get(asset.src) === image.uri)
             );
-            if (metadata && metadata.mime.startsWith('image/'))
+            if (metadata)
               return (
                 <GatewayImageThumbnail
                   key={`${partKey}:${image.start}:${metadata.asset_id}`}
@@ -862,10 +886,7 @@ const MessageTextPart = memo(function MessageTextPart({
                 key={`${partKey}:${image.start}:${image.uri}`}
                 uri={image.uri}
                 alt={image.alt}
-                headers={metadata ? images.headers : undefined}
                 pending={images.pending.has(image.uri)}
-                width={metadata?.width}
-                height={metadata?.height}
                 onPress={
                   onPreviewImage
                     ? (uri) =>
@@ -887,7 +908,10 @@ const MessageTextPart = memo(function MessageTextPart({
                 alt: image.alt,
                 pending: images.pending.has(image.uri),
                 asset: imageAssets?.find(
-                  (asset) => asset.src === image.uri || images.uris.get(asset.src) === image.uri
+                  (asset) =>
+                    !asset.unavailable_reason &&
+                    asset.mime.startsWith('image/') &&
+                    (asset.src === image.uri || images.uris.get(asset.src) === image.uri)
                 ),
                 source:
                   images.sources.get(
@@ -940,7 +964,11 @@ const MessageTextPart = memo(function MessageTextPart({
             <InlineFileLink
               key={part.start}
               asid={audioSessionId}
-              file={{ uri: part.uri, name: part.name }}
+              file={{
+                uri: part.uri,
+                name: part.name,
+                ...(part.line !== undefined ? { line: part.line } : {}),
+              }}
               imageAsset={messageImageForSource(imageAssets, part.uri)}
               imageSource={images.sources.get(part.uri) ?? null}
             />

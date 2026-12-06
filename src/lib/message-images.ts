@@ -105,21 +105,48 @@ export function isHostPathSource(src: string): boolean {
   const trimmed = src.trim();
   if (!trimmed || trimmed.startsWith('//')) return false;
   if (/^(?:file|sandbox):/i.test(trimmed)) return true;
-  return !/^[a-z][a-z0-9+.-]+:/i.test(trimmed);
+  const { path: bare } = splitHostPathLocation(trimmed);
+  return !/^[a-z][a-z0-9+.-]+:/i.test(bare);
+}
+
+/** Trailing navigation suffix (`:line`, `:line:col`, `#L<line>`, `#L<line>C<col>`, `#L<line>-L<end>`). */
+const HOST_PATH_LOCATION_RE =
+  /(?::([1-9]\d*)(?::([1-9]\d*))?|#L([1-9]\d*)(?:C([1-9]\d*))?(?:-L?[1-9]\d*(?:C[1-9]\d*)?)?)$/;
+
+export interface HostPathReference {
+  path: string;
+  line?: number;
+  column?: number;
 }
 
 /**
- * Normalize a host file source (`file:///path`, `file://localhost/path`,
- * `sandbox:///path`, `sandbox://localhost/path`, `sandbox:/path`,
- * `sandbox:~/path`, or a bare host path) into the host path the Gateway
- * resolves, or `null` when it names another host or an invalid path.
- *
- * URI schemes (`file:` and `sandbox:`) decode percent-escapes once; bare paths
- * are preserved verbatim so literal `%` in a filename stays intact.
+ * Split a trailing source-location suffix (`:line`, `:line:col`, `#L<line>`,
+ * `#L<line>C<col>`, or `#L<line>-L<end>`) from a host path reference before any
+ * URI percent-decoding so literal encoded colons (`%3A10`) stay part of the filename.
  */
-export function normalizeHostPathSource(src: string): string | null {
-  const trimmed = src.trim();
-  if (!trimmed || !isHostPathSource(trimmed)) return null;
+export function splitHostPathLocation(src: string): HostPathReference {
+  const match = HOST_PATH_LOCATION_RE.exec(src);
+  if (!match || match.index <= 0) return { path: src };
+  const path = src.slice(0, match.index);
+  if (/^(?:file|sandbox):(?:\/\/(?:localhost)?)?$/i.test(path)) return { path: src };
+  // A bare `<scheme>:<digits>` with no path separator or dot (e.g. `tel:12345`)
+  // is a URI scheme rather than a host filename with a `:line` suffix.
+  if (match[1] !== undefined && !/[/.\\]/.test(path) && /^[a-z][a-z0-9+-]+$/i.test(path)) {
+    return { path: src };
+  }
+  const lineRaw = match[1] ?? match[3];
+  const colRaw = match[2] ?? match[4];
+  const line = lineRaw ? Number(lineRaw) : undefined;
+  const column = colRaw ? Number(colRaw) : undefined;
+  return {
+    path,
+    ...(line !== undefined && Number.isSafeInteger(line) && line > 0 ? { line } : {}),
+    ...(column !== undefined && Number.isSafeInteger(column) && column > 0 ? { column } : {}),
+  };
+}
+
+function normalizeHostPathBare(trimmed: string): string | null {
+  if (!trimmed || trimmed.startsWith('#') || !isHostPathSource(trimmed)) return null;
   let path = trimmed;
   if (/^file:/i.test(path)) {
     try {
@@ -150,6 +177,37 @@ export function normalizeHostPathSource(src: string): string | null {
   }
   // oxlint-disable-next-line no-control-regex -- a decoded NUL or control char is never a filename
   return path && !/[\u0000-\u001f\u007f]/.test(path) ? path : null;
+}
+
+/**
+ * Parse a host file reference into its normalized host path plus optional 1-based
+ * `line` and `column` hints, or `null` when it names another host or an invalid path.
+ */
+export function parseHostPathReference(src: string): HostPathReference | null {
+  const trimmed = src.trim();
+  if (!trimmed || trimmed.startsWith('#') || !isHostPathSource(trimmed)) return null;
+  const { path: bare, line, column } = splitHostPathLocation(trimmed);
+  const normalized = normalizeHostPathBare(bare);
+  if (!normalized) return null;
+  return {
+    path: normalized,
+    ...(line !== undefined ? { line } : {}),
+    ...(column !== undefined ? { column } : {}),
+  };
+}
+
+/**
+ * Normalize a host file source (`file:///path`, `file://localhost/path`,
+ * `sandbox:///path`, `sandbox://localhost/path`, `sandbox:/path`,
+ * `sandbox:~/path`, or a bare host path, optionally with `:line`, `:line:col`,
+ * or `#L<line>` suffixes) into the host path the Gateway resolves, or `null`
+ * when it names another host or an invalid path.
+ *
+ * URI schemes (`file:` and `sandbox:`) decode percent-escapes once; bare paths
+ * are preserved verbatim so literal `%` in a filename stays intact.
+ */
+export function normalizeHostPathSource(src: string): string | null {
+  return parseHostPathReference(src)?.path ?? null;
 }
 
 /** What to do with one image source. */

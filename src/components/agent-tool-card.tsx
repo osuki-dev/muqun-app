@@ -1,4 +1,4 @@
-import { InlineFileLink } from '@/components/inline-file-link';
+import { InlineFileLink, RemoteHostImage } from '@/components/inline-file-link';
 import { ToolReadImage } from '@/components/tool-read-image';
 import { ContentImage } from '@/components/content-image';
 import { contentImageIdentity, type ContentImagePreviewState } from '@/lib/content-image-layout';
@@ -41,7 +41,7 @@ import {
   withMessageImageFiles,
   unavailableMessageImage,
 } from '@/lib/gateway-image-previews';
-import type { MessageImageAsset } from '@/lib/message-images';
+import { isHostPathSource, type MessageImageAsset } from '@/lib/message-images';
 import { SheetFrame } from '@/components/sheet-ground';
 import { canInlineFileText, readFilePreview, toolFileForPath } from '@/lib/file-text-preview';
 import {
@@ -388,7 +388,7 @@ const ToolFiles = memo(function ToolFiles({
           );
         }
         if (isImageFile(file)) {
-          return (
+          const unmapped = (
             <UnmappedImageThumbnail
               key={file.uri}
               uri={file.uri}
@@ -403,6 +403,19 @@ const ToolFiles = memo(function ToolFiles({
               />
             </UnmappedImageThumbnail>
           );
+          if (audioSessionId && isHostPathSource(file.uri)) {
+            return (
+              <RemoteHostImage
+                key={file.uri}
+                asid={audioSessionId}
+                uri={file.uri}
+                label={file.name ?? basename(file.uri)}
+                style={{ borderRadius: profile.chrome.surface }}
+                fallback={unmapped}
+              />
+            );
+          }
+          return unmapped;
         }
         return (
           <PressableScale

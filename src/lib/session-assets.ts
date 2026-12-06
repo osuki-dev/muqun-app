@@ -10,7 +10,7 @@
 
 /** What the gateway sniffed the file to be; decides which viewer opens. */
 import { imageAssetPath } from './gateway-image-previews';
-import { normalizeHostPathSource } from './message-images';
+import { parseHostPathReference } from './message-images';
 import { gatewayUploadName } from './uploaded-attachments';
 import { isVideoManifest, normalizedFileMime, videoFileMime } from './media-file';
 export type AssetKind = 'image' | 'audio' | 'video' | 'markdown' | 'text' | 'pdf' | 'binary';
@@ -43,6 +43,10 @@ export interface SessionAsset {
   localUri?: string;
   /** Validated upload name; uploads are outside the session workspace root. */
   uploadName?: string;
+  /** Client navigation hint (1-based line number) parsed from a `:line` or `#L<line>` link. */
+  line?: number;
+  /** Client display label for the paired computer that served this file. */
+  computerLabel?: string;
 }
 
 const ASSET_KINDS: readonly AssetKind[] = [
@@ -306,11 +310,13 @@ export function assetFromToolFile(
   sessionId?: string
 ): SessionAsset | null {
   const uri = file.uri ?? '';
-  const path = /^(?:file|sandbox):/i.test(uri) ? (normalizeHostPathSource(uri) ?? '') : uri;
+  const ref = parseHostPathReference(uri);
+  const path = ref?.path ?? '';
   if (!path.startsWith('/')) return null;
   const mime =
-    videoFileMime(file) ?? (isPdfFile(file) ? 'application/pdf' : normalizedFileMime(file.mime));
-  const kind = isVideoManifest(file) ? 'binary' : assetKindFromMime(mime);
+    videoFileMime({ ...file, uri: path }) ??
+    (isPdfFile({ ...file, uri: path }) ? 'application/pdf' : normalizedFileMime(file.mime));
+  const kind = isVideoManifest({ ...file, uri: path }) ? 'binary' : assetKindFromMime(mime);
   return {
     id: path,
     path,
@@ -322,6 +328,7 @@ export function assetFromToolFile(
     size: 0,
     modified_unix_ms: 0,
     ...(sessionId ? { origin: { session_id: sessionId } } : {}),
+    ...(ref?.line !== undefined ? { line: ref.line } : {}),
     previewable: kind !== 'binary',
   };
 }

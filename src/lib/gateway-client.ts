@@ -1885,9 +1885,18 @@ export async function resolveAssetByPath(
   cwd?: string
 ): Promise<SessionAsset | null> {
   if (!isHostPathSource(rawPath)) return null;
+  const trimmedRaw = rawPath.trim();
+  const locMatch =
+    /(?::([1-9]\d*)(?::[1-9]\d*)?|#L([1-9]\d*)(?:C[1-9]\d*)?(?:-L?[1-9]\d*(?:C[1-9]\d*)?)?)$/.exec(
+      trimmedRaw
+    );
+  const line = locMatch && locMatch.index > 0 ? Number(locMatch[1] ?? locMatch[2]) : undefined;
   const path = normalizeHostPathSource(rawPath);
   if (!path) return null;
-  if (isDemoActive()) return findAssetByPath(demoSessionAssets(), path);
+  if (isDemoActive()) {
+    const demo = findAssetByPath(demoSessionAssets(), path);
+    return demo && line !== undefined ? { ...demo, line } : demo;
+  }
 
   // Every form of the path is worth asking about, including `~`.
   //
@@ -1913,11 +1922,12 @@ export async function resolveAssetByPath(
       `path=${encodeURIComponent(candidate)}`,
     ]);
     const match = findAssetByPath(exact, candidate) ?? findAssetByPath(exact, path);
-    if (match) return match;
+    if (match) return line !== undefined ? { ...match, line } : match;
   }
 
   const listed = await listSessionAssets(sessionId, tabId, { limit: MAX_SESSION_ASSET_LIMIT });
-  return findAssetByPath(listed, path);
+  const fallback = findAssetByPath(listed, path);
+  return fallback && line !== undefined ? { ...fallback, line } : fallback;
 }
 
 /**
@@ -2213,19 +2223,32 @@ export async function resolveAgentAudioAsset(
 
 /** The Gateway requests a source choice; this is not an authorization grant. */
 export class FileComputerSelection extends Error {
-  constructor(readonly path: string) {
+  constructor(
+    readonly path: string,
+    /** 1-based line number from a `:line` or `#L<line>` link (never named `line` to avoid JSC `Error.line`). */
+    readonly targetLine?: number
+  ) {
     super('Choose the computer that contains this file.');
   }
 }
 
 export async function resolveComputerFile(path: string, serverId: string, signal: AbortSignal) {
+  const trimmed = path.trim();
+  const locMatch =
+    /(?::([1-9]\d*)(?::[1-9]\d*)?|#L([1-9]\d*)(?:C[1-9]\d*)?(?:-L?[1-9]\d*(?:C[1-9]\d*)?)?)$/.exec(
+      trimmed
+    );
+  const bare = locMatch && locMatch.index > 0 ? trimmed.slice(0, locMatch.index) : trimmed;
+  const line = locMatch && locMatch.index > 0 ? Number(locMatch[1] ?? locMatch[2]) : undefined;
+  if (bare.split('/').some((segment) => segment === '.' || segment === '..'))
+    throw new Error('Invalid file reference');
   const asset = mcpFileAssets({
     server_id: serverId,
     files: [
       {
-        id: path,
-        path,
-        name: path.split('/').pop() ?? path,
+        id: bare,
+        path: bare,
+        name: bare.split('/').pop() ?? bare,
         mime: 'application/octet-stream',
         kind: 'binary',
         size: 0,
@@ -2235,7 +2258,8 @@ export async function resolveComputerFile(path: string, serverId: string, signal
     ],
   })[0];
   if (!asset) throw new Error('Invalid file reference');
-  return resolveMcpFileAsset(asset, signal);
+  const resolved = await resolveMcpFileAsset(asset, signal);
+  return line !== undefined && resolved.line === undefined ? { ...resolved, line } : resolved;
 }
 
 export async function resolveAgentFileAsset(
@@ -2245,13 +2269,19 @@ export async function resolveAgentFileAsset(
   serverId = configuredGatewayServerId()
 ): Promise<SessionAsset> {
   if (!isHostPathSource(rawUri)) throw new Error('File output unavailable.');
+  const trimmedRaw = rawUri.trim();
+  const locMatch =
+    /(?::([1-9]\d*)(?::[1-9]\d*)?|#L([1-9]\d*)(?:C[1-9]\d*)?(?:-L?[1-9]\d*(?:C[1-9]\d*)?)?)$/.exec(
+      trimmedRaw
+    );
+  const line = locMatch && locMatch.index > 0 ? Number(locMatch[1] ?? locMatch[2]) : undefined;
   const uri = normalizeHostPathSource(rawUri);
   if (!uri) throw new Error('File output unavailable.');
   assertFileGateway(serverId);
   if (isDemoActive()) {
     const asset = demoSessionAssets().find((entry) => uri.endsWith(entry.name));
     if (!asset) throw new Error('File output unavailable.');
-    return asset;
+    return line !== undefined ? { ...asset, line } : asset;
   }
   const upload = assetFromUploadedFile(uri, serverId);
   if (upload && upload.kind !== 'binary') return upload;
@@ -2285,7 +2315,7 @@ export async function resolveAgentFileAsset(
       typeof source.path === 'string' &&
       source.path.length <= 8192
     ) {
-      throw new FileComputerSelection(source.path);
+      throw new FileComputerSelection(source.path, line);
     }
     const asset = sessionAssetsFromResponse({ data: { assets: [envelope?.data?.asset] } })[0];
     if (!asset) throw new Error('File output unavailable.');
@@ -2294,6 +2324,7 @@ export async function resolveAgentFileAsset(
       ...asset,
       gatewayServerId: serverId ?? undefined,
       ...(upload ? { uploadName: upload.uploadName } : {}),
+      ...(line !== undefined ? { line } : {}),
     };
   } catch (error) {
     if (!upload || signal.aborted) throw error;
@@ -2328,6 +2359,14 @@ async function resolveMcpFileAtEndpoint(
     !resolved ||
     !resolved.download_url ||
     !/^\/api\/agent-images\/[a-zA-Z0-9_-]+\/download$/.test(resolved.download_url)
+  )
+    throw new Error('Invalid file reference');
+  const tail = ref.path.startsWith('~') ? ref.path.slice(1) : ref.path;
+  if (
+    !tail.startsWith('/') ||
+    tail.startsWith('//') ||
+    tail.split('/').some((segment) => segment === '.' || segment === '..') ||
+    !resolved.path.endsWith(tail)
   )
     throw new Error('Invalid file reference');
   return { ...resolved, mcpFile: { serverId: ref.serverId, path: resolved.path } };

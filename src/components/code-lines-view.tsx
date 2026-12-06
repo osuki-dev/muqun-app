@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
@@ -6,8 +6,13 @@ import Animated, {
   useSharedValue,
   type SharedValue,
 } from 'react-native-reanimated';
-import { LegendList, type LegendListRenderItemProps } from '@legendapp/list/react-native';
+import {
+  LegendList,
+  type LegendListRef,
+  type LegendListRenderItemProps,
+} from '@legendapp/list/react-native';
 import { useThemeTokens, Text } from '@osuki-dev/ui';
+import { withAlpha } from '@osuki-dev/ui/theme';
 import type { MarkdownStyle } from 'react-native-enriched-markdown';
 
 import { AGENT_TYPE } from '@/constants/agent-type';
@@ -73,6 +78,9 @@ const CodeLineRow = memo(function CodeLineRow({
   styles: row,
   color,
   numberColor,
+  highlighted,
+  highlightFill,
+  highlightNumberColor,
   scrollX,
 }: {
   line: string;
@@ -80,20 +88,30 @@ const CodeLineRow = memo(function CodeLineRow({
   styles: RowStyles;
   color: string;
   numberColor: string;
+  highlighted?: boolean;
+  highlightFill?: string;
+  highlightNumberColor?: string;
   scrollX: SharedValue<number>;
 }) {
   // One per mounted row rather than one object shared by all of them: the list
   // recycles, so about a screenful of these is paid for once.
   const pinned: PinnedStyle = usePinnedStyle(scrollX);
   return (
-    <View style={[baseStyles.row, row.row]}>
+    <View
+      style={[
+        baseStyles.row,
+        row.row,
+        highlighted && highlightFill ? { backgroundColor: highlightFill } : null,
+      ]}>
       {/* The code first and the gutter over it, so a panned line slides *under*
           an opaque column rather than out beside it. */}
       <Text selectable numberOfLines={1} color={color} style={[baseStyles.text, row.text]}>
         {clampLine(line) || ' '}
       </Text>
       <Animated.View style={[baseStyles.gutter, pinned, row.gutter]}>
-        <Text color={numberColor} style={[baseStyles.number, row.number]}>
+        <Text
+          color={highlighted && highlightNumberColor ? highlightNumberColor : numberColor}
+          style={[baseStyles.number, row.number]}>
           {number}
         </Text>
       </Animated.View>
@@ -117,6 +135,8 @@ export interface CodeLinesViewProps {
    * file past the highlighting budget sits on the same edges as one inside it.
    */
   inset: number;
+  /** Optional 1-based line number to highlight and scroll into view on open. */
+  initialLine?: number;
   testID?: string;
   showsHorizontalScrollIndicator?: boolean;
 }
@@ -127,6 +147,7 @@ export function CodeLinesView({
   markdownStyle,
   note,
   inset,
+  initialLine,
   testID,
   showsHorizontalScrollIndicator = true,
 }: CodeLinesViewProps) {
@@ -230,6 +251,22 @@ export function CodeLinesView({
     scrollX.value = event.contentOffset.x;
   });
 
+  const listRef = useRef<LegendListRef>(null);
+  const scrolledLineRef = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (
+      initialLine === undefined ||
+      initialLine < 1 ||
+      initialLine > lines.length ||
+      scrolledLineRef.current === initialLine
+    )
+      return;
+    scrolledLineRef.current = initialLine;
+    const index = Math.max(0, initialLine - 3);
+    listRef.current?.scrollToIndex({ index, animated: false });
+  }, [initialLine, lines.length]);
+
+  const highlightFill = withAlpha(theme.colors.primary, 0.14);
   const renderRow = useCallback(
     ({ item, index }: LegendListRenderItemProps<string>) => (
       <CodeLineRow
@@ -238,16 +275,33 @@ export function CodeLinesView({
         styles={rowStyles}
         color={theme.colors.text}
         numberColor={theme.colors.textSubtle}
+        highlighted={initialLine !== undefined && index + 1 === initialLine}
+        highlightFill={highlightFill}
+        highlightNumberColor={theme.colors.primary}
         scrollX={scrollX}
       />
     ),
-    [rowStyles, scrollX, theme.colors.text, theme.colors.textSubtle]
+    [
+      rowStyles,
+      scrollX,
+      theme.colors.text,
+      theme.colors.textSubtle,
+      theme.colors.primary,
+      highlightFill,
+      initialLine,
+    ]
   );
   // LegendList caches mounted row elements independently of renderItem.
   // Geometry and palette changes must also invalidate unchanged line data.
   const rowExtraData = useMemo(
-    () => ({ rowStyles, text: theme.colors.text, subtle: theme.colors.textSubtle }),
-    [rowStyles, theme.colors.text, theme.colors.textSubtle]
+    () => ({
+      rowStyles,
+      text: theme.colors.text,
+      subtle: theme.colors.textSubtle,
+      primary: theme.colors.primary,
+      initialLine,
+    }),
+    [rowStyles, theme.colors.text, theme.colors.textSubtle, theme.colors.primary, initialLine]
   );
 
   const rowSize = useCallback(() => lineHeight, [lineHeight]);
@@ -303,6 +357,7 @@ export function CodeLinesView({
           style={baseStyles.scroller}
           contentContainerStyle={baseStyles.scrollerContent}>
           <LegendList
+            ref={listRef}
             data={lines as string[]}
             keyExtractor={keyOfLine}
             renderItem={renderRow}
