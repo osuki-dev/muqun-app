@@ -324,6 +324,8 @@ export const DiffListRow = memo(function DiffListRow({
         pinnedWidth={pinnedWidth}
         pinned={pinned}
         onDiscard={tree.onDiscard}
+        onStage={tree.onStage}
+        onUnstage={tree.onUnstage}
       />
     ) : null;
   }

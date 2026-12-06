@@ -51,6 +51,8 @@ export interface ChangeListing {
   base?: string;
   /** Which branch the repository is on, when the gateway says. */
   repo?: VcsRepoState;
+  /** True when the listing carries per-file index state (`staged`/`unstaged`). */
+  indexed?: boolean;
 }
 
 /** One file's patch at the context asked for (`lazy` listings). */
@@ -76,6 +78,9 @@ const NO_PATCHES: ReadonlyMap<string, string> = new Map();
 
 /** A `…/vcs/files` answer, from either surface. */
 export function listingFromVcsFiles(answer: AgentVcsFiles): ChangeListing {
+  const indexed = answer.files.some(
+    (file) => file.staged !== undefined || file.unstaged !== undefined
+  );
   return {
     changes: answer.files.map(fileChangeFromSummary),
     source: 'lazy',
@@ -85,6 +90,7 @@ export function listingFromVcsFiles(answer: AgentVcsFiles): ChangeListing {
     missing: answer.missing,
     base: answer.base,
     ...(answer.repo ? { repo: answer.repo } : {}),
+    ...(indexed ? { indexed: true } : {}),
   };
 }
 
