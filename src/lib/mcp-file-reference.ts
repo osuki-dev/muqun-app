@@ -19,6 +19,7 @@ export function mcpFileAssets(result: Record<string, unknown> | null): SessionAs
         !/^(?:\/|~\/)/.test(file.path) ||
         file.path.startsWith('//') ||
         file.path.length > 8192 ||
+        file.path.split('/').some((segment) => segment === '.' || segment === '..') ||
         /[\u0000-\u001f\u007f]/.test(file.path)
       )
         return [];

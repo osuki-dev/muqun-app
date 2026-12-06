@@ -146,6 +146,28 @@ msgstr "{0} 未能上传。重试或移除后再发送"
 msgid "{0} events, newest first"
 msgstr "{0} 个事件，最新的在前"
 
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on the latest version."
+msgstr "{0} 已是最新版本"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on v{1}."
+msgstr "{0} 已是 v{1}"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: poll.meta.version
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online on v{1}."
+msgstr "{0} 已在 v{1} 上重新上线"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online."
+msgstr "{0} 已重新上线"
+
 #. placeholder {0}: failed.name
 #. placeholder {1}: uploadLimitMb(attachmentLimitBytes(failed))
 #: src/lib/attachments.ts
@@ -186,6 +208,12 @@ msgstr "{0} 条排队中"
 #: src/components/agent-context-sheet.tsx
 msgid "{0} tokens the model last read"
 msgstr "模型上次读取了 {0} 个 token"
+
+#. placeholder {0}: result.summary
+#. placeholder {1}: result.pushError
+#: src/components/changes-git-actions.tsx
+msgid "{0}, but push failed: {1}"
+msgstr "{0}，但推送失败：{1}"
 
 #. placeholder {0}: profile.kind
 #: src/components/new-task-sheet.tsx
@@ -495,6 +523,14 @@ msgstr "{slot}：{size}，上限 {cap} px"
 msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}：未加载，上限 {cap} px"
 
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
+msgstr "{stagedCount, plural, other {已暂存 # 个文件}}"
+
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
+msgstr "{stagedCount, plural, other {已暂存 # 个文件}} · 仅提交已暂存更改"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
@@ -605,6 +641,7 @@ msgid "About"
 msgstr "关于"
 
 #: src/components/settings-fleet-peers.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"
 msgstr "接受其他电脑的任务"
 
@@ -646,6 +683,10 @@ msgstr "操作"
 #: src/components/change-tree-rows.tsx
 msgid "Actions for {0}"
 msgstr "{0} 的操作"
+
+#: src/components/settings-server-admin.tsx
+msgid "Active work: {activeTasks} task(s) · {activePtySessions} terminal session(s)"
+msgstr "进行中的工作：{activeTasks} 个任务 · {activePtySessions} 个终端会话"
 
 #: src/app/diagram-viewer.tsx
 msgid "Actual size"
@@ -756,6 +797,10 @@ msgstr "将二维码对准框内"
 msgid "All"
 msgstr "全部"
 
+#: src/components/changes-git-actions.tsx
+msgid "All changes will be committed"
+msgstr "将提交所有更改"
+
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "全部命令"
@@ -815,6 +860,10 @@ msgstr "请在系统设置中允许访问麦克风"
 #: src/components/agent-permission-card.tsx
 msgid "Allow once"
 msgstr "允许一次"
+
+#: src/components/settings-server-admin.tsx
+msgid "Allow other computers to delegate tasks to this Gateway."
+msgstr "允许其他电脑将任务委派给此 Gateway"
 
 #: src/app/explore.tsx
 msgid "Allow the camera, or enter the address instead."
@@ -1183,6 +1232,10 @@ msgstr "分支或提交（可选）"
 msgid "Branch to start from"
 msgstr "作为起点的分支"
 
+#: src/components/changes-git-actions.tsx
+msgid "Branches"
+msgstr "分支"
+
 #. placeholder {0}: server.label
 #: src/components/home-computer-deck.tsx
 msgid "Bring {0} to the front"
@@ -1248,6 +1301,7 @@ msgstr "需要相机访问权限"
 #: src/components/row-action-menu.tsx
 #: src/components/session-map.tsx
 #: src/components/settings-font-sheet.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/settings-storage.tsx
 #: src/components/settings-theme-sheet.tsx
@@ -1304,6 +1358,14 @@ msgstr "已取消"
 msgid "Cannot reach {quietNames}"
 msgstr "无法连接 {quietNames}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Cannot restart Gateway"
+msgstr "无法重启 Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Cannot update Gateway"
+msgstr "无法更新 Gateway"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Capabilities"
 msgstr "功能"
@@ -1356,6 +1418,10 @@ msgstr "重新检查"
 msgid "Check device authentication settings and try again."
 msgstr "请检查设备的验证设置后重试"
 
+#: src/components/settings-server-admin.tsx
+msgid "Check for Gateway updates"
+msgstr "检查 Gateway 更新"
+
 #: src/components/home-composer-dock.tsx
 #: src/components/task-row.tsx
 msgid "Check status"
@@ -1384,6 +1450,10 @@ msgstr "请检查网络连接后重试"
 #: src/components/update-status-banner.tsx
 msgid "Checking download size…"
 msgstr "正在检查下载大小…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Checking Gateway status…"
+msgstr "正在检查 Gateway 状态…"
 
 #: src/components/settings-security.tsx
 msgid "Checking system authentication…"
@@ -1486,6 +1556,10 @@ msgstr "清除全部"
 #: src/components/settings-storage.tsx
 msgid "Clear cache"
 msgstr "清除缓存"
+
+#: src/components/changes-git-actions.tsx
+msgid "Clear commit message"
+msgstr "清空提交说明"
 
 #: src/app/settings-voice.tsx
 msgid "Clear configuration"
@@ -1647,6 +1721,7 @@ msgid "Command mode"
 msgstr "命令模式"
 
 #: src/components/agent-context-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Commit"
 msgstr "提交"
@@ -1654,6 +1729,30 @@ msgstr "提交"
 #: src/i18n/labels.ts
 msgid "Commit & push"
 msgstr "提交并推送"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit & Push"
+msgstr "提交并推送"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message"
+msgstr "提交说明"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message (leave blank for AI)"
+msgstr "提交说明（留空由 AI 生成）"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed and pushed"
+msgstr "已提交并推送"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed changes"
+msgstr "已提交更改"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committing…"
+msgstr "正在提交…"
 
 #: src/components/settings-terminal.tsx
 msgid "Compact"
@@ -1705,6 +1804,7 @@ msgstr "尚未确认完成"
 #: src/app/artifacts.tsx
 #: src/app/panels.tsx
 #: src/components/app-drawer.tsx
+#: src/components/asset-viewer.tsx
 #: src/components/home-composer-options.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
@@ -2056,6 +2156,7 @@ msgstr "对话式帮助，以及关于项目的开放式问题"
 #: src/components/asset-viewer.tsx
 #: src/components/bounded-markdown.tsx
 #: src/components/guide-command.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/task-row.tsx
 #: src/components/tool-call-detail-sheet.tsx
@@ -2124,6 +2225,10 @@ msgstr "复制安装命令"
 #: src/components/ssh-host-form.tsx
 msgid "Copy the public key"
 msgstr "复制公钥"
+
+#: src/components/settings-server-admin.tsx
+msgid "Copy upgrade command"
+msgstr "复制升级命令"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Copying…"
@@ -2549,6 +2654,10 @@ msgstr "无法发送快捷命令"
 msgid "Could not send. Tap to retry"
 msgstr "未能发送。轻点重试"
 
+#: src/components/changes-sheet.tsx
+msgid "Could not stage {name}"
+msgstr "无法暂存 {name}"
+
 #: src/components/agent-workbench.tsx
 msgid "Could not stage the rollback"
 msgstr "无法准备回滚"
@@ -2595,6 +2704,14 @@ msgstr "无法撤销"
 #: src/components/settings-servers.tsx
 msgid "Could not unpair computer"
 msgstr "无法取消电脑配对"
+
+#: src/components/changes-sheet.tsx
+msgid "Could not unstage {name}"
+msgstr "无法取消暂存 {name}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Could not update delegation setting"
+msgstr "无法更新委派设置"
 
 #: src/components/session-map.tsx
 msgid "Could not update the session."
@@ -2776,6 +2893,10 @@ msgstr "已被你拒绝"
 msgid "Deny"
 msgstr "拒绝"
 
+#: src/components/changes-git-actions.tsx
+msgid "Detached {headShort}"
+msgstr "分离 {headShort}"
+
 #: src/components/changes-sheet.tsx
 msgid "detached at {head}"
 msgstr "分离于 {head}"
@@ -2843,6 +2964,10 @@ msgstr "连接已断开"
 #: src/components/task-row.tsx
 msgid "Dismiss"
 msgstr "关闭"
+
+#: src/components/changes-git-actions.tsx
+msgid "Dismiss error"
+msgstr "关闭错误"
 
 #: src/components/approval-banner.tsx
 msgid "Dismiss the approval error"
@@ -3131,9 +3256,17 @@ msgstr "熟悉的电脑卡片和快捷操作"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "专用于探索代码库的高速智能体"
 
+#: src/components/changes-git-actions.tsx
+msgid "Fetch"
+msgstr "获取"
+
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "获取网页"
+
+#: src/components/changes-git-actions.tsx
+msgid "Fetched updates"
+msgstr "已获取远程更新"
 
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
@@ -3306,8 +3439,13 @@ msgid "Gallery"
 msgstr "主题库"
 
 #: src/app/explore.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway"
 msgstr "Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway did not come back online in time. Check the computer and retry."
+msgstr "Gateway 未能及时重新上线，请检查电脑后重试"
 
 #: src/lib/network-error.ts
 msgid "Gateway did not respond in time."
@@ -3317,6 +3455,10 @@ msgstr "Gateway 未在规定时间内响应"
 msgid "Gateway is temporarily unavailable."
 msgstr "Gateway 暂时不可用"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway is up to date"
+msgstr "Gateway 已是最新"
+
 #: src/components/settings-alerts.tsx
 msgid "Gateway notifications"
 msgstr "Gateway 通知"
@@ -3325,13 +3467,30 @@ msgstr "Gateway 通知"
 msgid "Gateway port on that host"
 msgstr "该主机上的 Gateway 端口"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway restart failed"
+msgstr "Gateway 重启失败"
+
 #: src/components/pane-history-sheet.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway restarted"
 msgstr "Gateway 已重新启动"
 
 #: src/i18n/labels.ts
 msgid "Gateway starts or joins DeepSeek Harness on the computer (default http://127.0.0.1:3080, override deepseek.endpoint)."
 msgstr "Gateway 在电脑上启动或接入 DeepSeek Harness（默认 http://127.0.0.1:3080，可用 deepseek.endpoint 覆盖）"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway status"
+msgstr "Gateway 状态"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway update failed"
+msgstr "Gateway 更新失败"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway updated"
+msgstr "Gateway 已更新"
 
 #: src/lib/notifications.ts
 msgid "Gateway updates"
@@ -3346,6 +3505,10 @@ msgstr "Gateway 网址"
 #: src/components/settings-servers.tsx
 msgid "Gateway URL is not valid."
 msgstr "Gateway 网址无效"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway v{displayedVersion}"
+msgstr "Gateway v{displayedVersion}"
 
 #: src/components/settings-server-capabilities.tsx
 msgid "gateway v{gatewayVersion}"
@@ -3367,6 +3530,7 @@ msgstr "用于研究复杂任务的通用智能体"
 msgid "Generate an Ed25519 key"
 msgstr "生成 Ed25519 密钥"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/ssh-host-form.tsx
 msgid "Generating…"
 msgstr "生成中…"
@@ -3378,6 +3542,10 @@ msgstr "开始使用"
 #: src/components/git-diff-view.tsx
 msgid "Git"
 msgstr "Git"
+
+#: src/components/changes-git-actions.tsx
+msgid "Git action failed"
+msgstr "Git 操作失败"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Git snapshot"
@@ -3550,6 +3718,7 @@ msgstr "如果问题仍然存在，请重启 App 或检查 App 安装"
 #: src/components/agent-tool-card.tsx
 #: src/components/attachment-image.tsx
 #: src/components/gateway-image-thumbnail.tsx
+#: src/components/inline-file-link.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Image"
 msgstr "图片"
@@ -3918,6 +4087,11 @@ msgstr "浅色"
 msgid "Limit reached"
 msgstr "已达到上限"
 
+#. placeholder {0}: asset.line
+#: src/components/asset-viewer.tsx
+msgid "Line {0}"
+msgstr "第 {0} 行"
+
 #: src/components/computer-map/screen.tsx
 msgid "Lines: this app. Dashed arrows: last reported computer links."
 msgstr "连线：此应用。虚线箭头：上次报告的电脑间连接"
@@ -4034,6 +4208,10 @@ msgstr "长按以完整打开"
 #: src/components/simfarm-preview.tsx
 msgid "Look again"
 msgstr "重新查找"
+
+#: src/components/file-computer-picker.tsx
+msgid "Look on other computers"
+msgstr "在其他电脑上查找"
 
 #: src/components/simfarm-preview.tsx
 msgid "Looking"
@@ -4758,6 +4936,10 @@ msgstr "后台没有任何任务。从工具卡片里把长命令转入后台，
 msgid "Nothing staged"
 msgstr "没有待处理的回滚"
 
+#: src/components/changes-git-actions.tsx
+msgid "Nothing staged · will stage all"
+msgstr "尚无暂存 · 将自动暂存全部"
+
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
 msgstr "目前还没有内容"
@@ -5377,6 +5559,7 @@ msgstr "按 Esc 键关闭此请求"
 
 #: src/components/asset-viewer.tsx
 #: src/components/custom-theme-preview.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Preview"
 msgstr "预览"
 
@@ -5485,9 +5668,38 @@ msgstr "保护已配对的电脑和终端会话"
 msgid "Public key copied"
 msgstr "已复制公钥"
 
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Pull"
 msgstr "Pull"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pull ↓{behind}"
+msgstr "拉取 ↓{behind}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pulled changes"
+msgstr "已拉取更改"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push"
+msgstr "推送"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push ↑{ahead}"
+msgstr "推送 ↑{ahead}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push failed"
+msgstr "推送失败"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushed changes"
+msgstr "已推送更改"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushing…"
+msgstr "正在推送…"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Quality rung"
@@ -5743,6 +5955,10 @@ msgstr "刷新工作树"
 msgid "Refreshing history…"
 msgstr "正在刷新历史记录…"
 
+#: src/components/settings-server-admin.tsx
+msgid "Release channel"
+msgstr "发布通道"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "剩余额度未知"
@@ -5898,9 +6114,38 @@ msgstr "重置缩放"
 msgid "Resets at {0}"
 msgstr "重置时间：{0}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Restart anyway"
+msgstr "仍然重启"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway"
+msgstr "重启 Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway on {0}"
+msgstr "重启 {0} 上的 Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway while busy?"
+msgstr "Gateway 正在运行任务，确定要重启吗？"
+
 #: src/components/update-status-banner.tsx
 msgid "Restart Muqun to finish updating"
 msgstr "请重启 Muqun 以完成更新"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway…"
+msgstr "正在重启 Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway… Waiting for it to come back online."
+msgstr "正在重启 Gateway… 正在等待重新上线"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting…"
+msgstr "正在重启…"
 
 #: src/components/settings-theme-sheet.tsx
 msgid "Restore default"
@@ -5936,11 +6181,17 @@ msgstr "恢复"
 #: src/components/home-composer-dock.tsx
 #: src/components/pane-history-sheet.tsx
 #: src/components/server-terminal-workspace.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/terminal-boundary.tsx
 #: src/components/update-status-banner.tsx
 #: src/hooks/use-home-commands.ts
 msgid "Retry"
 msgstr "重试"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Retry checking {0}"
+msgstr "重新检查 {0}"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Retry connection"
@@ -6786,14 +7037,26 @@ msgstr "SSH 主机"
 msgid "SSH tunnel through {host} is down"
 msgstr "通过 {host} 的 SSH 隧道已断开"
 
+#: src/components/settings-server-admin.tsx
+msgid "Stable"
+msgstr "稳定版"
+
 #: src/components/settings-appearance.tsx
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Stage"
 msgstr "舞台"
 
+#: src/components/changes-git-actions.tsx
+msgid "Stage all"
+msgstr "全部暂存"
+
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage diagnostics"
 msgstr "舞台诊断"
+
+#: src/components/change-tree-rows.tsx
+msgid "Stage file"
+msgstr "暂存文件"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage log copied"
@@ -6905,10 +7168,26 @@ msgstr "正在启动 {agent}…"
 msgid "Starting {name}"
 msgstr "正在启动 {name}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway restart…"
+msgstr "正在发起 Gateway 重启…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway update…"
+msgstr "正在发起 Gateway 更新…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting restart…"
+msgstr "正在准备重启…"
+
 #: src/app/explore.tsx
 #: src/components/pairing-camera.tsx
 msgid "Starting the camera"
 msgstr "正在启动相机"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting update…"
+msgstr "正在准备更新…"
 
 #: src/components/new-task-sheet.tsx
 #: src/components/simfarm-stage.tsx
@@ -7052,6 +7331,10 @@ msgstr "断线自动切换"
 msgid "Switch between open files"
 msgstr "切换打开的文件"
 
+#: src/components/changes-git-actions.tsx
+msgid "Switch branch: {branchLabel}"
+msgstr "切换分支：{branchLabel}"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Switch language model"
@@ -7088,6 +7371,10 @@ msgstr "切换到聊天视图"
 #: src/i18n/labels.ts
 msgid "Switch to the terminal view"
 msgstr "切换到终端视图"
+
+#: src/components/changes-git-actions.tsx
+msgid "Switched branch"
+msgstr "已切换分支"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Switches {agentName} itself into {native}. Only this session."
@@ -7363,6 +7650,7 @@ msgstr "相机没有启动"
 msgid "The camera reported an error."
 msgstr "相机报告了错误"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 msgid "The computer could not be reached."
 msgstr "无法连接到这台电脑"
@@ -7410,6 +7698,10 @@ msgstr "文件列表已变更，请刷新后继续浏览"
 #: src/components/settings-font-sheet.tsx
 msgid "The font file is missing. Add it again."
 msgstr "找不到字体文件。请重新添加"
+
+#: src/components/changes-git-actions.tsx
+msgid "The Git command did not complete."
+msgstr "Git 命令未能完成"
 
 #: src/components/agent-worktree-sheet.tsx
 msgid "The host made a worktree but did not say where."
@@ -7708,6 +8000,10 @@ msgstr "这个文件不是 TrueType 或 OpenType 字体"
 msgid "This file is not among the session artifacts."
 msgstr "这个文件不在会话的产出中"
 
+#: src/components/file-computer-picker.tsx
+msgid "This file is on more than one computer."
+msgstr "多台电脑上都存在此文件"
+
 #: src/components/settings-font-sheet.tsx
 msgid "This file is too large."
 msgstr "这个文件太大了"
@@ -7719,6 +8015,14 @@ msgstr "无法读取这个字体"
 #: src/lib/network-error.ts
 msgid "This Gateway does not answer to that address."
 msgstr "这个 Gateway 不接受这个地址"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Restarting now will interrupt active work."
+msgstr "此 Gateway 有 {tasks} 个进行中的任务和 {terminals} 个打开的终端会话。立即重启会中断当前工作"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Updating now will interrupt active work while it restarts."
+msgstr "此 Gateway 有 {tasks} 个进行中的任务和 {terminals} 个打开的终端会话。立即更新会在重启期间中断当前工作"
 
 #: src/components/pane-history-sheet.tsx
 msgid "This Gateway no longer offers saved segments. The pages already read are kept here."
@@ -8129,6 +8433,14 @@ msgstr "正在取消配对…"
 msgid "Unreachable"
 msgstr "无法连接"
 
+#: src/components/changes-git-actions.tsx
+msgid "Unstage all"
+msgstr "全部取消暂存"
+
+#: src/components/change-tree-rows.tsx
+msgid "Unstage file"
+msgstr "取消暂存文件"
+
 #: src/components/diff-rows.tsx
 msgid "Unstaged"
 msgstr "未暂存"
@@ -8170,9 +8482,22 @@ msgstr "向上键"
 msgid "Update"
 msgstr "更新"
 
+#: src/components/settings-server-admin.tsx
+msgid "Update anyway"
+msgstr "仍然更新"
+
 #: src/components/update-status-banner.tsx
 msgid "Update download failed. Try again."
 msgstr "更新下载失败，请重试"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway"
+msgstr "更新 Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway on {0}"
+msgstr "更新 {0} 上的 Gateway"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Update Gateway on this computer first."
@@ -8186,6 +8511,10 @@ msgstr "请更新此电脑上的 Gateway，再重新连接，即可从首页删�
 #: src/components/home-composer-dock.tsx
 msgid "Update Gateway to use computer references in this conversation."
 msgstr "更新 Gateway 后即可在此会话中引用电脑"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway while busy?"
+msgstr "Gateway 正在运行任务，确定要更新吗？"
 
 #: src/components/agent-assignment-bar.tsx
 msgid "Update Herdr on the computer to 0.9.0 or newer, then restart the session, to assign a task to another assistant"
@@ -8239,6 +8568,28 @@ msgstr "更新 Gateway 后即可搜索文件夹。你仍可筛选项目或输入
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "重新打开时更新"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.targetVersion
+#: src/components/settings-server-admin.tsx
+msgid "Updating {0} to v{1}."
+msgstr "正在将 {0} 更新至 v{1}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway…"
+msgstr "正在更新 Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway… Waiting for it to come back online."
+msgstr "正在更新 Gateway… 正在等待重新上线"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating…"
+msgstr "正在更新…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Upgrade Gateway on this computer to enable remote updates and restarts from the App."
+msgstr "升级此电脑上的 Gateway 即可在 App 中远程更新和重启"
 
 #: src/components/attachment-strip.tsx
 msgid "upload failed"
@@ -8308,6 +8659,27 @@ msgstr "用户名"
 msgid "Uses the theme's Home artwork in the position chosen by your Home layout. Themes without Home artwork show no illustration."
 msgstr "按首页布局指定的位置显示主题首页图稿。未提供首页图稿的主题不显示插图"
 
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Up to date"
+msgstr "v{0} · 已是最新"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update available"
+msgstr "v{0} · 有可用更新"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update check failed"
+msgstr "v{0} · 检查更新失败"
+
+#. placeholder {0}: updateStatus.currentVersion
+#. placeholder {1}: updateStatus.latestVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} → v{1} available"
+msgstr "可更新 v{0} → v{1}"
+
 #. placeholder {0}: fontAxesSummary(axes)
 #: src/components/settings-font-sheet.tsx
 msgid "Variable · {0}"
@@ -8317,6 +8689,10 @@ msgstr "可变 · {0}"
 #: src/app/settings.tsx
 msgid "Version {version}{0}"
 msgstr "版本 {version}{0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Version & updates"
+msgstr "版本与更新"
 
 #: src/components/settings-home-summary.tsx
 msgid "Via {name}"
@@ -8376,6 +8752,11 @@ msgstr "等待任务"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "请等待本轮结束后再选择模型"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Waiting for {0} to reconnect."
+msgstr "正在等待 {0} 重新连接"
 
 #: src/components/agent-tool-group-line.tsx
 msgid "Waiting for approval"

@@ -3114,6 +3114,10 @@ export interface AgentVcsFileSummary {
    * `modified`.
    */
   status?: string;
+  /** Whether the file has staged changes in the index (when reported by `vcs/files`). */
+  staged?: boolean;
+  /** Whether the file has unstaged changes in the working tree (when reported by `vcs/files`). */
+  unstaged?: boolean;
   /** `null` when the gateway would not count, e.g. an untracked file too large to read. */
   additions: number | null;
   deletions: number | null;
@@ -3152,10 +3156,14 @@ function parseVcsFileSummary(value: unknown): AgentVcsFileSummary | null {
   if (!path) return null;
   const oldPath = asString(rec.old_path) ?? asString(rec.oldPath);
   const status = asString(rec.status);
+  const staged = asBool(rec.staged);
+  const unstaged = asBool(rec.unstaged);
   return {
     path,
     ...(oldPath ? { oldPath } : {}),
     ...(status ? { status } : {}),
+    ...(staged !== undefined ? { staged } : {}),
+    ...(unstaged !== undefined ? { unstaged } : {}),
     additions: countOf(rec.additions),
     deletions: countOf(rec.deletions),
     binary: asBool(rec.binary) ?? false,

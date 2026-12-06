@@ -146,6 +146,28 @@ msgstr "{0}をアップロードできませんでした。再試行するか削
 msgid "{0} events, newest first"
 msgstr "{0} 件のイベント（新しい順）"
 
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on the latest version."
+msgstr "{0} はすでに最新バージョンです"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on v{1}."
+msgstr "{0} はすでに v{1} です"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: poll.meta.version
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online on v{1}."
+msgstr "{0} が v{1} でオンラインに戻りました"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online."
+msgstr "{0} がオンラインに戻りました"
+
 #. placeholder {0}: failed.name
 #. placeholder {1}: uploadLimitMb(attachmentLimitBytes(failed))
 #: src/lib/attachments.ts
@@ -186,6 +208,12 @@ msgstr "{0} 件が待機中"
 #: src/components/agent-context-sheet.tsx
 msgid "{0} tokens the model last read"
 msgstr "モデルが最後に読んだトークン {0}"
+
+#. placeholder {0}: result.summary
+#. placeholder {1}: result.pushError
+#: src/components/changes-git-actions.tsx
+msgid "{0}, but push failed: {1}"
+msgstr "{0}（プッシュに失敗しました: {1}）"
 
 #. placeholder {0}: profile.kind
 #: src/components/new-task-sheet.tsx
@@ -495,6 +523,14 @@ msgstr "{slot}: {size}、上限 {cap} px"
 msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}: 未読み込み、上限 {cap} px"
 
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
+msgstr "{stagedCount, plural, other {# 件ステージ済み}}"
+
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
+msgstr "{stagedCount, plural, other {# 件ステージ済み}} · ステージ済みのみコミット"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
@@ -605,6 +641,7 @@ msgid "About"
 msgstr "アプリについて"
 
 #: src/components/settings-fleet-peers.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"
 msgstr "ほかのコンピュータからの作業を受け付ける"
 
@@ -646,6 +683,10 @@ msgstr "操作"
 #: src/components/change-tree-rows.tsx
 msgid "Actions for {0}"
 msgstr "{0} の操作"
+
+#: src/components/settings-server-admin.tsx
+msgid "Active work: {activeTasks} task(s) · {activePtySessions} terminal session(s)"
+msgstr "実行中: タスク {activeTasks} 件 · ターミナルセッション {activePtySessions} 件"
 
 #: src/app/diagram-viewer.tsx
 msgid "Actual size"
@@ -756,6 +797,10 @@ msgstr "QR コードを枠に合わせてください"
 msgid "All"
 msgstr "すべて"
 
+#: src/components/changes-git-actions.tsx
+msgid "All changes will be committed"
+msgstr "すべての変更をコミットします"
+
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "すべてのコマンド"
@@ -815,6 +860,10 @@ msgstr "システム設定でマイクへのアクセスを許可してくださ
 #: src/components/agent-permission-card.tsx
 msgid "Allow once"
 msgstr "今回のみ許可"
+
+#: src/components/settings-server-admin.tsx
+msgid "Allow other computers to delegate tasks to this Gateway."
+msgstr "他のコンピュータからこの Gateway へのタスク委任を許可します"
 
 #: src/app/explore.tsx
 msgid "Allow the camera, or enter the address instead."
@@ -1183,6 +1232,10 @@ msgstr "ブランチまたはコミット（任意）"
 msgid "Branch to start from"
 msgstr "起点にするブランチ"
 
+#: src/components/changes-git-actions.tsx
+msgid "Branches"
+msgstr "ブランチ"
+
 #. placeholder {0}: server.label
 #: src/components/home-computer-deck.tsx
 msgid "Bring {0} to the front"
@@ -1248,6 +1301,7 @@ msgstr "カメラへのアクセスが必要です"
 #: src/components/row-action-menu.tsx
 #: src/components/session-map.tsx
 #: src/components/settings-font-sheet.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/settings-storage.tsx
 #: src/components/settings-theme-sheet.tsx
@@ -1304,6 +1358,14 @@ msgstr "キャンセル済み"
 msgid "Cannot reach {quietNames}"
 msgstr "{quietNames} に接続できません"
 
+#: src/components/settings-server-admin.tsx
+msgid "Cannot restart Gateway"
+msgstr "Gateway を再起動できません"
+
+#: src/components/settings-server-admin.tsx
+msgid "Cannot update Gateway"
+msgstr "Gateway を更新できません"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Capabilities"
 msgstr "機能"
@@ -1356,6 +1418,10 @@ msgstr "再確認"
 msgid "Check device authentication settings and try again."
 msgstr "デバイスの認証設定を確認して、もう一度お試しください"
 
+#: src/components/settings-server-admin.tsx
+msgid "Check for Gateway updates"
+msgstr "Gateway の更新を確認"
+
 #: src/components/home-composer-dock.tsx
 #: src/components/task-row.tsx
 msgid "Check status"
@@ -1384,6 +1450,10 @@ msgstr "接続を確認してもう一度お試しください"
 #: src/components/update-status-banner.tsx
 msgid "Checking download size…"
 msgstr "ダウンロードサイズを確認中…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Checking Gateway status…"
+msgstr "Gateway の状態を確認中…"
 
 #: src/components/settings-security.tsx
 msgid "Checking system authentication…"
@@ -1486,6 +1556,10 @@ msgstr "すべて消去"
 #: src/components/settings-storage.tsx
 msgid "Clear cache"
 msgstr "キャッシュを削除"
+
+#: src/components/changes-git-actions.tsx
+msgid "Clear commit message"
+msgstr "コミットメッセージを消去"
 
 #: src/app/settings-voice.tsx
 msgid "Clear configuration"
@@ -1647,6 +1721,7 @@ msgid "Command mode"
 msgstr "コマンドモード"
 
 #: src/components/agent-context-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Commit"
 msgstr "コミット"
@@ -1654,6 +1729,30 @@ msgstr "コミット"
 #: src/i18n/labels.ts
 msgid "Commit & push"
 msgstr "コミットしてプッシュ"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit & Push"
+msgstr "コミットしてプッシュ"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message"
+msgstr "コミットメッセージ"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message (leave blank for AI)"
+msgstr "コミットメッセージ（空欄で AI 生成）"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed and pushed"
+msgstr "コミットしてプッシュしました"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed changes"
+msgstr "変更をコミットしました"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committing…"
+msgstr "コミット中…"
 
 #: src/components/settings-terminal.tsx
 msgid "Compact"
@@ -1705,6 +1804,7 @@ msgstr "完了未確認"
 #: src/app/artifacts.tsx
 #: src/app/panels.tsx
 #: src/components/app-drawer.tsx
+#: src/components/asset-viewer.tsx
 #: src/components/home-composer-options.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
@@ -2056,6 +2156,7 @@ msgstr "対話形式のヘルプと、プロジェクトに関する自由な質
 #: src/components/asset-viewer.tsx
 #: src/components/bounded-markdown.tsx
 #: src/components/guide-command.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/task-row.tsx
 #: src/components/tool-call-detail-sheet.tsx
@@ -2124,6 +2225,10 @@ msgstr "インストールコマンドをコピー"
 #: src/components/ssh-host-form.tsx
 msgid "Copy the public key"
 msgstr "公開鍵をコピーする"
+
+#: src/components/settings-server-admin.tsx
+msgid "Copy upgrade command"
+msgstr "アップグレードコマンドをコピー"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Copying…"
@@ -2549,6 +2654,10 @@ msgstr "ショートカットを送信できませんでした"
 msgid "Could not send. Tap to retry"
 msgstr "送信できませんでした。タップして再試行"
 
+#: src/components/changes-sheet.tsx
+msgid "Could not stage {name}"
+msgstr "{name} をステージできませんでした"
+
 #: src/components/agent-workbench.tsx
 msgid "Could not stage the rollback"
 msgstr "ロールバックを準備できませんでした"
@@ -2595,6 +2704,14 @@ msgstr "元に戻せませんでした"
 #: src/components/settings-servers.tsx
 msgid "Could not unpair computer"
 msgstr "コンピュータのペアリングを解除できませんでした"
+
+#: src/components/changes-sheet.tsx
+msgid "Could not unstage {name}"
+msgstr "{name} のステージを解除できませんでした"
+
+#: src/components/settings-server-admin.tsx
+msgid "Could not update delegation setting"
+msgstr "委任設定を更新できませんでした"
 
 #: src/components/session-map.tsx
 msgid "Could not update the session."
@@ -2776,6 +2893,10 @@ msgstr "あなたが拒否しました"
 msgid "Deny"
 msgstr "拒否"
 
+#: src/components/changes-git-actions.tsx
+msgid "Detached {headShort}"
+msgstr "切り離し {headShort}"
+
 #: src/components/changes-sheet.tsx
 msgid "detached at {head}"
 msgstr "{head} で切り離し"
@@ -2843,6 +2964,10 @@ msgstr "切断しました"
 #: src/components/task-row.tsx
 msgid "Dismiss"
 msgstr "閉じる"
+
+#: src/components/changes-git-actions.tsx
+msgid "Dismiss error"
+msgstr "エラーを閉じる"
 
 #: src/components/approval-banner.tsx
 msgid "Dismiss the approval error"
@@ -3131,9 +3256,17 @@ msgstr "おなじみのコンピュータカードとクイックアクション
 msgid "Fast agent specialized for exploring codebases."
 msgstr "コードベースの探索に特化した高速エージェント"
 
+#: src/components/changes-git-actions.tsx
+msgid "Fetch"
+msgstr "フェッチ"
+
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "ウェブページを取得する"
+
+#: src/components/changes-git-actions.tsx
+msgid "Fetched updates"
+msgstr "更新をフェッチしました"
 
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
@@ -3306,8 +3439,13 @@ msgid "Gallery"
 msgstr "ギャラリー"
 
 #: src/app/explore.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway"
 msgstr "Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway did not come back online in time. Check the computer and retry."
+msgstr "Gateway が時間内にオンラインに戻りませんでした。コンピュータを確認して再試行してください"
 
 #: src/lib/network-error.ts
 msgid "Gateway did not respond in time."
@@ -3317,6 +3455,10 @@ msgstr "Gateway が時間内に応答しませんでした"
 msgid "Gateway is temporarily unavailable."
 msgstr "Gateway を一時的に利用できません"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway is up to date"
+msgstr "Gateway は最新です"
+
 #: src/components/settings-alerts.tsx
 msgid "Gateway notifications"
 msgstr "Gateway の通知"
@@ -3325,13 +3467,30 @@ msgstr "Gateway の通知"
 msgid "Gateway port on that host"
 msgstr "そのホスト上の Gateway のポート"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway restart failed"
+msgstr "Gateway の再起動に失敗しました"
+
 #: src/components/pane-history-sheet.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway restarted"
 msgstr "Gateway 再起動"
 
 #: src/i18n/labels.ts
 msgid "Gateway starts or joins DeepSeek Harness on the computer (default http://127.0.0.1:3080, override deepseek.endpoint)."
 msgstr "Gateway はコンピュータ上で DeepSeek Harness を起動または接続します（既定 http://127.0.0.1:3080、deepseek.endpoint で上書き）"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway status"
+msgstr "Gateway の状態"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway update failed"
+msgstr "Gateway の更新に失敗しました"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway updated"
+msgstr "Gateway を更新しました"
 
 #: src/lib/notifications.ts
 msgid "Gateway updates"
@@ -3346,6 +3505,10 @@ msgstr "Gateway の URL"
 #: src/components/settings-servers.tsx
 msgid "Gateway URL is not valid."
 msgstr "Gateway の URL が正しくありません"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway v{displayedVersion}"
+msgstr "Gateway v{displayedVersion}"
 
 #: src/components/settings-server-capabilities.tsx
 msgid "gateway v{gatewayVersion}"
@@ -3367,6 +3530,7 @@ msgstr "複雑なタスクを調査するための汎用エージェント"
 msgid "Generate an Ed25519 key"
 msgstr "Ed25519 鍵を生成"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/ssh-host-form.tsx
 msgid "Generating…"
 msgstr "生成中…"
@@ -3378,6 +3542,10 @@ msgstr "はじめる"
 #: src/components/git-diff-view.tsx
 msgid "Git"
 msgstr "Git"
+
+#: src/components/changes-git-actions.tsx
+msgid "Git action failed"
+msgstr "Git 操作に失敗しました"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Git snapshot"
@@ -3550,6 +3718,7 @@ msgstr "問題が続く場合は、アプリを再起動するか、インスト
 #: src/components/agent-tool-card.tsx
 #: src/components/attachment-image.tsx
 #: src/components/gateway-image-thumbnail.tsx
+#: src/components/inline-file-link.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Image"
 msgstr "画像"
@@ -3918,6 +4087,11 @@ msgstr "ライト"
 msgid "Limit reached"
 msgstr "上限に達しました"
 
+#. placeholder {0}: asset.line
+#: src/components/asset-viewer.tsx
+msgid "Line {0}"
+msgstr "{0} 行目"
+
 #: src/components/computer-map/screen.tsx
 msgid "Lines: this app. Dashed arrows: last reported computer links."
 msgstr "線：このアプリ。破線の矢印：前回報告されたコンピュータ間の接続"
@@ -4034,6 +4208,10 @@ msgstr "長押しで全画面表示"
 #: src/components/simfarm-preview.tsx
 msgid "Look again"
 msgstr "もう一度探す"
+
+#: src/components/file-computer-picker.tsx
+msgid "Look on other computers"
+msgstr "他のコンピュータを探す"
 
 #: src/components/simfarm-preview.tsx
 msgid "Looking"
@@ -4758,6 +4936,10 @@ msgstr "バックグラウンドでは何も動いていません。長いコマ
 msgid "Nothing staged"
 msgstr "準備中のものはありません"
 
+#: src/components/changes-git-actions.tsx
+msgid "Nothing staged · will stage all"
+msgstr "未ステージ · すべてステージしてコミット"
+
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
 msgstr "まだ表示するものはありません"
@@ -5377,6 +5559,7 @@ msgstr "エスケープを送ってこのリクエストを閉じる"
 
 #: src/components/asset-viewer.tsx
 #: src/components/custom-theme-preview.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Preview"
 msgstr "プレビュー"
 
@@ -5485,9 +5668,38 @@ msgstr "ペアリング済みのコンピュータとターミナルセッショ
 msgid "Public key copied"
 msgstr "公開鍵をコピーしました"
 
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Pull"
 msgstr "プル"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pull ↓{behind}"
+msgstr "プル ↓{behind}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pulled changes"
+msgstr "変更をプルしました"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push"
+msgstr "プッシュ"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push ↑{ahead}"
+msgstr "プッシュ ↑{ahead}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push failed"
+msgstr "プッシュに失敗しました"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushed changes"
+msgstr "変更をプッシュしました"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushing…"
+msgstr "プッシュ中…"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Quality rung"
@@ -5743,6 +5955,10 @@ msgstr "ワークツリーを更新"
 msgid "Refreshing history…"
 msgstr "履歴を更新中…"
 
+#: src/components/settings-server-admin.tsx
+msgid "Release channel"
+msgstr "リリースチャンネル"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "残量不明"
@@ -5898,9 +6114,38 @@ msgstr "ズームをリセット"
 msgid "Resets at {0}"
 msgstr "リセット日時：{0}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Restart anyway"
+msgstr "そのまま再起動"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway"
+msgstr "Gateway を再起動"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway on {0}"
+msgstr "{0} の Gateway を再起動"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway while busy?"
+msgstr "実行中の作業がありますが Gateway を再起動しますか？"
+
 #: src/components/update-status-banner.tsx
 msgid "Restart Muqun to finish updating"
 msgstr "更新を完了するには Muqun を再起動してください"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway…"
+msgstr "Gateway を再起動中…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway… Waiting for it to come back online."
+msgstr "Gateway を再起動しています… オンラインに戻るのを待っています"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting…"
+msgstr "再起動中…"
 
 #: src/components/settings-theme-sheet.tsx
 msgid "Restore default"
@@ -5936,11 +6181,17 @@ msgstr "再開"
 #: src/components/home-composer-dock.tsx
 #: src/components/pane-history-sheet.tsx
 #: src/components/server-terminal-workspace.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/terminal-boundary.tsx
 #: src/components/update-status-banner.tsx
 #: src/hooks/use-home-commands.ts
 msgid "Retry"
 msgstr "再試行"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Retry checking {0}"
+msgstr "{0} を再確認"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Retry connection"
@@ -6786,14 +7037,26 @@ msgstr "SSH ホスト"
 msgid "SSH tunnel through {host} is down"
 msgstr "{host} 経由の SSH トンネルが切断されています"
 
+#: src/components/settings-server-admin.tsx
+msgid "Stable"
+msgstr "安定版"
+
 #: src/components/settings-appearance.tsx
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Stage"
 msgstr "ステージ"
 
+#: src/components/changes-git-actions.tsx
+msgid "Stage all"
+msgstr "すべてステージ"
+
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage diagnostics"
 msgstr "ステージの診断"
+
+#: src/components/change-tree-rows.tsx
+msgid "Stage file"
+msgstr "ファイルをステージ"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage log copied"
@@ -6905,10 +7168,26 @@ msgstr "{agent} を開始中…"
 msgid "Starting {name}"
 msgstr "{name} を起動しています"
 
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway restart…"
+msgstr "Gateway の再起動を開始しています…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway update…"
+msgstr "Gateway の更新を開始しています…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting restart…"
+msgstr "再起動を開始中…"
+
 #: src/app/explore.tsx
 #: src/components/pairing-camera.tsx
 msgid "Starting the camera"
 msgstr "カメラを起動しています"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting update…"
+msgstr "更新を開始中…"
 
 #: src/components/new-task-sheet.tsx
 #: src/components/simfarm-stage.tsx
@@ -7052,6 +7331,10 @@ msgstr "自動で切り替える"
 msgid "Switch between open files"
 msgstr "開いているファイルを切り替え"
 
+#: src/components/changes-git-actions.tsx
+msgid "Switch branch: {branchLabel}"
+msgstr "ブランチを切り替え: {branchLabel}"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Switch language model"
@@ -7088,6 +7371,10 @@ msgstr "チャット表示に切り替える"
 #: src/i18n/labels.ts
 msgid "Switch to the terminal view"
 msgstr "ターミナル表示に切り替える"
+
+#: src/components/changes-git-actions.tsx
+msgid "Switched branch"
+msgstr "ブランチを切り替えました"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Switches {agentName} itself into {native}. Only this session."
@@ -7363,6 +7650,7 @@ msgstr "カメラが起動しませんでした"
 msgid "The camera reported an error."
 msgstr "カメラがエラーを報告しました"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 msgid "The computer could not be reached."
 msgstr "コンピュータに到達できませんでした"
@@ -7410,6 +7698,10 @@ msgstr "ファイル一覧が変更されました。更新して閲覧を続け
 #: src/components/settings-font-sheet.tsx
 msgid "The font file is missing. Add it again."
 msgstr "フォントファイルが見つかりません。もう一度追加してください"
+
+#: src/components/changes-git-actions.tsx
+msgid "The Git command did not complete."
+msgstr "Git コマンドが完了しませんでした"
 
 #: src/components/agent-worktree-sheet.tsx
 msgid "The host made a worktree but did not say where."
@@ -7708,6 +8000,10 @@ msgstr "このファイルは TrueType または OpenType フォントではあ�
 msgid "This file is not among the session artifacts."
 msgstr "このファイルはセッションの成果物に含まれていません"
 
+#: src/components/file-computer-picker.tsx
+msgid "This file is on more than one computer."
+msgstr "このファイルは複数のコンピュータにあります"
+
 #: src/components/settings-font-sheet.tsx
 msgid "This file is too large."
 msgstr "このファイルは大きすぎます"
@@ -7719,6 +8015,14 @@ msgstr "このフォントを読み込めませんでした"
 #: src/lib/network-error.ts
 msgid "This Gateway does not answer to that address."
 msgstr "この Gateway はそのアドレスに応答しません"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Restarting now will interrupt active work."
+msgstr "この Gateway には実行中のタスクが {tasks} 件、開いているターミナルセッションが {terminals} 件あります。今すぐ再起動すると進行中の作業が中断されます"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Updating now will interrupt active work while it restarts."
+msgstr "この Gateway には実行中のタスクが {tasks} 件、開いているターミナルセッションが {terminals} 件あります。今すぐ更新すると再起動中に作業が中断されます"
 
 #: src/components/pane-history-sheet.tsx
 msgid "This Gateway no longer offers saved segments. The pages already read are kept here."
@@ -8129,6 +8433,14 @@ msgstr "解除しています…"
 msgid "Unreachable"
 msgstr "接続できません"
 
+#: src/components/changes-git-actions.tsx
+msgid "Unstage all"
+msgstr "すべてステージ解除"
+
+#: src/components/change-tree-rows.tsx
+msgid "Unstage file"
+msgstr "ファイルのステージを解除"
+
 #: src/components/diff-rows.tsx
 msgid "Unstaged"
 msgstr "未ステージ"
@@ -8170,9 +8482,22 @@ msgstr "上矢印"
 msgid "Update"
 msgstr "更新"
 
+#: src/components/settings-server-admin.tsx
+msgid "Update anyway"
+msgstr "そのまま更新"
+
 #: src/components/update-status-banner.tsx
 msgid "Update download failed. Try again."
 msgstr "更新のダウンロードに失敗しました。もう一度お試しください"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway"
+msgstr "Gateway を更新"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway on {0}"
+msgstr "{0} の Gateway を更新"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Update Gateway on this computer first."
@@ -8186,6 +8511,10 @@ msgstr "このコンピューターの Gateway を更新して再接続すると
 #: src/components/home-composer-dock.tsx
 msgid "Update Gateway to use computer references in this conversation."
 msgstr "この会話でコンピューターを参照するには Gateway を更新してください"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway while busy?"
+msgstr "実行中の作業がありますが Gateway を更新しますか？"
 
 #: src/components/agent-assignment-bar.tsx
 msgid "Update Herdr on the computer to 0.9.0 or newer, then restart the session, to assign a task to another assistant"
@@ -8239,6 +8568,28 @@ msgstr "フォルダを検索するには Gateway を更新してください。
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "開き直すと更新されます"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.targetVersion
+#: src/components/settings-server-admin.tsx
+msgid "Updating {0} to v{1}."
+msgstr "{0} を v{1} に更新中"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway…"
+msgstr "Gateway を更新中…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway… Waiting for it to come back online."
+msgstr "Gateway を更新しています… オンラインに戻るのを待っています"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating…"
+msgstr "更新中…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Upgrade Gateway on this computer to enable remote updates and restarts from the App."
+msgstr "アプリからのリモート更新と再起動を有効にするには、このコンピュータの Gateway をアップグレードしてください"
 
 #: src/components/attachment-strip.tsx
 msgid "upload failed"
@@ -8308,6 +8659,27 @@ msgstr "ユーザー名"
 msgid "Uses the theme's Home artwork in the position chosen by your Home layout. Themes without Home artwork show no illustration."
 msgstr "ホームレイアウトで指定された位置にテーマのホーム画像を表示します。ホーム画像のないテーマではイラストを表示しません"
 
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Up to date"
+msgstr "v{0} · 最新"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update available"
+msgstr "v{0} · 更新あり"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update check failed"
+msgstr "v{0} · 更新確認に失敗"
+
+#. placeholder {0}: updateStatus.currentVersion
+#. placeholder {1}: updateStatus.latestVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} → v{1} available"
+msgstr "v{0} → v{1} が利用可能"
+
 #. placeholder {0}: fontAxesSummary(axes)
 #: src/components/settings-font-sheet.tsx
 msgid "Variable · {0}"
@@ -8317,6 +8689,10 @@ msgstr "可変 · {0}"
 #: src/app/settings.tsx
 msgid "Version {version}{0}"
 msgstr "バージョン {version}{0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Version & updates"
+msgstr "バージョンと更新"
 
 #: src/components/settings-home-summary.tsx
 msgid "Via {name}"
@@ -8376,6 +8752,11 @@ msgstr "タスクを待機"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "ターンが終了してからモデルを選択してください"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Waiting for {0} to reconnect."
+msgstr "{0} の再接続を待っています"
 
 #: src/components/agent-tool-group-line.tsx
 msgid "Waiting for approval"

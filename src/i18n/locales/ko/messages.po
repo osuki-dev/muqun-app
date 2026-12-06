@@ -146,6 +146,28 @@ msgstr "{0}을(를) 업로드하지 못했습니다. 다시 시도하거나 제�
 msgid "{0} events, newest first"
 msgstr "이벤트 {0}개, 최신순"
 
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on the latest version."
+msgstr "{0}은(는) 이미 최신 버전입니다"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on v{1}."
+msgstr "{0}은(는) 이미 v{1}입니다"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: poll.meta.version
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online on v{1}."
+msgstr "{0}이(가) v{1}(으)로 다시 온라인 상태가 되었습니다"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online."
+msgstr "{0}이(가) 다시 온라인 상태가 되었습니다"
+
 #. placeholder {0}: failed.name
 #. placeholder {1}: uploadLimitMb(attachmentLimitBytes(failed))
 #: src/lib/attachments.ts
@@ -186,6 +208,12 @@ msgstr "{0}개 대기 중"
 #: src/components/agent-context-sheet.tsx
 msgid "{0} tokens the model last read"
 msgstr "모델이 마지막으로 읽은 토큰 {0}개"
+
+#. placeholder {0}: result.summary
+#. placeholder {1}: result.pushError
+#: src/components/changes-git-actions.tsx
+msgid "{0}, but push failed: {1}"
+msgstr "{0}, 하지만 푸시 실패: {1}"
 
 #. placeholder {0}: profile.kind
 #: src/components/new-task-sheet.tsx
@@ -495,6 +523,14 @@ msgstr "{slot}: {size}, 최대 {cap}px"
 msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}: 로드 안 됨, 최대 {cap}px"
 
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
+msgstr "{stagedCount, plural, other {파일 #개 스테이징됨}}"
+
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
+msgstr "{stagedCount, plural, other {파일 #개 스테이징됨}} · 스테이징된 항목만 커밋"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
@@ -605,6 +641,7 @@ msgid "About"
 msgstr "정보"
 
 #: src/components/settings-fleet-peers.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"
 msgstr "다른 컴퓨터의 작업 받기"
 
@@ -646,6 +683,10 @@ msgstr "작업"
 #: src/components/change-tree-rows.tsx
 msgid "Actions for {0}"
 msgstr "{0} 작업"
+
+#: src/components/settings-server-admin.tsx
+msgid "Active work: {activeTasks} task(s) · {activePtySessions} terminal session(s)"
+msgstr "진행 중인 작업: 작업 {activeTasks}개 · 터미널 세션 {activePtySessions}개"
 
 #: src/app/diagram-viewer.tsx
 msgid "Actual size"
@@ -756,6 +797,10 @@ msgstr "QR 코드를 테두리 안에 맞춰 주세요"
 msgid "All"
 msgstr "전체"
 
+#: src/components/changes-git-actions.tsx
+msgid "All changes will be committed"
+msgstr "모든 변경 사항이 커밋됩니다"
+
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "모든 명령"
@@ -815,6 +860,10 @@ msgstr "시스템 설정에서 마이크 접근을 허용하세요"
 #: src/components/agent-permission-card.tsx
 msgid "Allow once"
 msgstr "한 번 허용"
+
+#: src/components/settings-server-admin.tsx
+msgid "Allow other computers to delegate tasks to this Gateway."
+msgstr "다른 컴퓨터가 이 Gateway에 작업을 위임하도록 허용합니다"
 
 #: src/app/explore.tsx
 msgid "Allow the camera, or enter the address instead."
@@ -1183,6 +1232,10 @@ msgstr "브랜치 또는 커밋 (선택 사항)"
 msgid "Branch to start from"
 msgstr "시작점으로 삼을 브랜치"
 
+#: src/components/changes-git-actions.tsx
+msgid "Branches"
+msgstr "브랜치"
+
 #. placeholder {0}: server.label
 #: src/components/home-computer-deck.tsx
 msgid "Bring {0} to the front"
@@ -1248,6 +1301,7 @@ msgstr "카메라 접근 권한 필요"
 #: src/components/row-action-menu.tsx
 #: src/components/session-map.tsx
 #: src/components/settings-font-sheet.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/settings-storage.tsx
 #: src/components/settings-theme-sheet.tsx
@@ -1304,6 +1358,14 @@ msgstr "취소됨"
 msgid "Cannot reach {quietNames}"
 msgstr "{quietNames}에 연결할 수 없음"
 
+#: src/components/settings-server-admin.tsx
+msgid "Cannot restart Gateway"
+msgstr "Gateway를 다시 시작할 수 없습니다"
+
+#: src/components/settings-server-admin.tsx
+msgid "Cannot update Gateway"
+msgstr "Gateway를 업데이트할 수 없습니다"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Capabilities"
 msgstr "기능"
@@ -1356,6 +1418,10 @@ msgstr "다시 확인"
 msgid "Check device authentication settings and try again."
 msgstr "기기 인증 설정을 확인한 뒤 다시 시도하세요"
 
+#: src/components/settings-server-admin.tsx
+msgid "Check for Gateway updates"
+msgstr "Gateway 업데이트 확인"
+
 #: src/components/home-composer-dock.tsx
 #: src/components/task-row.tsx
 msgid "Check status"
@@ -1384,6 +1450,10 @@ msgstr "연결을 확인하고 다시 시도하세요"
 #: src/components/update-status-banner.tsx
 msgid "Checking download size…"
 msgstr "다운로드 크기 확인 중…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Checking Gateway status…"
+msgstr "Gateway 상태 확인 중…"
 
 #: src/components/settings-security.tsx
 msgid "Checking system authentication…"
@@ -1486,6 +1556,10 @@ msgstr "모두 지우기"
 #: src/components/settings-storage.tsx
 msgid "Clear cache"
 msgstr "캐시 비우기"
+
+#: src/components/changes-git-actions.tsx
+msgid "Clear commit message"
+msgstr "커밋 메시지 지우기"
 
 #: src/app/settings-voice.tsx
 msgid "Clear configuration"
@@ -1647,6 +1721,7 @@ msgid "Command mode"
 msgstr "명령 모드"
 
 #: src/components/agent-context-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Commit"
 msgstr "커밋"
@@ -1654,6 +1729,30 @@ msgstr "커밋"
 #: src/i18n/labels.ts
 msgid "Commit & push"
 msgstr "커밋 후 푸시"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit & Push"
+msgstr "커밋 후 푸시"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message"
+msgstr "커밋 메시지"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message (leave blank for AI)"
+msgstr "커밋 메시지 (비워 두면 AI가 작성)"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed and pushed"
+msgstr "커밋 및 푸시 완료"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed changes"
+msgstr "변경 사항 커밋됨"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committing…"
+msgstr "커밋 중…"
 
 #: src/components/settings-terminal.tsx
 msgid "Compact"
@@ -1705,6 +1804,7 @@ msgstr "완료 확인 안 됨"
 #: src/app/artifacts.tsx
 #: src/app/panels.tsx
 #: src/components/app-drawer.tsx
+#: src/components/asset-viewer.tsx
 #: src/components/home-composer-options.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
@@ -2056,6 +2156,7 @@ msgstr "대화형 도움말과 프로젝트에 대한 자유로운 질문"
 #: src/components/asset-viewer.tsx
 #: src/components/bounded-markdown.tsx
 #: src/components/guide-command.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/task-row.tsx
 #: src/components/tool-call-detail-sheet.tsx
@@ -2124,6 +2225,10 @@ msgstr "설치 명령어 복사"
 #: src/components/ssh-host-form.tsx
 msgid "Copy the public key"
 msgstr "공개 키를 복사"
+
+#: src/components/settings-server-admin.tsx
+msgid "Copy upgrade command"
+msgstr "업그레이드 명령 복사"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Copying…"
@@ -2549,6 +2654,10 @@ msgstr "단축 명령을 보내지 못했습니다"
 msgid "Could not send. Tap to retry"
 msgstr "보내지 못했습니다. 탭하여 다시 시도"
 
+#: src/components/changes-sheet.tsx
+msgid "Could not stage {name}"
+msgstr "{name}을(를) 스테이징하지 못했습니다"
+
 #: src/components/agent-workbench.tsx
 msgid "Could not stage the rollback"
 msgstr "롤백을 준비할 수 없습니다"
@@ -2595,6 +2704,14 @@ msgstr "실행 취소하지 못했습니다"
 #: src/components/settings-servers.tsx
 msgid "Could not unpair computer"
 msgstr "컴퓨터 페어링을 해제하지 못했습니다"
+
+#: src/components/changes-sheet.tsx
+msgid "Could not unstage {name}"
+msgstr "{name}의 스테이징을 해제하지 못했습니다"
+
+#: src/components/settings-server-admin.tsx
+msgid "Could not update delegation setting"
+msgstr "위임 설정을 업데이트하지 못했습니다"
 
 #: src/components/session-map.tsx
 msgid "Could not update the session."
@@ -2776,6 +2893,10 @@ msgstr "사용자가 거부함"
 msgid "Deny"
 msgstr "거부"
 
+#: src/components/changes-git-actions.tsx
+msgid "Detached {headShort}"
+msgstr "분리됨 {headShort}"
+
 #: src/components/changes-sheet.tsx
 msgid "detached at {head}"
 msgstr "{head}에서 분리됨"
@@ -2843,6 +2964,10 @@ msgstr "연결이 끊겼습니다"
 #: src/components/task-row.tsx
 msgid "Dismiss"
 msgstr "닫기"
+
+#: src/components/changes-git-actions.tsx
+msgid "Dismiss error"
+msgstr "오류 닫기"
 
 #: src/components/approval-banner.tsx
 msgid "Dismiss the approval error"
@@ -3131,9 +3256,17 @@ msgstr "익숙한 컴퓨터 카드와 빠른 작업"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "코드베이스 탐색에 특화된 빠른 에이전트"
 
+#: src/components/changes-git-actions.tsx
+msgid "Fetch"
+msgstr "페치"
+
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "웹 페이지 가져오기"
+
+#: src/components/changes-git-actions.tsx
+msgid "Fetched updates"
+msgstr "업데이트를 가져왔습니다"
 
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
@@ -3306,8 +3439,13 @@ msgid "Gallery"
 msgstr "갤러리"
 
 #: src/app/explore.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway"
 msgstr "Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway did not come back online in time. Check the computer and retry."
+msgstr "Gateway가 시간 내에 다시 온라인 상태가 되지 않았습니다. 컴퓨터를 확인한 뒤 다시 시도하세요"
 
 #: src/lib/network-error.ts
 msgid "Gateway did not respond in time."
@@ -3317,6 +3455,10 @@ msgstr "Gateway가 제때 응답하지 않았습니다"
 msgid "Gateway is temporarily unavailable."
 msgstr "Gateway를 일시적으로 사용할 수 없습니다"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway is up to date"
+msgstr "Gateway가 최신 상태입니다"
+
 #: src/components/settings-alerts.tsx
 msgid "Gateway notifications"
 msgstr "Gateway 알림"
@@ -3325,13 +3467,30 @@ msgstr "Gateway 알림"
 msgid "Gateway port on that host"
 msgstr "그 호스트의 Gateway 포트"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway restart failed"
+msgstr "Gateway 재시작 실패"
+
 #: src/components/pane-history-sheet.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway restarted"
 msgstr "Gateway 재시작"
 
 #: src/i18n/labels.ts
 msgid "Gateway starts or joins DeepSeek Harness on the computer (default http://127.0.0.1:3080, override deepseek.endpoint)."
 msgstr "Gateway가 컴퓨터에서 DeepSeek Harness를 시작하거나 연결합니다 (기본 http://127.0.0.1:3080, deepseek.endpoint로 재정의)"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway status"
+msgstr "Gateway 상태"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway update failed"
+msgstr "Gateway 업데이트 실패"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway updated"
+msgstr "Gateway 업데이트됨"
 
 #: src/lib/notifications.ts
 msgid "Gateway updates"
@@ -3346,6 +3505,10 @@ msgstr "Gateway URL"
 #: src/components/settings-servers.tsx
 msgid "Gateway URL is not valid."
 msgstr "Gateway URL이 올바르지 않습니다"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway v{displayedVersion}"
+msgstr "Gateway v{displayedVersion}"
 
 #: src/components/settings-server-capabilities.tsx
 msgid "gateway v{gatewayVersion}"
@@ -3367,6 +3530,7 @@ msgstr "복잡한 작업 연구를 위한 범용 에이전트"
 msgid "Generate an Ed25519 key"
 msgstr "Ed25519 키 생성"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/ssh-host-form.tsx
 msgid "Generating…"
 msgstr "생성 중…"
@@ -3378,6 +3542,10 @@ msgstr "시작하기"
 #: src/components/git-diff-view.tsx
 msgid "Git"
 msgstr "Git"
+
+#: src/components/changes-git-actions.tsx
+msgid "Git action failed"
+msgstr "Git 작업 실패"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Git snapshot"
@@ -3550,6 +3718,7 @@ msgstr "문제가 계속되면 앱을 다시 시작하거나 앱 설치 상태�
 #: src/components/agent-tool-card.tsx
 #: src/components/attachment-image.tsx
 #: src/components/gateway-image-thumbnail.tsx
+#: src/components/inline-file-link.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Image"
 msgstr "이미지"
@@ -3918,6 +4087,11 @@ msgstr "라이트"
 msgid "Limit reached"
 msgstr "한도에 도달함"
 
+#. placeholder {0}: asset.line
+#: src/components/asset-viewer.tsx
+msgid "Line {0}"
+msgstr "{0}행"
+
 #: src/components/computer-map/screen.tsx
 msgid "Lines: this app. Dashed arrows: last reported computer links."
 msgstr "선: 이 앱. 점선 화살표: 마지막으로 보고된 컴퓨터 간 연결"
@@ -4034,6 +4208,10 @@ msgstr "길게 눌러 전체 화면으로 열기"
 #: src/components/simfarm-preview.tsx
 msgid "Look again"
 msgstr "다시 찾기"
+
+#: src/components/file-computer-picker.tsx
+msgid "Look on other computers"
+msgstr "다른 컴퓨터에서 찾기"
 
 #: src/components/simfarm-preview.tsx
 msgid "Looking"
@@ -4758,6 +4936,10 @@ msgstr "백그라운드에서 실행 중인 것이 없습니다. 도구 카드�
 msgid "Nothing staged"
 msgstr "준비된 것이 없습니다"
 
+#: src/components/changes-git-actions.tsx
+msgid "Nothing staged · will stage all"
+msgstr "스테이징 없음 · 모두 스테이징 후 커밋"
+
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
 msgstr "아직 표시할 내용이 없습니다"
@@ -5377,6 +5559,7 @@ msgstr "이스케이프를 눌러 이 요청 닫기"
 
 #: src/components/asset-viewer.tsx
 #: src/components/custom-theme-preview.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Preview"
 msgstr "미리 보기"
 
@@ -5485,9 +5668,38 @@ msgstr "페어링된 컴퓨터와 터미널 세션을 보호합니다"
 msgid "Public key copied"
 msgstr "공개 키를 복사했습니다"
 
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Pull"
 msgstr "풀"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pull ↓{behind}"
+msgstr "풀 ↓{behind}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pulled changes"
+msgstr "변경 사항을 풀했습니다"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push"
+msgstr "푸시"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push ↑{ahead}"
+msgstr "푸시 ↑{ahead}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push failed"
+msgstr "푸시 실패"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushed changes"
+msgstr "변경 사항을 푸시했습니다"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushing…"
+msgstr "푸시 중…"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Quality rung"
@@ -5743,6 +5955,10 @@ msgstr "워크트리 새로고침"
 msgid "Refreshing history…"
 msgstr "기록 새로고침 중…"
 
+#: src/components/settings-server-admin.tsx
+msgid "Release channel"
+msgstr "릴리스 채널"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "남은 양 알 수 없음"
@@ -5898,9 +6114,38 @@ msgstr "확대/축소 초기화"
 msgid "Resets at {0}"
 msgstr "초기화: {0}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Restart anyway"
+msgstr "그래도 다시 시작"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway"
+msgstr "Gateway 다시 시작"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway on {0}"
+msgstr "{0}의 Gateway 다시 시작"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway while busy?"
+msgstr "작업 중인데 Gateway를 다시 시작할까요?"
+
 #: src/components/update-status-banner.tsx
 msgid "Restart Muqun to finish updating"
 msgstr "업데이트를 완료하려면 Muqun을 다시 시작하세요"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway…"
+msgstr "Gateway 다시 시작 중…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway… Waiting for it to come back online."
+msgstr "Gateway 다시 시작 중… 다시 온라인 상태가 되기를 기다리는 중입니다"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting…"
+msgstr "다시 시작 중…"
 
 #: src/components/settings-theme-sheet.tsx
 msgid "Restore default"
@@ -5936,11 +6181,17 @@ msgstr "재개"
 #: src/components/home-composer-dock.tsx
 #: src/components/pane-history-sheet.tsx
 #: src/components/server-terminal-workspace.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/terminal-boundary.tsx
 #: src/components/update-status-banner.tsx
 #: src/hooks/use-home-commands.ts
 msgid "Retry"
 msgstr "재시도"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Retry checking {0}"
+msgstr "{0} 다시 확인"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Retry connection"
@@ -6786,14 +7037,26 @@ msgstr "SSH 호스트"
 msgid "SSH tunnel through {host} is down"
 msgstr "{host}을(를) 통한 SSH 터널이 끊어졌습니다"
 
+#: src/components/settings-server-admin.tsx
+msgid "Stable"
+msgstr "안정판"
+
 #: src/components/settings-appearance.tsx
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Stage"
 msgstr "스테이지"
 
+#: src/components/changes-git-actions.tsx
+msgid "Stage all"
+msgstr "모두 스테이징"
+
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage diagnostics"
 msgstr "스테이지 진단"
+
+#: src/components/change-tree-rows.tsx
+msgid "Stage file"
+msgstr "파일 스테이징"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage log copied"
@@ -6905,10 +7168,26 @@ msgstr "{agent} 시작 중…"
 msgid "Starting {name}"
 msgstr "{name} 시작 중"
 
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway restart…"
+msgstr "Gateway 재시작을 시작하는 중…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway update…"
+msgstr "Gateway 업데이트를 시작하는 중…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting restart…"
+msgstr "재시작 시작 중…"
+
 #: src/app/explore.tsx
 #: src/components/pairing-camera.tsx
 msgid "Starting the camera"
 msgstr "카메라를 시작하는 중"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting update…"
+msgstr "업데이트 시작 중…"
 
 #: src/components/new-task-sheet.tsx
 #: src/components/simfarm-stage.tsx
@@ -7052,6 +7331,10 @@ msgstr "자동 전환"
 msgid "Switch between open files"
 msgstr "열려 있는 파일 전환"
 
+#: src/components/changes-git-actions.tsx
+msgid "Switch branch: {branchLabel}"
+msgstr "브랜치 전환: {branchLabel}"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Switch language model"
@@ -7088,6 +7371,10 @@ msgstr "대화 보기로 전환"
 #: src/i18n/labels.ts
 msgid "Switch to the terminal view"
 msgstr "터미널 보기로 전환"
+
+#: src/components/changes-git-actions.tsx
+msgid "Switched branch"
+msgstr "브랜치 전환됨"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Switches {agentName} itself into {native}. Only this session."
@@ -7363,6 +7650,7 @@ msgstr "카메라가 시작되지 않았습니다"
 msgid "The camera reported an error."
 msgstr "카메라에서 오류가 보고되었습니다"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 msgid "The computer could not be reached."
 msgstr "컴퓨터에 연결할 수 없었습니다"
@@ -7410,6 +7698,10 @@ msgstr "파일 목록이 변경되었습니다. 새로고침하여 계속 탐색
 #: src/components/settings-font-sheet.tsx
 msgid "The font file is missing. Add it again."
 msgstr "글꼴 파일이 없습니다. 다시 추가하세요"
+
+#: src/components/changes-git-actions.tsx
+msgid "The Git command did not complete."
+msgstr "Git 명령이 완료되지 않았습니다"
 
 #: src/components/agent-worktree-sheet.tsx
 msgid "The host made a worktree but did not say where."
@@ -7708,6 +8000,10 @@ msgstr "이 파일은 TrueType이나 OpenType 글꼴이 아닙니다"
 msgid "This file is not among the session artifacts."
 msgstr "이 파일은 세션 산출물에 없습니다"
 
+#: src/components/file-computer-picker.tsx
+msgid "This file is on more than one computer."
+msgstr "이 파일이 여러 컴퓨터에 있습니다"
+
 #: src/components/settings-font-sheet.tsx
 msgid "This file is too large."
 msgstr "이 파일은 너무 큽니다"
@@ -7719,6 +8015,14 @@ msgstr "이 글꼴을 읽을 수 없습니다"
 #: src/lib/network-error.ts
 msgid "This Gateway does not answer to that address."
 msgstr "이 Gateway는 그 주소에 응답하지 않습니다"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Restarting now will interrupt active work."
+msgstr "이 Gateway에 진행 중인 작업 {tasks}개와 열린 터미널 세션 {terminals}개가 있습니다. 지금 다시 시작하면 진행 중인 작업이 중단됩니다"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Updating now will interrupt active work while it restarts."
+msgstr "이 Gateway에 진행 중인 작업 {tasks}개와 열린 터미널 세션 {terminals}개가 있습니다. 지금 업데이트하면 다시 시작하는 동안 작업이 중단됩니다"
 
 #: src/components/pane-history-sheet.tsx
 msgid "This Gateway no longer offers saved segments. The pages already read are kept here."
@@ -8129,6 +8433,14 @@ msgstr "해제하는 중…"
 msgid "Unreachable"
 msgstr "연결할 수 없음"
 
+#: src/components/changes-git-actions.tsx
+msgid "Unstage all"
+msgstr "모두 스테이징 해제"
+
+#: src/components/change-tree-rows.tsx
+msgid "Unstage file"
+msgstr "파일 스테이징 해제"
+
 #: src/components/diff-rows.tsx
 msgid "Unstaged"
 msgstr "스테이징 안 됨"
@@ -8170,9 +8482,22 @@ msgstr "위쪽 화살표"
 msgid "Update"
 msgstr "업데이트"
 
+#: src/components/settings-server-admin.tsx
+msgid "Update anyway"
+msgstr "그래도 업데이트"
+
 #: src/components/update-status-banner.tsx
 msgid "Update download failed. Try again."
 msgstr "업데이트 다운로드에 실패했습니다. 다시 시도하세요"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway"
+msgstr "Gateway 업데이트"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway on {0}"
+msgstr "{0}의 Gateway 업데이트"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Update Gateway on this computer first."
@@ -8186,6 +8511,10 @@ msgstr "이 컴퓨터의 Gateway를 업데이트하고 다시 연결하면 홈�
 #: src/components/home-composer-dock.tsx
 msgid "Update Gateway to use computer references in this conversation."
 msgstr "이 대화에서 컴퓨터를 참조하려면 Gateway를 업데이트하세요"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway while busy?"
+msgstr "작업 중인데 Gateway를 업데이트할까요?"
 
 #: src/components/agent-assignment-bar.tsx
 msgid "Update Herdr on the computer to 0.9.0 or newer, then restart the session, to assign a task to another assistant"
@@ -8239,6 +8568,28 @@ msgstr "폴더를 검색하려면 Gateway를 업데이트하세요. 프로젝트
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "다시 열면 업데이트됩니다"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.targetVersion
+#: src/components/settings-server-admin.tsx
+msgid "Updating {0} to v{1}."
+msgstr "{0}을(를) v{1}(으)로 업데이트 중"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway…"
+msgstr "Gateway 업데이트 중…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway… Waiting for it to come back online."
+msgstr "Gateway 업데이트 중… 다시 온라인 상태가 되기를 기다리는 중입니다"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating…"
+msgstr "업데이트 중…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Upgrade Gateway on this computer to enable remote updates and restarts from the App."
+msgstr "앱에서 원격 업데이트 및 재시작을 사용하려면 이 컴퓨터의 Gateway를 업그레이드하세요"
 
 #: src/components/attachment-strip.tsx
 msgid "upload failed"
@@ -8308,6 +8659,27 @@ msgstr "사용자 이름"
 msgid "Uses the theme's Home artwork in the position chosen by your Home layout. Themes without Home artwork show no illustration."
 msgstr "홈 레이아웃에서 지정한 위치에 테마의 홈 이미지를 표시합니다. 홈 이미지가 없는 테마에서는 일러스트를 표시하지 않습니다"
 
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Up to date"
+msgstr "v{0} · 최신 상태"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update available"
+msgstr "v{0} · 업데이트 가능"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update check failed"
+msgstr "v{0} · 업데이트 확인 실패"
+
+#. placeholder {0}: updateStatus.currentVersion
+#. placeholder {1}: updateStatus.latestVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} → v{1} available"
+msgstr "v{0} → v{1} 사용 가능"
+
 #. placeholder {0}: fontAxesSummary(axes)
 #: src/components/settings-font-sheet.tsx
 msgid "Variable · {0}"
@@ -8317,6 +8689,10 @@ msgstr "가변 · {0}"
 #: src/app/settings.tsx
 msgid "Version {version}{0}"
 msgstr "버전 {version}{0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Version & updates"
+msgstr "버전 및 업데이트"
 
 #: src/components/settings-home-summary.tsx
 msgid "Via {name}"
@@ -8376,6 +8752,11 @@ msgstr "작업 기다리기"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "턴이 끝난 후 모델을 선택하세요"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Waiting for {0} to reconnect."
+msgstr "{0}의 재연결을 기다리는 중"
 
 #: src/components/agent-tool-group-line.tsx
 msgid "Waiting for approval"

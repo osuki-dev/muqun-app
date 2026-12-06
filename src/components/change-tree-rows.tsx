@@ -4,9 +4,9 @@ import Animated from 'react-native-reanimated';
 import { plural } from '@lingui/core/macro';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { FolderIcon, OpenFolderIcon, MoreIcon, DeleteIcon } from '@/icons';
+import { AddItemIcon, DeleteIcon, FolderIcon, MoreIcon, OpenFolderIcon, RemoveIcon } from '@/icons';
 
-import { AgentActionMenu } from '@/components/agent-action-menu';
+import { AgentActionMenu, type AgentActionMenuItem } from '@/components/agent-action-menu';
 import { useAppearanceProfile } from '@/components/appearance-profile-provider';
 import type { PaneChatColors } from '@/components/pane-chat-blocks';
 import { Text } from '@osuki-dev/ui';
@@ -45,7 +45,9 @@ export interface ChangeTreeHandlers {
   onMoreContext: (path: string) => void;
   /** Open a file's actions. Absent when there are none to offer. */
   onFileActions?: (path: string) => void;
-  onDiscard: (path: string) => void;
+  onDiscard?: (path: string) => void;
+  onStage?: (path: string) => void;
+  onUnstage?: (path: string) => void;
 }
 
 /** An `Animated.View` style that holds the row's visible part at the viewport. */
@@ -329,30 +331,55 @@ export const ChangeTreeActionsRowView = memo(function ChangeTreeActionsRowView({
   pinnedWidth,
   pinned,
   onDiscard,
+  onStage,
+  onUnstage,
 }: {
   row: ChangeTreeActionsRow;
   width: number;
   pinnedWidth: number;
   pinned: Pinned;
-  onDiscard: (path: string) => void;
+  onDiscard?: (path: string) => void;
+  onStage?: (path: string) => void;
+  onUnstage?: (path: string) => void;
 }) {
   const { t } = useLingui();
+  const items: AgentActionMenuItem[] = [];
+  if (onStage && (row.unstaged !== false || !row.staged)) {
+    items.push({
+      id: 'stage',
+      label: t`Stage file`,
+      Icon: AddItemIcon,
+      onPress: () => onStage(row.path),
+      testID: 'agent-changes-stage',
+    });
+  }
+  if (onUnstage && row.staged) {
+    items.push({
+      id: 'unstage',
+      label: t`Unstage file`,
+      Icon: RemoveIcon,
+      onPress: () => onUnstage(row.path),
+      testID: 'agent-changes-unstage',
+    });
+  }
+  if (onDiscard) {
+    items.push({
+      id: 'discard',
+      label: t`Discard changes`,
+      Icon: DeleteIcon,
+      tone: 'danger',
+      onPress: () => onDiscard(row.path),
+      testID: 'agent-changes-discard',
+    });
+  }
+  if (items.length === 0) return null;
   return (
     <View style={{ width }}>
       <Animated.View style={[pinned, { width: pinnedWidth }]}>
         <AgentActionMenu
           testID={`agent-changes-actions-${row.path}`}
           surface="ground"
-          items={[
-            {
-              id: 'discard',
-              label: t`Discard changes`,
-              Icon: DeleteIcon,
-              tone: 'danger',
-              onPress: () => onDiscard(row.path),
-              testID: 'agent-changes-discard',
-            },
-          ]}
+          items={items}
         />
       </Animated.View>
     </View>

@@ -146,6 +146,28 @@ msgstr "{0} n'a pas été envoyé. Réessayez ou retirez-le pour envoyer"
 msgid "{0} events, newest first"
 msgstr "{0} événements, les plus récents d’abord"
 
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on the latest version."
+msgstr "{0} est déjà sur la dernière version"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on v{1}."
+msgstr "{0} est déjà en v{1}"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: poll.meta.version
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online on v{1}."
+msgstr "{0} est de nouveau en ligne en v{1}"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online."
+msgstr "{0} est de nouveau en ligne"
+
 #. placeholder {0}: failed.name
 #. placeholder {1}: uploadLimitMb(attachmentLimitBytes(failed))
 #: src/lib/attachments.ts
@@ -186,6 +208,12 @@ msgstr "{0} en file d'attente"
 #: src/components/agent-context-sheet.tsx
 msgid "{0} tokens the model last read"
 msgstr "{0} tokens lus par le modèle la dernière fois"
+
+#. placeholder {0}: result.summary
+#. placeholder {1}: result.pushError
+#: src/components/changes-git-actions.tsx
+msgid "{0}, but push failed: {1}"
+msgstr "{0}, mais le push a échoué : {1}"
 
 #. placeholder {0}: profile.kind
 #: src/components/new-task-sheet.tsx
@@ -495,6 +523,14 @@ msgstr "{slot} : {size}, plafonné à {cap} px"
 msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot} : non chargé, plafonné à {cap} px"
 
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
+msgstr "{stagedCount, plural, one {# fichier indexé} other {# fichiers indexés}}"
+
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
+msgstr "{stagedCount, plural, one {# fichier indexé} other {# fichiers indexés}} · ne valide que l’index"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
@@ -605,6 +641,7 @@ msgid "About"
 msgstr "À propos"
 
 #: src/components/settings-fleet-peers.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"
 msgstr "Accepter le travail des autres ordinateurs"
 
@@ -646,6 +683,10 @@ msgstr "Actions"
 #: src/components/change-tree-rows.tsx
 msgid "Actions for {0}"
 msgstr "Actions pour {0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Active work: {activeTasks} task(s) · {activePtySessions} terminal session(s)"
+msgstr "Travail actif : {activeTasks} tâche(s) · {activePtySessions} session(s) de terminal"
 
 #: src/app/diagram-viewer.tsx
 msgid "Actual size"
@@ -756,6 +797,10 @@ msgstr "Alignez le QR code dans le cadre"
 msgid "All"
 msgstr "Tous"
 
+#: src/components/changes-git-actions.tsx
+msgid "All changes will be committed"
+msgstr "Toutes les modifications seront validées"
+
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "Toutes les commandes"
@@ -815,6 +860,10 @@ msgstr "Autorisez l’accès au microphone dans les réglages du système"
 #: src/components/agent-permission-card.tsx
 msgid "Allow once"
 msgstr "Autoriser une fois"
+
+#: src/components/settings-server-admin.tsx
+msgid "Allow other computers to delegate tasks to this Gateway."
+msgstr "Autoriser d’autres ordinateurs à déléguer des tâches à ce Gateway"
 
 #: src/app/explore.tsx
 msgid "Allow the camera, or enter the address instead."
@@ -1183,6 +1232,10 @@ msgstr "Branche ou commit (facultatif)"
 msgid "Branch to start from"
 msgstr "Branche à partir de laquelle commencer"
 
+#: src/components/changes-git-actions.tsx
+msgid "Branches"
+msgstr "Branches"
+
 #. placeholder {0}: server.label
 #: src/components/home-computer-deck.tsx
 msgid "Bring {0} to the front"
@@ -1248,6 +1301,7 @@ msgstr "Accès à la caméra requis"
 #: src/components/row-action-menu.tsx
 #: src/components/session-map.tsx
 #: src/components/settings-font-sheet.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/settings-storage.tsx
 #: src/components/settings-theme-sheet.tsx
@@ -1304,6 +1358,14 @@ msgstr "Annulée"
 msgid "Cannot reach {quietNames}"
 msgstr "Impossible de joindre {quietNames}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Cannot restart Gateway"
+msgstr "Impossible de redémarrer le Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Cannot update Gateway"
+msgstr "Impossible de mettre à jour le Gateway"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Capabilities"
 msgstr "Capacités"
@@ -1356,6 +1418,10 @@ msgstr "Vérifier à nouveau"
 msgid "Check device authentication settings and try again."
 msgstr "Vérifiez les paramètres d’authentification de l’appareil, puis réessayez"
 
+#: src/components/settings-server-admin.tsx
+msgid "Check for Gateway updates"
+msgstr "Rechercher les mises à jour du Gateway"
+
 #: src/components/home-composer-dock.tsx
 #: src/components/task-row.tsx
 msgid "Check status"
@@ -1384,6 +1450,10 @@ msgstr "Vérifiez votre connexion et réessayez"
 #: src/components/update-status-banner.tsx
 msgid "Checking download size…"
 msgstr "Vérification de la taille…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Checking Gateway status…"
+msgstr "Vérification de l’état du Gateway…"
 
 #: src/components/settings-security.tsx
 msgid "Checking system authentication…"
@@ -1486,6 +1556,10 @@ msgstr "Tout effacer"
 #: src/components/settings-storage.tsx
 msgid "Clear cache"
 msgstr "Vider le cache"
+
+#: src/components/changes-git-actions.tsx
+msgid "Clear commit message"
+msgstr "Effacer le message de commit"
 
 #: src/app/settings-voice.tsx
 msgid "Clear configuration"
@@ -1647,6 +1721,7 @@ msgid "Command mode"
 msgstr "Mode commande"
 
 #: src/components/agent-context-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Commit"
 msgstr "Commit"
@@ -1654,6 +1729,30 @@ msgstr "Commit"
 #: src/i18n/labels.ts
 msgid "Commit & push"
 msgstr "Commit et push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit & Push"
+msgstr "Commit et push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message"
+msgstr "Message de commit"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message (leave blank for AI)"
+msgstr "Message de commit (laisser vide pour l’IA)"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed and pushed"
+msgstr "Validé et poussé"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed changes"
+msgstr "Modifications validées"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committing…"
+msgstr "Validation en cours…"
 
 #: src/components/settings-terminal.tsx
 msgid "Compact"
@@ -1705,6 +1804,7 @@ msgstr "Fin non confirmée"
 #: src/app/artifacts.tsx
 #: src/app/panels.tsx
 #: src/components/app-drawer.tsx
+#: src/components/asset-viewer.tsx
 #: src/components/home-composer-options.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
@@ -2056,6 +2156,7 @@ msgstr "Aide conversationnelle et questions ouvertes sur le projet"
 #: src/components/asset-viewer.tsx
 #: src/components/bounded-markdown.tsx
 #: src/components/guide-command.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/task-row.tsx
 #: src/components/tool-call-detail-sheet.tsx
@@ -2124,6 +2225,10 @@ msgstr "Copier la commande d'installation"
 #: src/components/ssh-host-form.tsx
 msgid "Copy the public key"
 msgstr "Copier la clé publique"
+
+#: src/components/settings-server-admin.tsx
+msgid "Copy upgrade command"
+msgstr "Copier la commande de mise à niveau"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Copying…"
@@ -2549,6 +2654,10 @@ msgstr "Impossible d’envoyer le raccourci"
 msgid "Could not send. Tap to retry"
 msgstr "Envoi impossible. Touchez pour réessayer"
 
+#: src/components/changes-sheet.tsx
+msgid "Could not stage {name}"
+msgstr "Impossible d’indexer {name}"
+
 #: src/components/agent-workbench.tsx
 msgid "Could not stage the rollback"
 msgstr "Impossible de préparer le retour en arrière"
@@ -2595,6 +2704,14 @@ msgstr "Impossible d'annuler"
 #: src/components/settings-servers.tsx
 msgid "Could not unpair computer"
 msgstr "Impossible de dissocier l’ordinateur"
+
+#: src/components/changes-sheet.tsx
+msgid "Could not unstage {name}"
+msgstr "Impossible de désindexer {name}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Could not update delegation setting"
+msgstr "Impossible de mettre à jour le réglage de délégation"
 
 #: src/components/session-map.tsx
 msgid "Could not update the session."
@@ -2776,6 +2893,10 @@ msgstr "Refusé par toi"
 msgid "Deny"
 msgstr "Refuser"
 
+#: src/components/changes-git-actions.tsx
+msgid "Detached {headShort}"
+msgstr "Détaché {headShort}"
+
 #: src/components/changes-sheet.tsx
 msgid "detached at {head}"
 msgstr "détaché sur {head}"
@@ -2843,6 +2964,10 @@ msgstr "Déconnecté"
 #: src/components/task-row.tsx
 msgid "Dismiss"
 msgstr "Fermer"
+
+#: src/components/changes-git-actions.tsx
+msgid "Dismiss error"
+msgstr "Fermer l’erreur"
 
 #: src/components/approval-banner.tsx
 msgid "Dismiss the approval error"
@@ -3131,9 +3256,17 @@ msgstr "Cartes d’ordinateurs familières et actions rapides"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "Agent rapide spécialisé dans l'exploration de code"
 
+#: src/components/changes-git-actions.tsx
+msgid "Fetch"
+msgstr "Fetch"
+
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "Récupérer une page web"
+
+#: src/components/changes-git-actions.tsx
+msgid "Fetched updates"
+msgstr "Mises à jour récupérées"
 
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
@@ -3306,8 +3439,13 @@ msgid "Gallery"
 msgstr "Galerie"
 
 #: src/app/explore.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway"
 msgstr "Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway did not come back online in time. Check the computer and retry."
+msgstr "Le Gateway n’est pas revenu en ligne à temps. Vérifiez l’ordinateur et réessayez"
 
 #: src/lib/network-error.ts
 msgid "Gateway did not respond in time."
@@ -3317,6 +3455,10 @@ msgstr "Le Gateway n’a pas répondu à temps"
 msgid "Gateway is temporarily unavailable."
 msgstr "Le Gateway est temporairement indisponible"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway is up to date"
+msgstr "Le Gateway est à jour"
+
 #: src/components/settings-alerts.tsx
 msgid "Gateway notifications"
 msgstr "Notifications du Gateway"
@@ -3325,13 +3467,30 @@ msgstr "Notifications du Gateway"
 msgid "Gateway port on that host"
 msgstr "Port du gateway sur cet hôte"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway restart failed"
+msgstr "Échec du redémarrage du Gateway"
+
 #: src/components/pane-history-sheet.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway restarted"
 msgstr "Gateway redémarré"
 
 #: src/i18n/labels.ts
 msgid "Gateway starts or joins DeepSeek Harness on the computer (default http://127.0.0.1:3080, override deepseek.endpoint)."
 msgstr "Le Gateway démarre ou rejoint DeepSeek Harness sur l’ordinateur (par défaut http://127.0.0.1:3080, remplaçable via deepseek.endpoint)"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway status"
+msgstr "État du Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway update failed"
+msgstr "Échec de la mise à jour du Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway updated"
+msgstr "Gateway mis à jour"
 
 #: src/lib/notifications.ts
 msgid "Gateway updates"
@@ -3346,6 +3505,10 @@ msgstr "URL du Gateway"
 #: src/components/settings-servers.tsx
 msgid "Gateway URL is not valid."
 msgstr "L’URL du Gateway n’est pas valide"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway v{displayedVersion}"
+msgstr "Gateway v{displayedVersion}"
 
 #: src/components/settings-server-capabilities.tsx
 msgid "gateway v{gatewayVersion}"
@@ -3367,6 +3530,7 @@ msgstr "Agent polyvalent pour tâches complexes"
 msgid "Generate an Ed25519 key"
 msgstr "Générer une clé Ed25519"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/ssh-host-form.tsx
 msgid "Generating…"
 msgstr "Génération…"
@@ -3378,6 +3542,10 @@ msgstr "Commencer"
 #: src/components/git-diff-view.tsx
 msgid "Git"
 msgstr "Git"
+
+#: src/components/changes-git-actions.tsx
+msgid "Git action failed"
+msgstr "Échec de l’action Git"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Git snapshot"
@@ -3550,6 +3718,7 @@ msgstr "Si le problème persiste, redémarre l’app ou vérifie son installatio
 #: src/components/agent-tool-card.tsx
 #: src/components/attachment-image.tsx
 #: src/components/gateway-image-thumbnail.tsx
+#: src/components/inline-file-link.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Image"
 msgstr "Image"
@@ -3918,6 +4087,11 @@ msgstr "Clair"
 msgid "Limit reached"
 msgstr "Limite atteinte"
 
+#. placeholder {0}: asset.line
+#: src/components/asset-viewer.tsx
+msgid "Line {0}"
+msgstr "Ligne {0}"
+
 #: src/components/computer-map/screen.tsx
 msgid "Lines: this app. Dashed arrows: last reported computer links."
 msgstr "Lignes : cette application. Flèches en pointillés : dernières liaisons signalées entre ordinateurs"
@@ -4034,6 +4208,10 @@ msgstr "Appui long pour l’ouvrir en entier"
 #: src/components/simfarm-preview.tsx
 msgid "Look again"
 msgstr "Chercher à nouveau"
+
+#: src/components/file-computer-picker.tsx
+msgid "Look on other computers"
+msgstr "Chercher sur d’autres ordinateurs"
 
 #: src/components/simfarm-preview.tsx
 msgid "Looking"
@@ -4758,6 +4936,10 @@ msgstr "Rien ne tourne en arrière-plan. Détachez une commande longue depuis sa
 msgid "Nothing staged"
 msgstr "Rien de préparé"
 
+#: src/components/changes-git-actions.tsx
+msgid "Nothing staged · will stage all"
+msgstr "Rien d’indexé · tout sera indexé"
+
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
 msgstr "Rien à afficher pour l’instant"
@@ -5377,6 +5559,7 @@ msgstr "Appuyer sur Échap pour ignorer cette demande"
 
 #: src/components/asset-viewer.tsx
 #: src/components/custom-theme-preview.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -5485,9 +5668,38 @@ msgstr "Protégez les ordinateurs appairés et les sessions de terminal"
 msgid "Public key copied"
 msgstr "Clé publique copiée"
 
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Pull"
 msgstr "Pull"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pull ↓{behind}"
+msgstr "Pull ↓{behind}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pulled changes"
+msgstr "Modifications tirées"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push"
+msgstr "Push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push ↑{ahead}"
+msgstr "Push ↑{ahead}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push failed"
+msgstr "Échec du push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushed changes"
+msgstr "Modifications poussées"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushing…"
+msgstr "Push en cours…"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Quality rung"
@@ -5743,6 +5955,10 @@ msgstr "Actualiser les worktrees"
 msgid "Refreshing history…"
 msgstr "Actualisation de l’historique…"
 
+#: src/components/settings-server-admin.tsx
+msgid "Release channel"
+msgstr "Canal de publication"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "Solde restant inconnu"
@@ -5898,9 +6114,38 @@ msgstr "Réinitialiser le zoom"
 msgid "Resets at {0}"
 msgstr "Réinitialisation le {0}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Restart anyway"
+msgstr "Redémarrer quand même"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway"
+msgstr "Redémarrer le Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway on {0}"
+msgstr "Redémarrer le Gateway sur {0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway while busy?"
+msgstr "Redémarrer le Gateway pendant qu’il travaille ?"
+
 #: src/components/update-status-banner.tsx
 msgid "Restart Muqun to finish updating"
 msgstr "Redémarrez Muqun pour terminer la mise à jour"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway…"
+msgstr "Redémarrage du Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway… Waiting for it to come back online."
+msgstr "Redémarrage du Gateway… En attente de sa remise en ligne"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting…"
+msgstr "Redémarrage…"
 
 #: src/components/settings-theme-sheet.tsx
 msgid "Restore default"
@@ -5936,11 +6181,17 @@ msgstr "Reprendre"
 #: src/components/home-composer-dock.tsx
 #: src/components/pane-history-sheet.tsx
 #: src/components/server-terminal-workspace.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/terminal-boundary.tsx
 #: src/components/update-status-banner.tsx
 #: src/hooks/use-home-commands.ts
 msgid "Retry"
 msgstr "Réessayer"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Retry checking {0}"
+msgstr "Revérifier {0}"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Retry connection"
@@ -6786,14 +7037,26 @@ msgstr "Hôtes SSH"
 msgid "SSH tunnel through {host} is down"
 msgstr "Le tunnel SSH via {host} est coupé"
 
+#: src/components/settings-server-admin.tsx
+msgid "Stable"
+msgstr "Stable"
+
 #: src/components/settings-appearance.tsx
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Stage"
 msgstr "Scène"
 
+#: src/components/changes-git-actions.tsx
+msgid "Stage all"
+msgstr "Tout indexer"
+
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage diagnostics"
 msgstr "Diagnostic de la Scène"
+
+#: src/components/change-tree-rows.tsx
+msgid "Stage file"
+msgstr "Indexer le fichier"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage log copied"
@@ -6905,10 +7168,26 @@ msgstr "Démarrage de {agent}…"
 msgid "Starting {name}"
 msgstr "Démarrage de {name}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway restart…"
+msgstr "Lancement du redémarrage du Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway update…"
+msgstr "Lancement de la mise à jour du Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting restart…"
+msgstr "Lancement du redémarrage…"
+
 #: src/app/explore.tsx
 #: src/components/pairing-camera.tsx
 msgid "Starting the camera"
 msgstr "Démarrage de la caméra"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting update…"
+msgstr "Lancement de la mise à jour…"
 
 #: src/components/new-task-sheet.tsx
 #: src/components/simfarm-stage.tsx
@@ -7052,6 +7331,10 @@ msgstr "Basculer automatiquement"
 msgid "Switch between open files"
 msgstr "Passer d'un fichier ouvert à l'autre"
 
+#: src/components/changes-git-actions.tsx
+msgid "Switch branch: {branchLabel}"
+msgstr "Changer de branche : {branchLabel}"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Switch language model"
@@ -7088,6 +7371,10 @@ msgstr "Basculer vers la vue conversation"
 #: src/i18n/labels.ts
 msgid "Switch to the terminal view"
 msgstr "Basculer vers la vue terminal"
+
+#: src/components/changes-git-actions.tsx
+msgid "Switched branch"
+msgstr "Branche changée"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Switches {agentName} itself into {native}. Only this session."
@@ -7363,6 +7650,7 @@ msgstr "La caméra n'a pas démarré"
 msgid "The camera reported an error."
 msgstr "La caméra a signalé une erreur"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 msgid "The computer could not be reached."
 msgstr "L’ordinateur n’a pas pu être joint"
@@ -7410,6 +7698,10 @@ msgstr "La liste des fichiers a changé. Actualisez-la pour continuer à la parc
 #: src/components/settings-font-sheet.tsx
 msgid "The font file is missing. Add it again."
 msgstr "Le fichier de police est introuvable. Ajoutez-le à nouveau"
+
+#: src/components/changes-git-actions.tsx
+msgid "The Git command did not complete."
+msgstr "La commande Git ne s’est pas terminée"
 
 #: src/components/agent-worktree-sheet.tsx
 msgid "The host made a worktree but did not say where."
@@ -7708,6 +8000,10 @@ msgstr "Ce fichier n'est pas une police TrueType ou OpenType"
 msgid "This file is not among the session artifacts."
 msgstr "Ce fichier ne fait pas partie des artefacts de la session"
 
+#: src/components/file-computer-picker.tsx
+msgid "This file is on more than one computer."
+msgstr "Ce fichier se trouve sur plusieurs ordinateurs"
+
 #: src/components/settings-font-sheet.tsx
 msgid "This file is too large."
 msgstr "Ce fichier est trop volumineux"
@@ -7719,6 +8015,14 @@ msgstr "Cette police n'a pas pu être lue"
 #: src/lib/network-error.ts
 msgid "This Gateway does not answer to that address."
 msgstr "Ce Gateway ne répond pas à cette adresse"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Restarting now will interrupt active work."
+msgstr "Ce Gateway a {tasks} tâche(s) active(s) et {terminals} session(s) de terminal ouverte(s). Redémarrer maintenant interrompra le travail en cours"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Updating now will interrupt active work while it restarts."
+msgstr "Ce Gateway a {tasks} tâche(s) active(s) et {terminals} session(s) de terminal ouverte(s). Mettre à jour maintenant interrompra le travail en cours pendant son redémarrage"
 
 #: src/components/pane-history-sheet.tsx
 msgid "This Gateway no longer offers saved segments. The pages already read are kept here."
@@ -8129,6 +8433,14 @@ msgstr "Dissociation…"
 msgid "Unreachable"
 msgstr "Injoignable"
 
+#: src/components/changes-git-actions.tsx
+msgid "Unstage all"
+msgstr "Tout désindexer"
+
+#: src/components/change-tree-rows.tsx
+msgid "Unstage file"
+msgstr "Désindexer le fichier"
+
 #: src/components/diff-rows.tsx
 msgid "Unstaged"
 msgstr "Non indexé"
@@ -8170,9 +8482,22 @@ msgstr "Flèche haut"
 msgid "Update"
 msgstr "Mettre à jour"
 
+#: src/components/settings-server-admin.tsx
+msgid "Update anyway"
+msgstr "Mettre à jour quand même"
+
 #: src/components/update-status-banner.tsx
 msgid "Update download failed. Try again."
 msgstr "Le téléchargement de la mise à jour a échoué. Réessayez"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway"
+msgstr "Mettre à jour le Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway on {0}"
+msgstr "Mettre à jour le Gateway sur {0}"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Update Gateway on this computer first."
@@ -8186,6 +8511,10 @@ msgstr "Mettez à jour Gateway sur cet ordinateur, puis reconnectez-vous pour po
 #: src/components/home-composer-dock.tsx
 msgid "Update Gateway to use computer references in this conversation."
 msgstr "Mettez Gateway à jour pour mentionner des ordinateurs dans cette conversation"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway while busy?"
+msgstr "Mettre à jour le Gateway pendant qu’il travaille ?"
 
 #: src/components/agent-assignment-bar.tsx
 msgid "Update Herdr on the computer to 0.9.0 or newer, then restart the session, to assign a task to another assistant"
@@ -8239,6 +8568,28 @@ msgstr "Mettez à jour Gateway pour rechercher des dossiers. Vous pouvez toujour
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "Mise à jour à la réouverture"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.targetVersion
+#: src/components/settings-server-admin.tsx
+msgid "Updating {0} to v{1}."
+msgstr "Mise à jour de {0} vers v{1}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway…"
+msgstr "Mise à jour du Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway… Waiting for it to come back online."
+msgstr "Mise à jour du Gateway… En attente de sa remise en ligne"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating…"
+msgstr "Mise à jour…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Upgrade Gateway on this computer to enable remote updates and restarts from the App."
+msgstr "Mettez à niveau le Gateway sur cet ordinateur pour activer les mises à jour et redémarrages à distance depuis l’app"
 
 #: src/components/attachment-strip.tsx
 msgid "upload failed"
@@ -8308,6 +8659,27 @@ msgstr "Nom d’utilisateur"
 msgid "Uses the theme's Home artwork in the position chosen by your Home layout. Themes without Home artwork show no illustration."
 msgstr "Affiche l’illustration d’accueil du thème à l’emplacement défini par la disposition de l’accueil. Les thèmes sans illustration d’accueil n’affichent aucune illustration"
 
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Up to date"
+msgstr "v{0} · À jour"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update available"
+msgstr "v{0} · Mise à jour disponible"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update check failed"
+msgstr "v{0} · Échec de la vérification"
+
+#. placeholder {0}: updateStatus.currentVersion
+#. placeholder {1}: updateStatus.latestVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} → v{1} available"
+msgstr "v{0} → v{1} disponible"
+
 #. placeholder {0}: fontAxesSummary(axes)
 #: src/components/settings-font-sheet.tsx
 msgid "Variable · {0}"
@@ -8317,6 +8689,10 @@ msgstr "Variable · {0}"
 #: src/app/settings.tsx
 msgid "Version {version}{0}"
 msgstr "Version {version}{0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Version & updates"
+msgstr "Version et mises à jour"
 
 #: src/components/settings-home-summary.tsx
 msgid "Via {name}"
@@ -8376,6 +8752,11 @@ msgstr "Attendre la tâche"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "Attendez la fin du tour avant de choisir un modèle"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Waiting for {0} to reconnect."
+msgstr "En attente de la reconnexion de {0}"
 
 #: src/components/agent-tool-group-line.tsx
 msgid "Waiting for approval"

@@ -146,6 +146,28 @@ msgstr "{0} 未能上傳。重試或移除後再傳送"
 msgid "{0} events, newest first"
 msgstr "{0} 個事件，最新的在前"
 
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on the latest version."
+msgstr "{0} 已是最新版本"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on v{1}."
+msgstr "{0} 已是 v{1}"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: poll.meta.version
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online on v{1}."
+msgstr "{0} 已於 v{1} 重新上線"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online."
+msgstr "{0} 已重新上線"
+
 #. placeholder {0}: failed.name
 #. placeholder {1}: uploadLimitMb(attachmentLimitBytes(failed))
 #: src/lib/attachments.ts
@@ -186,6 +208,12 @@ msgstr "{0} 則排隊中"
 #: src/components/agent-context-sheet.tsx
 msgid "{0} tokens the model last read"
 msgstr "模型上次讀取了 {0} 個 token"
+
+#. placeholder {0}: result.summary
+#. placeholder {1}: result.pushError
+#: src/components/changes-git-actions.tsx
+msgid "{0}, but push failed: {1}"
+msgstr "{0}，但推送失敗：{1}"
 
 #. placeholder {0}: profile.kind
 #: src/components/new-task-sheet.tsx
@@ -495,6 +523,14 @@ msgstr "{slot}：{size}，上限 {cap} px"
 msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}：未載入，上限 {cap} px"
 
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
+msgstr "{stagedCount, plural, other {已暫存 # 個檔案}}"
+
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
+msgstr "{stagedCount, plural, other {已暫存 # 個檔案}} · 僅提交已暫存變更"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
@@ -605,6 +641,7 @@ msgid "About"
 msgstr "關於"
 
 #: src/components/settings-fleet-peers.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"
 msgstr "接受其他電腦的任務"
 
@@ -646,6 +683,10 @@ msgstr "操作"
 #: src/components/change-tree-rows.tsx
 msgid "Actions for {0}"
 msgstr "{0} 的操作"
+
+#: src/components/settings-server-admin.tsx
+msgid "Active work: {activeTasks} task(s) · {activePtySessions} terminal session(s)"
+msgstr "進行中的工作：{activeTasks} 個任務 · {activePtySessions} 個終端機工作階段"
 
 #: src/app/diagram-viewer.tsx
 msgid "Actual size"
@@ -756,6 +797,10 @@ msgstr "將 QR code 對準框內"
 msgid "All"
 msgstr "全部"
 
+#: src/components/changes-git-actions.tsx
+msgid "All changes will be committed"
+msgstr "將提交所有變更"
+
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "全部指令"
@@ -815,6 +860,10 @@ msgstr "請在系統設定中允許存取麥克風"
 #: src/components/agent-permission-card.tsx
 msgid "Allow once"
 msgstr "允許一次"
+
+#: src/components/settings-server-admin.tsx
+msgid "Allow other computers to delegate tasks to this Gateway."
+msgstr "允許其他電腦將任務委派給此 Gateway"
 
 #: src/app/explore.tsx
 msgid "Allow the camera, or enter the address instead."
@@ -1183,6 +1232,10 @@ msgstr "分支或提交（選填）"
 msgid "Branch to start from"
 msgstr "作為起點的分支"
 
+#: src/components/changes-git-actions.tsx
+msgid "Branches"
+msgstr "分支"
+
 #. placeholder {0}: server.label
 #: src/components/home-computer-deck.tsx
 msgid "Bring {0} to the front"
@@ -1248,6 +1301,7 @@ msgstr "需要相機存取權"
 #: src/components/row-action-menu.tsx
 #: src/components/session-map.tsx
 #: src/components/settings-font-sheet.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/settings-storage.tsx
 #: src/components/settings-theme-sheet.tsx
@@ -1304,6 +1358,14 @@ msgstr "已取消"
 msgid "Cannot reach {quietNames}"
 msgstr "無法連線到 {quietNames}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Cannot restart Gateway"
+msgstr "無法重新啟動 Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Cannot update Gateway"
+msgstr "無法更新 Gateway"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Capabilities"
 msgstr "功能"
@@ -1356,6 +1418,10 @@ msgstr "重新檢查"
 msgid "Check device authentication settings and try again."
 msgstr "請檢查裝置的驗證設定後再試一次"
 
+#: src/components/settings-server-admin.tsx
+msgid "Check for Gateway updates"
+msgstr "檢查 Gateway 更新"
+
 #: src/components/home-composer-dock.tsx
 #: src/components/task-row.tsx
 msgid "Check status"
@@ -1384,6 +1450,10 @@ msgstr "請檢查網路連線後再試一次"
 #: src/components/update-status-banner.tsx
 msgid "Checking download size…"
 msgstr "正在檢查下載大小…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Checking Gateway status…"
+msgstr "正在檢查 Gateway 狀態…"
 
 #: src/components/settings-security.tsx
 msgid "Checking system authentication…"
@@ -1486,6 +1556,10 @@ msgstr "全部清除"
 #: src/components/settings-storage.tsx
 msgid "Clear cache"
 msgstr "清除快取"
+
+#: src/components/changes-git-actions.tsx
+msgid "Clear commit message"
+msgstr "清空提交訊息"
 
 #: src/app/settings-voice.tsx
 msgid "Clear configuration"
@@ -1647,6 +1721,7 @@ msgid "Command mode"
 msgstr "命令模式"
 
 #: src/components/agent-context-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Commit"
 msgstr "提交"
@@ -1654,6 +1729,30 @@ msgstr "提交"
 #: src/i18n/labels.ts
 msgid "Commit & push"
 msgstr "提交並推送"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit & Push"
+msgstr "提交並推送"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message"
+msgstr "提交訊息"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message (leave blank for AI)"
+msgstr "提交訊息（留空由 AI 產生）"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed and pushed"
+msgstr "已提交並推送"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed changes"
+msgstr "已提交變更"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committing…"
+msgstr "正在提交…"
 
 #: src/components/settings-terminal.tsx
 msgid "Compact"
@@ -1705,6 +1804,7 @@ msgstr "尚未確認完成"
 #: src/app/artifacts.tsx
 #: src/app/panels.tsx
 #: src/components/app-drawer.tsx
+#: src/components/asset-viewer.tsx
 #: src/components/home-composer-options.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
@@ -2056,6 +2156,7 @@ msgstr "對話式協助，以及關於專案的開放式問題"
 #: src/components/asset-viewer.tsx
 #: src/components/bounded-markdown.tsx
 #: src/components/guide-command.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/task-row.tsx
 #: src/components/tool-call-detail-sheet.tsx
@@ -2124,6 +2225,10 @@ msgstr "複製安裝指令"
 #: src/components/ssh-host-form.tsx
 msgid "Copy the public key"
 msgstr "複製公開金鑰"
+
+#: src/components/settings-server-admin.tsx
+msgid "Copy upgrade command"
+msgstr "複製升級指令"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Copying…"
@@ -2549,6 +2654,10 @@ msgstr "無法傳送快捷指令"
 msgid "Could not send. Tap to retry"
 msgstr "未能傳送。輕點重試"
 
+#: src/components/changes-sheet.tsx
+msgid "Could not stage {name}"
+msgstr "無法暫存 {name}"
+
 #: src/components/agent-workbench.tsx
 msgid "Could not stage the rollback"
 msgstr "無法準備回溯"
@@ -2595,6 +2704,14 @@ msgstr "無法復原"
 #: src/components/settings-servers.tsx
 msgid "Could not unpair computer"
 msgstr "無法解除電腦配對"
+
+#: src/components/changes-sheet.tsx
+msgid "Could not unstage {name}"
+msgstr "無法取消暫存 {name}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Could not update delegation setting"
+msgstr "無法更新委派設定"
 
 #: src/components/session-map.tsx
 msgid "Could not update the session."
@@ -2776,6 +2893,10 @@ msgstr "已被你拒絕"
 msgid "Deny"
 msgstr "拒絕"
 
+#: src/components/changes-git-actions.tsx
+msgid "Detached {headShort}"
+msgstr "分離 {headShort}"
+
 #: src/components/changes-sheet.tsx
 msgid "detached at {head}"
 msgstr "分離於 {head}"
@@ -2843,6 +2964,10 @@ msgstr "已中斷連線"
 #: src/components/task-row.tsx
 msgid "Dismiss"
 msgstr "關閉"
+
+#: src/components/changes-git-actions.tsx
+msgid "Dismiss error"
+msgstr "關閉錯誤"
 
 #: src/components/approval-banner.tsx
 msgid "Dismiss the approval error"
@@ -3131,9 +3256,17 @@ msgstr "熟悉的電腦卡片與快速操作"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "專用於探索程式碼庫的高速智慧體"
 
+#: src/components/changes-git-actions.tsx
+msgid "Fetch"
+msgstr "擷取"
+
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "擷取網頁"
+
+#: src/components/changes-git-actions.tsx
+msgid "Fetched updates"
+msgstr "已擷取遠端更新"
 
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
@@ -3306,8 +3439,13 @@ msgid "Gallery"
 msgstr "主題庫"
 
 #: src/app/explore.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway"
 msgstr "Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway did not come back online in time. Check the computer and retry."
+msgstr "Gateway 未能及時重新上線，請檢查電腦後重試"
 
 #: src/lib/network-error.ts
 msgid "Gateway did not respond in time."
@@ -3317,6 +3455,10 @@ msgstr "Gateway 未在時間內回應"
 msgid "Gateway is temporarily unavailable."
 msgstr "Gateway 暫時無法使用"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway is up to date"
+msgstr "Gateway 已是最新"
+
 #: src/components/settings-alerts.tsx
 msgid "Gateway notifications"
 msgstr "Gateway 通知"
@@ -3325,13 +3467,30 @@ msgstr "Gateway 通知"
 msgid "Gateway port on that host"
 msgstr "該主機上的 Gateway 連接埠"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway restart failed"
+msgstr "Gateway 重新啟動失敗"
+
 #: src/components/pane-history-sheet.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway restarted"
 msgstr "Gateway 已重新啟動"
 
 #: src/i18n/labels.ts
 msgid "Gateway starts or joins DeepSeek Harness on the computer (default http://127.0.0.1:3080, override deepseek.endpoint)."
 msgstr "Gateway 在電腦上啟動或接入 DeepSeek Harness（預設 http://127.0.0.1:3080，可用 deepseek.endpoint 覆寫）"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway status"
+msgstr "Gateway 狀態"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway update failed"
+msgstr "Gateway 更新失敗"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway updated"
+msgstr "Gateway 已更新"
 
 #: src/lib/notifications.ts
 msgid "Gateway updates"
@@ -3346,6 +3505,10 @@ msgstr "Gateway 網址"
 #: src/components/settings-servers.tsx
 msgid "Gateway URL is not valid."
 msgstr "Gateway 網址無效"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway v{displayedVersion}"
+msgstr "Gateway v{displayedVersion}"
 
 #: src/components/settings-server-capabilities.tsx
 msgid "gateway v{gatewayVersion}"
@@ -3367,6 +3530,7 @@ msgstr "用於研究複雜任務的通用智慧體"
 msgid "Generate an Ed25519 key"
 msgstr "產生 Ed25519 金鑰"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/ssh-host-form.tsx
 msgid "Generating…"
 msgstr "產生中…"
@@ -3378,6 +3542,10 @@ msgstr "開始使用"
 #: src/components/git-diff-view.tsx
 msgid "Git"
 msgstr "Git"
+
+#: src/components/changes-git-actions.tsx
+msgid "Git action failed"
+msgstr "Git 操作失敗"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Git snapshot"
@@ -3550,6 +3718,7 @@ msgstr "如果問題仍然存在，請重新啟動 App 或檢查 App 安裝"
 #: src/components/agent-tool-card.tsx
 #: src/components/attachment-image.tsx
 #: src/components/gateway-image-thumbnail.tsx
+#: src/components/inline-file-link.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Image"
 msgstr "圖片"
@@ -3918,6 +4087,11 @@ msgstr "淺色"
 msgid "Limit reached"
 msgstr "已達上限"
 
+#. placeholder {0}: asset.line
+#: src/components/asset-viewer.tsx
+msgid "Line {0}"
+msgstr "第 {0} 行"
+
 #: src/components/computer-map/screen.tsx
 msgid "Lines: this app. Dashed arrows: last reported computer links."
 msgstr "連線：此應用程式。虛線箭頭：上次回報的電腦間連線"
@@ -4034,6 +4208,10 @@ msgstr "長按以完整開啟"
 #: src/components/simfarm-preview.tsx
 msgid "Look again"
 msgstr "重新尋找"
+
+#: src/components/file-computer-picker.tsx
+msgid "Look on other computers"
+msgstr "在其他電腦上尋找"
 
 #: src/components/simfarm-preview.tsx
 msgid "Looking"
@@ -4758,6 +4936,10 @@ msgstr "背景沒有任何工作。從工具卡片把長命令轉入背景，它
 msgid "Nothing staged"
 msgstr "沒有待處理的回溯"
 
+#: src/components/changes-git-actions.tsx
+msgid "Nothing staged · will stage all"
+msgstr "尚無暫存 · 將自動暫存全部"
+
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
 msgstr "目前還沒有內容"
@@ -5377,6 +5559,7 @@ msgstr "按 Esc 鍵關閉這項請求"
 
 #: src/components/asset-viewer.tsx
 #: src/components/custom-theme-preview.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Preview"
 msgstr "預覽"
 
@@ -5485,9 +5668,38 @@ msgstr "保護已配對的電腦與終端機工作階段"
 msgid "Public key copied"
 msgstr "已複製公開金鑰"
 
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Pull"
 msgstr "Pull"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pull ↓{behind}"
+msgstr "拉取 ↓{behind}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pulled changes"
+msgstr "已拉取變更"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push"
+msgstr "推送"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push ↑{ahead}"
+msgstr "推送 ↑{ahead}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push failed"
+msgstr "推送失敗"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushed changes"
+msgstr "已推送變更"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushing…"
+msgstr "正在推送…"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Quality rung"
@@ -5743,6 +5955,10 @@ msgstr "重新整理工作樹"
 msgid "Refreshing history…"
 msgstr "正在重新整理歷史記錄…"
 
+#: src/components/settings-server-admin.tsx
+msgid "Release channel"
+msgstr "發佈通道"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "剩餘額度未知"
@@ -5898,9 +6114,38 @@ msgstr "重設縮放"
 msgid "Resets at {0}"
 msgstr "重設時間：{0}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Restart anyway"
+msgstr "仍然重新啟動"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway"
+msgstr "重新啟動 Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway on {0}"
+msgstr "重新啟動 {0} 上的 Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway while busy?"
+msgstr "Gateway 正在執行任務，確定要重新啟動嗎？"
+
 #: src/components/update-status-banner.tsx
 msgid "Restart Muqun to finish updating"
 msgstr "請重新啟動 Muqun 以完成更新"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway…"
+msgstr "正在重新啟動 Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway… Waiting for it to come back online."
+msgstr "正在重新啟動 Gateway… 正在等待重新上線"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting…"
+msgstr "正在重新啟動…"
 
 #: src/components/settings-theme-sheet.tsx
 msgid "Restore default"
@@ -5936,11 +6181,17 @@ msgstr "恢復"
 #: src/components/home-composer-dock.tsx
 #: src/components/pane-history-sheet.tsx
 #: src/components/server-terminal-workspace.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/terminal-boundary.tsx
 #: src/components/update-status-banner.tsx
 #: src/hooks/use-home-commands.ts
 msgid "Retry"
 msgstr "重試"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Retry checking {0}"
+msgstr "重新檢查 {0}"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Retry connection"
@@ -6786,14 +7037,26 @@ msgstr "SSH 主機"
 msgid "SSH tunnel through {host} is down"
 msgstr "透過 {host} 的 SSH 通道已中斷"
 
+#: src/components/settings-server-admin.tsx
+msgid "Stable"
+msgstr "穩定版"
+
 #: src/components/settings-appearance.tsx
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Stage"
 msgstr "舞台"
 
+#: src/components/changes-git-actions.tsx
+msgid "Stage all"
+msgstr "全部暫存"
+
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage diagnostics"
 msgstr "舞台診斷"
+
+#: src/components/change-tree-rows.tsx
+msgid "Stage file"
+msgstr "暫存檔案"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage log copied"
@@ -6905,10 +7168,26 @@ msgstr "正在啟動 {agent}…"
 msgid "Starting {name}"
 msgstr "正在啟動 {name}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway restart…"
+msgstr "正在發起 Gateway 重新啟動…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway update…"
+msgstr "正在發起 Gateway 更新…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting restart…"
+msgstr "正在準備重新啟動…"
+
 #: src/app/explore.tsx
 #: src/components/pairing-camera.tsx
 msgid "Starting the camera"
 msgstr "正在啟動相機"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting update…"
+msgstr "正在準備更新…"
 
 #: src/components/new-task-sheet.tsx
 #: src/components/simfarm-stage.tsx
@@ -7052,6 +7331,10 @@ msgstr "斷線自動切換"
 msgid "Switch between open files"
 msgstr "切換開啟中的檔案"
 
+#: src/components/changes-git-actions.tsx
+msgid "Switch branch: {branchLabel}"
+msgstr "切換分支：{branchLabel}"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Switch language model"
@@ -7088,6 +7371,10 @@ msgstr "切換到對話檢視"
 #: src/i18n/labels.ts
 msgid "Switch to the terminal view"
 msgstr "切換到終端機檢視"
+
+#: src/components/changes-git-actions.tsx
+msgid "Switched branch"
+msgstr "已切換分支"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Switches {agentName} itself into {native}. Only this session."
@@ -7363,6 +7650,7 @@ msgstr "相機沒有啟動"
 msgid "The camera reported an error."
 msgstr "相機回報了錯誤"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 msgid "The computer could not be reached."
 msgstr "無法連上這台電腦"
@@ -7410,6 +7698,10 @@ msgstr "檔案清單已變更，請重新整理後繼續瀏覽"
 #: src/components/settings-font-sheet.tsx
 msgid "The font file is missing. Add it again."
 msgstr "找不到字型檔案。請重新加入"
+
+#: src/components/changes-git-actions.tsx
+msgid "The Git command did not complete."
+msgstr "Git 指令未能完成"
 
 #: src/components/agent-worktree-sheet.tsx
 msgid "The host made a worktree but did not say where."
@@ -7708,6 +8000,10 @@ msgstr "這個檔案不是 TrueType 或 OpenType 字型"
 msgid "This file is not among the session artifacts."
 msgstr "這個檔案不在工作階段的產出裡"
 
+#: src/components/file-computer-picker.tsx
+msgid "This file is on more than one computer."
+msgstr "多台電腦上皆有此檔案"
+
 #: src/components/settings-font-sheet.tsx
 msgid "This file is too large."
 msgstr "這個檔案太大了"
@@ -7719,6 +8015,14 @@ msgstr "無法讀取這個字型"
 #: src/lib/network-error.ts
 msgid "This Gateway does not answer to that address."
 msgstr "這個 Gateway 不接受這個位址"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Restarting now will interrupt active work."
+msgstr "此 Gateway 有 {tasks} 個進行中的任務與 {terminals} 個開啟的終端機工作階段。立即重新啟動會中斷目前工作"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Updating now will interrupt active work while it restarts."
+msgstr "此 Gateway 有 {tasks} 個進行中的任務與 {terminals} 個開啟的終端機工作階段。立即更新會在重新啟動期間中斷目前工作"
 
 #: src/components/pane-history-sheet.tsx
 msgid "This Gateway no longer offers saved segments. The pages already read are kept here."
@@ -8129,6 +8433,14 @@ msgstr "正在解除配對…"
 msgid "Unreachable"
 msgstr "無法連線"
 
+#: src/components/changes-git-actions.tsx
+msgid "Unstage all"
+msgstr "全部取消暫存"
+
+#: src/components/change-tree-rows.tsx
+msgid "Unstage file"
+msgstr "取消暫存檔案"
+
 #: src/components/diff-rows.tsx
 msgid "Unstaged"
 msgstr "未暫存"
@@ -8170,9 +8482,22 @@ msgstr "向上鍵"
 msgid "Update"
 msgstr "更新"
 
+#: src/components/settings-server-admin.tsx
+msgid "Update anyway"
+msgstr "仍然更新"
+
 #: src/components/update-status-banner.tsx
 msgid "Update download failed. Try again."
 msgstr "更新下載失敗，請重試"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway"
+msgstr "更新 Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway on {0}"
+msgstr "更新 {0} 上的 Gateway"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Update Gateway on this computer first."
@@ -8186,6 +8511,10 @@ msgstr "請更新此電腦上的 Gateway，再重新連線，即可從首頁刪�
 #: src/components/home-composer-dock.tsx
 msgid "Update Gateway to use computer references in this conversation."
 msgstr "更新 Gateway 後即可在此對話中引用電腦"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway while busy?"
+msgstr "Gateway 正在執行任務，確定要更新嗎？"
 
 #: src/components/agent-assignment-bar.tsx
 msgid "Update Herdr on the computer to 0.9.0 or newer, then restart the session, to assign a task to another assistant"
@@ -8239,6 +8568,28 @@ msgstr "更新 Gateway 後即可搜尋資料夾。你仍可篩選專案或輸入
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "重新開啟時更新"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.targetVersion
+#: src/components/settings-server-admin.tsx
+msgid "Updating {0} to v{1}."
+msgstr "正在將 {0} 更新至 v{1}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway…"
+msgstr "正在更新 Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway… Waiting for it to come back online."
+msgstr "正在更新 Gateway… 正在等待重新上線"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating…"
+msgstr "正在更新…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Upgrade Gateway on this computer to enable remote updates and restarts from the App."
+msgstr "升級此電腦上的 Gateway 即可在 App 中遠端更新與重新啟動"
 
 #: src/components/attachment-strip.tsx
 msgid "upload failed"
@@ -8308,6 +8659,27 @@ msgstr "使用者名稱"
 msgid "Uses the theme's Home artwork in the position chosen by your Home layout. Themes without Home artwork show no illustration."
 msgstr "依首頁版面配置指定的位置顯示主題首頁圖稿。未提供首頁圖稿的主題不顯示插圖"
 
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Up to date"
+msgstr "v{0} · 已是最新"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update available"
+msgstr "v{0} · 有可用更新"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update check failed"
+msgstr "v{0} · 檢查更新失敗"
+
+#. placeholder {0}: updateStatus.currentVersion
+#. placeholder {1}: updateStatus.latestVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} → v{1} available"
+msgstr "可更新 v{0} → v{1}"
+
 #. placeholder {0}: fontAxesSummary(axes)
 #: src/components/settings-font-sheet.tsx
 msgid "Variable · {0}"
@@ -8317,6 +8689,10 @@ msgstr "可變 · {0}"
 #: src/app/settings.tsx
 msgid "Version {version}{0}"
 msgstr "版本 {version}{0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Version & updates"
+msgstr "版本與更新"
 
 #: src/components/settings-home-summary.tsx
 msgid "Via {name}"
@@ -8376,6 +8752,11 @@ msgstr "等待任務"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "請等待本輪結束後再選擇模型"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Waiting for {0} to reconnect."
+msgstr "正在等待 {0} 重新連線"
 
 #: src/components/agent-tool-group-line.tsx
 msgid "Waiting for approval"

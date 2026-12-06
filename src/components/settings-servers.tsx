@@ -32,6 +32,7 @@ import {
   SectionLabel,
 } from '@/components/settings-chrome';
 import { FleetPeersSection } from '@/components/settings-fleet-peers';
+import { SettingsServerAdmin } from '@/components/settings-server-admin';
 import { ServerCapabilities } from '@/components/settings-server-capabilities';
 import { SettingsSegmented } from '@/components/settings-segmented';
 import { GatewayTunnelBadge } from '@/components/gateway-tunnel-badge';
@@ -43,8 +44,19 @@ import { GatewayStorageError } from '@/components/gateway-storage-error';
 import { connectionStatusDescription, connectionStatusLabel } from '@/i18n/labels';
 import { DEMO_SERVER_ID, isDemoRecord } from '@/lib/demo-gateway';
 import { feedback } from '@/lib/feedback';
-import { loadPairedDevices, revokePairedDevice, type PairedDevice } from '@/lib/gateway-client';
+import {
+  configuredGatewayServerId,
+  effectiveGatewayBaseUrl,
+  loadPairedDevices,
+  revokePairedDevice,
+  type PairedDevice,
+} from '@/lib/gateway-client';
 import type { GatewayRecord } from '@/lib/gateway-storage';
+import {
+  adminEndpointFromRecord,
+  invalidateGatewayInspectionCache,
+  patchRemoteGatewayLabel,
+} from '@/lib/remote-gateway-admin';
 import { fadeIn, fadeOut, listLayout, timing } from '@/lib/motion';
 import { acceptsCancel, acceptsConfirm, unpairView } from '@/lib/unpair-action';
 import { useRenderTally } from '@/lib/render-tally';
@@ -437,6 +449,7 @@ function ServerRow({
             </PressableScale>
           </View>
           <HomeAgentNavRow serverId={server.serverId} />
+          <SettingsServerAdmin server={server} />
           <FleetPeersSection server={server} />
           {current ? (
             <>
@@ -548,13 +561,44 @@ function ServerRowEditor({
  * on something already paired is exactly the place a reader stops to wonder
  * whether typing in it starts the pairing over.
  */
+function syncRemoteGatewayLabelAfterEdit(
+  server: GatewayRecord,
+  activeServerId: string | undefined,
+  trimmedLabel: string,
+  normalizedUrl: string
+): void {
+  if (trimmedLabel !== server.label || normalizedUrl !== server.url) {
+    invalidateGatewayInspectionCache(server.serverId);
+  }
+  // `editRecord` already pushes `PATCH /api/meta` for the currently active
+  // server; push it directly for any other paired computer as well.
+  if (trimmedLabel === server.label || isDemoRecord(server) || activeServerId === server.serverId) {
+    return;
+  }
+  const updatedRecord: GatewayRecord = {
+    ...server,
+    label: trimmedLabel,
+    url: normalizedUrl,
+  };
+  const tunnelBaseUrl =
+    updatedRecord.sshTunnel && configuredGatewayServerId() === updatedRecord.serverId
+      ? effectiveGatewayBaseUrl(updatedRecord)
+      : null;
+  const endpoint = adminEndpointFromRecord(updatedRecord, tunnelBaseUrl);
+  if (!endpoint) return;
+  void patchRemoteGatewayLabel(endpoint, trimmedLabel).catch(() => {
+    // Local save already succeeded; an offline or older Gateway keeps
+    // its old label until the next reachable rename.
+  });
+}
+
 function ServerEditForm({ server, onDone }: { server: GatewayRecord; onDone: () => void }) {
   const { t } = useLingui();
   const profile = useAppearanceProfile();
   const theme = useThemeTokens();
   const surfaceBackground = useSurfaceBackground();
   const { showToast } = useToast();
-  const { editRecord } = useGatewayRecord();
+  const { record: activeRecord, editRecord } = useGatewayRecord();
   /**
    * The address field is monospaced; the name field above it is not.
    *
@@ -597,11 +641,13 @@ function ServerEditForm({ server, onDone }: { server: GatewayRecord; onDone: () 
       setUrlError(t`Enter a gateway URL.`);
       return;
     }
+    const activeServerId = activeRecord?.serverId;
     setLabelError(undefined);
     setUrlError(undefined);
     setSaving(true);
     try {
       await editRecord(server.serverId, { label: trimmedLabel, url: normalizedUrl });
+      syncRemoteGatewayLabelAfterEdit(server, activeServerId, trimmedLabel, normalizedUrl);
       await feedback('success');
       onDone();
     } catch (error) {

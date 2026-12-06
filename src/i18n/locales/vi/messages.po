@@ -146,6 +146,28 @@ msgstr "{0} chưa tải lên được. Thử lại hoặc gỡ bỏ để gửi"
 msgid "{0} events, newest first"
 msgstr "{0} sự kiện, mới nhất trước"
 
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on the latest version."
+msgstr "{0} đã ở phiên bản mới nhất"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on v{1}."
+msgstr "{0} đã ở v{1}"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: poll.meta.version
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online on v{1}."
+msgstr "{0} đã trực tuyến trở lại với v{1}"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online."
+msgstr "{0} đã trực tuyến trở lại"
+
 #. placeholder {0}: failed.name
 #. placeholder {1}: uploadLimitMb(attachmentLimitBytes(failed))
 #: src/lib/attachments.ts
@@ -186,6 +208,12 @@ msgstr "{0} đang chờ"
 #: src/components/agent-context-sheet.tsx
 msgid "{0} tokens the model last read"
 msgstr "{0} token mà mô hình đã đọc lần gần nhất"
+
+#. placeholder {0}: result.summary
+#. placeholder {1}: result.pushError
+#: src/components/changes-git-actions.tsx
+msgid "{0}, but push failed: {1}"
+msgstr "{0}, nhưng push thất bại: {1}"
 
 #. placeholder {0}: profile.kind
 #: src/components/new-task-sheet.tsx
@@ -495,6 +523,14 @@ msgstr "{slot}: {size}, giới hạn {cap} px"
 msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}: chưa tải, giới hạn {cap} px"
 
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
+msgstr "{stagedCount, plural, other {Đã stage # tệp}}"
+
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
+msgstr "{stagedCount, plural, other {Đã stage # tệp}} · chỉ commit tệp đã stage"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
@@ -605,6 +641,7 @@ msgid "About"
 msgstr "Giới thiệu"
 
 #: src/components/settings-fleet-peers.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"
 msgstr "Nhận việc từ máy tính khác"
 
@@ -646,6 +683,10 @@ msgstr "Thao tác"
 #: src/components/change-tree-rows.tsx
 msgid "Actions for {0}"
 msgstr "Thao tác cho {0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Active work: {activeTasks} task(s) · {activePtySessions} terminal session(s)"
+msgstr "Công việc đang chạy: {activeTasks} tác vụ · {activePtySessions} phiên terminal"
 
 #: src/app/diagram-viewer.tsx
 msgid "Actual size"
@@ -756,6 +797,10 @@ msgstr "Căn mã QR vào trong khung"
 msgid "All"
 msgstr "Tất cả"
 
+#: src/components/changes-git-actions.tsx
+msgid "All changes will be committed"
+msgstr "Mọi thay đổi sẽ được commit"
+
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "Tất cả lệnh"
@@ -815,6 +860,10 @@ msgstr "Cho phép truy cập micrô trong cài đặt hệ thống"
 #: src/components/agent-permission-card.tsx
 msgid "Allow once"
 msgstr "Cho phép một lần"
+
+#: src/components/settings-server-admin.tsx
+msgid "Allow other computers to delegate tasks to this Gateway."
+msgstr "Cho phép máy tính khác ủy quyền tác vụ cho Gateway này"
 
 #: src/app/explore.tsx
 msgid "Allow the camera, or enter the address instead."
@@ -1183,6 +1232,10 @@ msgstr "Nhánh hoặc commit (không bắt buộc)"
 msgid "Branch to start from"
 msgstr "Nhánh để bắt đầu"
 
+#: src/components/changes-git-actions.tsx
+msgid "Branches"
+msgstr "Nhánh"
+
 #. placeholder {0}: server.label
 #: src/components/home-computer-deck.tsx
 msgid "Bring {0} to the front"
@@ -1248,6 +1301,7 @@ msgstr "Cần quyền truy cập camera"
 #: src/components/row-action-menu.tsx
 #: src/components/session-map.tsx
 #: src/components/settings-font-sheet.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/settings-storage.tsx
 #: src/components/settings-theme-sheet.tsx
@@ -1304,6 +1358,14 @@ msgstr "Đã hủy"
 msgid "Cannot reach {quietNames}"
 msgstr "Không kết nối được {quietNames}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Cannot restart Gateway"
+msgstr "Không thể khởi động lại Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Cannot update Gateway"
+msgstr "Không thể cập nhật Gateway"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Capabilities"
 msgstr "Khả năng"
@@ -1356,6 +1418,10 @@ msgstr "Kiểm tra lại"
 msgid "Check device authentication settings and try again."
 msgstr "Hãy kiểm tra cài đặt xác thực của thiết bị và thử lại"
 
+#: src/components/settings-server-admin.tsx
+msgid "Check for Gateway updates"
+msgstr "Kiểm tra bản cập nhật Gateway"
+
 #: src/components/home-composer-dock.tsx
 #: src/components/task-row.tsx
 msgid "Check status"
@@ -1384,6 +1450,10 @@ msgstr "Kiểm tra kết nối và thử lại"
 #: src/components/update-status-banner.tsx
 msgid "Checking download size…"
 msgstr "Đang kiểm tra dung lượng tải xuống…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Checking Gateway status…"
+msgstr "Đang kiểm tra trạng thái Gateway…"
 
 #: src/components/settings-security.tsx
 msgid "Checking system authentication…"
@@ -1486,6 +1556,10 @@ msgstr "Xóa tất cả"
 #: src/components/settings-storage.tsx
 msgid "Clear cache"
 msgstr "Xóa bộ nhớ đệm"
+
+#: src/components/changes-git-actions.tsx
+msgid "Clear commit message"
+msgstr "Xóa thông điệp commit"
 
 #: src/app/settings-voice.tsx
 msgid "Clear configuration"
@@ -1647,6 +1721,7 @@ msgid "Command mode"
 msgstr "Chế độ lệnh"
 
 #: src/components/agent-context-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Commit"
 msgstr "Commit"
@@ -1654,6 +1729,30 @@ msgstr "Commit"
 #: src/i18n/labels.ts
 msgid "Commit & push"
 msgstr "Commit và push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit & Push"
+msgstr "Commit và push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message"
+msgstr "Thông điệp commit"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message (leave blank for AI)"
+msgstr "Thông điệp commit (để trống cho AI tạo)"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed and pushed"
+msgstr "Đã commit và push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed changes"
+msgstr "Đã commit các thay đổi"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committing…"
+msgstr "Đang commit…"
 
 #: src/components/settings-terminal.tsx
 msgid "Compact"
@@ -1705,6 +1804,7 @@ msgstr "Chưa xác nhận hoàn tất"
 #: src/app/artifacts.tsx
 #: src/app/panels.tsx
 #: src/components/app-drawer.tsx
+#: src/components/asset-viewer.tsx
 #: src/components/home-composer-options.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
@@ -2056,6 +2156,7 @@ msgstr "Trợ giúp dạng hội thoại và các câu hỏi mở về dự án"
 #: src/components/asset-viewer.tsx
 #: src/components/bounded-markdown.tsx
 #: src/components/guide-command.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/task-row.tsx
 #: src/components/tool-call-detail-sheet.tsx
@@ -2124,6 +2225,10 @@ msgstr "Sao chép lệnh cài đặt"
 #: src/components/ssh-host-form.tsx
 msgid "Copy the public key"
 msgstr "Sao chép khóa công khai"
+
+#: src/components/settings-server-admin.tsx
+msgid "Copy upgrade command"
+msgstr "Sao chép lệnh nâng cấp"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Copying…"
@@ -2549,6 +2654,10 @@ msgstr "Không thể gửi lệnh tắt"
 msgid "Could not send. Tap to retry"
 msgstr "Không gửi được. Chạm để thử lại"
 
+#: src/components/changes-sheet.tsx
+msgid "Could not stage {name}"
+msgstr "Không thể stage {name}"
+
 #: src/components/agent-workbench.tsx
 msgid "Could not stage the rollback"
 msgstr "Không thể chuẩn bị hoàn tác"
@@ -2595,6 +2704,14 @@ msgstr "Không thể hoàn tác"
 #: src/components/settings-servers.tsx
 msgid "Could not unpair computer"
 msgstr "Không thể hủy ghép nối máy tính"
+
+#: src/components/changes-sheet.tsx
+msgid "Could not unstage {name}"
+msgstr "Không thể bỏ stage {name}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Could not update delegation setting"
+msgstr "Không thể cập nhật cài đặt ủy quyền"
 
 #: src/components/session-map.tsx
 msgid "Could not update the session."
@@ -2776,6 +2893,10 @@ msgstr "Bạn đã từ chối"
 msgid "Deny"
 msgstr "Từ chối"
 
+#: src/components/changes-git-actions.tsx
+msgid "Detached {headShort}"
+msgstr "Tách rời {headShort}"
+
 #: src/components/changes-sheet.tsx
 msgid "detached at {head}"
 msgstr "tách rời tại {head}"
@@ -2843,6 +2964,10 @@ msgstr "Đã ngắt kết nối"
 #: src/components/task-row.tsx
 msgid "Dismiss"
 msgstr "Bỏ qua"
+
+#: src/components/changes-git-actions.tsx
+msgid "Dismiss error"
+msgstr "Bỏ qua lỗi"
 
 #: src/components/approval-banner.tsx
 msgid "Dismiss the approval error"
@@ -3131,9 +3256,17 @@ msgstr "Các thẻ máy tính quen thuộc và thao tác nhanh"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "Agent nhanh chuyên khám phá mã nguồn"
 
+#: src/components/changes-git-actions.tsx
+msgid "Fetch"
+msgstr "Fetch"
+
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "Tải một trang web"
+
+#: src/components/changes-git-actions.tsx
+msgid "Fetched updates"
+msgstr "Đã tải cập nhật từ remote"
 
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
@@ -3306,8 +3439,13 @@ msgid "Gallery"
 msgstr "Thư viện"
 
 #: src/app/explore.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway"
 msgstr "Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway did not come back online in time. Check the computer and retry."
+msgstr "Gateway không trực tuyến trở lại kịp thời. Hãy kiểm tra máy tính và thử lại"
 
 #: src/lib/network-error.ts
 msgid "Gateway did not respond in time."
@@ -3317,6 +3455,10 @@ msgstr "Gateway không phản hồi kịp thời"
 msgid "Gateway is temporarily unavailable."
 msgstr "Gateway tạm thời không khả dụng"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway is up to date"
+msgstr "Gateway đã ở bản mới nhất"
+
 #: src/components/settings-alerts.tsx
 msgid "Gateway notifications"
 msgstr "Thông báo Gateway"
@@ -3325,13 +3467,30 @@ msgstr "Thông báo Gateway"
 msgid "Gateway port on that host"
 msgstr "Cổng Gateway trên host đó"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway restart failed"
+msgstr "Khởi động lại Gateway thất bại"
+
 #: src/components/pane-history-sheet.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway restarted"
 msgstr "Gateway đã khởi động lại"
 
 #: src/i18n/labels.ts
 msgid "Gateway starts or joins DeepSeek Harness on the computer (default http://127.0.0.1:3080, override deepseek.endpoint)."
 msgstr "Gateway khởi động hoặc kết nối DeepSeek Harness trên máy tính (mặc định http://127.0.0.1:3080, ghi đè bằng deepseek.endpoint)"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway status"
+msgstr "Trạng thái Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway update failed"
+msgstr "Cập nhật Gateway thất bại"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway updated"
+msgstr "Đã cập nhật Gateway"
 
 #: src/lib/notifications.ts
 msgid "Gateway updates"
@@ -3346,6 +3505,10 @@ msgstr "URL Gateway"
 #: src/components/settings-servers.tsx
 msgid "Gateway URL is not valid."
 msgstr "URL Gateway không hợp lệ"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway v{displayedVersion}"
+msgstr "Gateway v{displayedVersion}"
 
 #: src/components/settings-server-capabilities.tsx
 msgid "gateway v{gatewayVersion}"
@@ -3367,6 +3530,7 @@ msgstr "Agent đa năng để nghiên cứu nhiệm vụ phức tạp"
 msgid "Generate an Ed25519 key"
 msgstr "Tạo khóa Ed25519"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/ssh-host-form.tsx
 msgid "Generating…"
 msgstr "Đang tạo…"
@@ -3378,6 +3542,10 @@ msgstr "Bắt đầu"
 #: src/components/git-diff-view.tsx
 msgid "Git"
 msgstr "Git"
+
+#: src/components/changes-git-actions.tsx
+msgid "Git action failed"
+msgstr "Thao tác Git thất bại"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Git snapshot"
@@ -3550,6 +3718,7 @@ msgstr "Nếu sự cố vẫn tiếp diễn, hãy khởi động lại ứng d�
 #: src/components/agent-tool-card.tsx
 #: src/components/attachment-image.tsx
 #: src/components/gateway-image-thumbnail.tsx
+#: src/components/inline-file-link.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Image"
 msgstr "Hình ảnh"
@@ -3918,6 +4087,11 @@ msgstr "Sáng"
 msgid "Limit reached"
 msgstr "Đã đạt giới hạn"
 
+#. placeholder {0}: asset.line
+#: src/components/asset-viewer.tsx
+msgid "Line {0}"
+msgstr "Dòng {0}"
+
 #: src/components/computer-map/screen.tsx
 msgid "Lines: this app. Dashed arrows: last reported computer links."
 msgstr "Đường: ứng dụng này. Mũi tên nét đứt: liên kết máy tính được báo cáo gần nhất"
@@ -4034,6 +4208,10 @@ msgstr "Nhấn giữ để mở toàn bộ"
 #: src/components/simfarm-preview.tsx
 msgid "Look again"
 msgstr "Tìm lại"
+
+#: src/components/file-computer-picker.tsx
+msgid "Look on other computers"
+msgstr "Tìm trên các máy tính khác"
 
 #: src/components/simfarm-preview.tsx
 msgid "Looking"
@@ -4758,6 +4936,10 @@ msgstr "Không có gì đang chạy nền. Tách một lệnh dài khỏi thẻ 
 msgid "Nothing staged"
 msgstr "Chưa chuẩn bị gì"
 
+#: src/components/changes-git-actions.tsx
+msgid "Nothing staged · will stage all"
+msgstr "Chưa stage tệp nào · sẽ stage tất cả"
+
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
 msgstr "Chưa có gì để hiển thị"
@@ -5377,6 +5559,7 @@ msgstr "Nhấn Escape để bỏ qua yêu cầu này"
 
 #: src/components/asset-viewer.tsx
 #: src/components/custom-theme-preview.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Preview"
 msgstr "Xem trước"
 
@@ -5485,9 +5668,38 @@ msgstr "Bảo vệ các máy tính đã ghép nối và phiên terminal"
 msgid "Public key copied"
 msgstr "Đã sao chép khóa công khai"
 
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Pull"
 msgstr "Pull"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pull ↓{behind}"
+msgstr "Pull ↓{behind}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pulled changes"
+msgstr "Đã pull các thay đổi"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push"
+msgstr "Push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push ↑{ahead}"
+msgstr "Push ↑{ahead}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push failed"
+msgstr "Push thất bại"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushed changes"
+msgstr "Đã push các thay đổi"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushing…"
+msgstr "Đang push…"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Quality rung"
@@ -5743,6 +5955,10 @@ msgstr "Làm mới worktree"
 msgid "Refreshing history…"
 msgstr "Đang làm mới lịch sử…"
 
+#: src/components/settings-server-admin.tsx
+msgid "Release channel"
+msgstr "Kênh phát hành"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "Chưa rõ số còn lại"
@@ -5898,9 +6114,38 @@ msgstr "Đặt lại mức thu phóng"
 msgid "Resets at {0}"
 msgstr "Đặt lại lúc {0}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Restart anyway"
+msgstr "Vẫn khởi động lại"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway"
+msgstr "Khởi động lại Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway on {0}"
+msgstr "Khởi động lại Gateway trên {0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway while busy?"
+msgstr "Khởi động lại Gateway khi đang bận?"
+
 #: src/components/update-status-banner.tsx
 msgid "Restart Muqun to finish updating"
 msgstr "Khởi động lại Muqun để hoàn tất cập nhật"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway…"
+msgstr "Đang khởi động lại Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway… Waiting for it to come back online."
+msgstr "Đang khởi động lại Gateway… Đang chờ trực tuyến trở lại"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting…"
+msgstr "Đang khởi động lại…"
 
 #: src/components/settings-theme-sheet.tsx
 msgid "Restore default"
@@ -5936,11 +6181,17 @@ msgstr "Tiếp tục"
 #: src/components/home-composer-dock.tsx
 #: src/components/pane-history-sheet.tsx
 #: src/components/server-terminal-workspace.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/terminal-boundary.tsx
 #: src/components/update-status-banner.tsx
 #: src/hooks/use-home-commands.ts
 msgid "Retry"
 msgstr "Thử lại"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Retry checking {0}"
+msgstr "Thử kiểm tra lại {0}"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Retry connection"
@@ -6786,14 +7037,26 @@ msgstr "Host SSH"
 msgid "SSH tunnel through {host} is down"
 msgstr "Đường hầm SSH qua {host} đã ngắt"
 
+#: src/components/settings-server-admin.tsx
+msgid "Stable"
+msgstr "Ổn định"
+
 #: src/components/settings-appearance.tsx
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Stage"
 msgstr "Sân khấu"
 
+#: src/components/changes-git-actions.tsx
+msgid "Stage all"
+msgstr "Stage tất cả"
+
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage diagnostics"
 msgstr "Chẩn đoán Sân khấu"
+
+#: src/components/change-tree-rows.tsx
+msgid "Stage file"
+msgstr "Stage tệp"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage log copied"
@@ -6905,10 +7168,26 @@ msgstr "Đang khởi động {agent}…"
 msgid "Starting {name}"
 msgstr "Đang khởi động {name}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway restart…"
+msgstr "Đang bắt đầu khởi động lại Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway update…"
+msgstr "Đang bắt đầu cập nhật Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting restart…"
+msgstr "Đang bắt đầu khởi động lại…"
+
 #: src/app/explore.tsx
 #: src/components/pairing-camera.tsx
 msgid "Starting the camera"
 msgstr "Đang khởi động camera"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting update…"
+msgstr "Đang bắt đầu cập nhật…"
 
 #: src/components/new-task-sheet.tsx
 #: src/components/simfarm-stage.tsx
@@ -7052,6 +7331,10 @@ msgstr "Tự động chuyển máy"
 msgid "Switch between open files"
 msgstr "Chuyển giữa các tệp đang mở"
 
+#: src/components/changes-git-actions.tsx
+msgid "Switch branch: {branchLabel}"
+msgstr "Chuyển nhánh: {branchLabel}"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Switch language model"
@@ -7088,6 +7371,10 @@ msgstr "Chuyển sang chế độ xem trò chuyện"
 #: src/i18n/labels.ts
 msgid "Switch to the terminal view"
 msgstr "Chuyển sang chế độ xem terminal"
+
+#: src/components/changes-git-actions.tsx
+msgid "Switched branch"
+msgstr "Đã chuyển nhánh"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Switches {agentName} itself into {native}. Only this session."
@@ -7363,6 +7650,7 @@ msgstr "Camera không khởi động"
 msgid "The camera reported an error."
 msgstr "Camera báo lỗi"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 msgid "The computer could not be reached."
 msgstr "Không thể kết nối đến máy tính"
@@ -7410,6 +7698,10 @@ msgstr "Danh sách tệp đã thay đổi. Hãy làm mới để tiếp tục du
 #: src/components/settings-font-sheet.tsx
 msgid "The font file is missing. Add it again."
 msgstr "Không tìm thấy tệp phông chữ. Hãy thêm lại"
+
+#: src/components/changes-git-actions.tsx
+msgid "The Git command did not complete."
+msgstr "Lệnh Git chưa hoàn tất"
 
 #: src/components/agent-worktree-sheet.tsx
 msgid "The host made a worktree but did not say where."
@@ -7708,6 +8000,10 @@ msgstr "Tệp này không phải phông TrueType hay OpenType"
 msgid "This file is not among the session artifacts."
 msgstr "Tệp này không nằm trong các sản phẩm của phiên"
 
+#: src/components/file-computer-picker.tsx
+msgid "This file is on more than one computer."
+msgstr "Tệp này có trên nhiều máy tính"
+
 #: src/components/settings-font-sheet.tsx
 msgid "This file is too large."
 msgstr "Tệp này quá lớn"
@@ -7719,6 +8015,14 @@ msgstr "Không đọc được phông này"
 #: src/lib/network-error.ts
 msgid "This Gateway does not answer to that address."
 msgstr "Gateway này không trả lời ở địa chỉ đó"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Restarting now will interrupt active work."
+msgstr "Gateway này có {tasks} tác vụ đang chạy và {terminals} phiên terminal đang mở. Khởi động lại ngay bây giờ sẽ làm gián đoạn công việc"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Updating now will interrupt active work while it restarts."
+msgstr "Gateway này có {tasks} tác vụ đang chạy và {terminals} phiên terminal đang mở. Cập nhật ngay bây giờ sẽ làm gián đoạn công việc trong lúc khởi động lại"
 
 #: src/components/pane-history-sheet.tsx
 msgid "This Gateway no longer offers saved segments. The pages already read are kept here."
@@ -8129,6 +8433,14 @@ msgstr "Đang hủy ghép nối…"
 msgid "Unreachable"
 msgstr "Không kết nối được"
 
+#: src/components/changes-git-actions.tsx
+msgid "Unstage all"
+msgstr "Bỏ stage tất cả"
+
+#: src/components/change-tree-rows.tsx
+msgid "Unstage file"
+msgstr "Bỏ stage tệp"
+
 #: src/components/diff-rows.tsx
 msgid "Unstaged"
 msgstr "Chưa staged"
@@ -8170,9 +8482,22 @@ msgstr "Mũi tên lên"
 msgid "Update"
 msgstr "Cập nhật"
 
+#: src/components/settings-server-admin.tsx
+msgid "Update anyway"
+msgstr "Vẫn cập nhật"
+
 #: src/components/update-status-banner.tsx
 msgid "Update download failed. Try again."
 msgstr "Không tải được bản cập nhật. Hãy thử lại"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway"
+msgstr "Cập nhật Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway on {0}"
+msgstr "Cập nhật Gateway trên {0}"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Update Gateway on this computer first."
@@ -8186,6 +8511,10 @@ msgstr "Cập nhật Gateway trên máy tính này rồi kết nối lại để
 #: src/components/home-composer-dock.tsx
 msgid "Update Gateway to use computer references in this conversation."
 msgstr "Cập nhật Gateway để tham chiếu máy tính trong cuộc trò chuyện này"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway while busy?"
+msgstr "Cập nhật Gateway khi đang bận?"
 
 #: src/components/agent-assignment-bar.tsx
 msgid "Update Herdr on the computer to 0.9.0 or newer, then restart the session, to assign a task to another assistant"
@@ -8239,6 +8568,28 @@ msgstr "Cập nhật Gateway để tìm kiếm thư mục. Bạn vẫn có thể
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "Cập nhật khi bạn mở lại"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.targetVersion
+#: src/components/settings-server-admin.tsx
+msgid "Updating {0} to v{1}."
+msgstr "Đang cập nhật {0} lên v{1}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway…"
+msgstr "Đang cập nhật Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway… Waiting for it to come back online."
+msgstr "Đang cập nhật Gateway… Đang chờ trực tuyến trở lại"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating…"
+msgstr "Đang cập nhật…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Upgrade Gateway on this computer to enable remote updates and restarts from the App."
+msgstr "Hãy nâng cấp Gateway trên máy tính này để bật cập nhật và khởi động lại từ xa trong ứng dụng"
 
 #: src/components/attachment-strip.tsx
 msgid "upload failed"
@@ -8308,6 +8659,27 @@ msgstr "Tên người dùng"
 msgid "Uses the theme's Home artwork in the position chosen by your Home layout. Themes without Home artwork show no illustration."
 msgstr "Hiển thị hình minh họa trang chủ của chủ đề tại vị trí do bố cục trang chủ quy định. Chủ đề không có hình minh họa trang chủ sẽ không hiển thị hình minh họa"
 
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Up to date"
+msgstr "v{0} · Mới nhất"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update available"
+msgstr "v{0} · Có bản cập nhật"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update check failed"
+msgstr "v{0} · Kiểm tra cập nhật thất bại"
+
+#. placeholder {0}: updateStatus.currentVersion
+#. placeholder {1}: updateStatus.latestVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} → v{1} available"
+msgstr "Có bản v{0} → v{1}"
+
 #. placeholder {0}: fontAxesSummary(axes)
 #: src/components/settings-font-sheet.tsx
 msgid "Variable · {0}"
@@ -8317,6 +8689,10 @@ msgstr "Biến thiên · {0}"
 #: src/app/settings.tsx
 msgid "Version {version}{0}"
 msgstr "Phiên bản {version}{0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Version & updates"
+msgstr "Phiên bản và cập nhật"
 
 #: src/components/settings-home-summary.tsx
 msgid "Via {name}"
@@ -8376,6 +8752,11 @@ msgstr "Chờ tác vụ"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "Đợi lượt kết thúc trước khi chọn mô hình"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Waiting for {0} to reconnect."
+msgstr "Đang chờ {0} kết nối lại"
 
 #: src/components/agent-tool-group-line.tsx
 msgid "Waiting for approval"

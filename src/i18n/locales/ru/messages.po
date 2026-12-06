@@ -146,6 +146,28 @@ msgstr "{0} не загружен. Повторите попытку или уд
 msgid "{0} events, newest first"
 msgstr "Событий: {0}, сначала новые"
 
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on the latest version."
+msgstr "На {0} уже установлена последняя версия"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "{0} is already on v{1}."
+msgstr "На {0} уже установлена v{1}"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: poll.meta.version
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online on v{1}."
+msgstr "{0} снова в сети на v{1}"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "{0} is back online."
+msgstr "{0} снова в сети"
+
 #. placeholder {0}: failed.name
 #. placeholder {1}: uploadLimitMb(attachmentLimitBytes(failed))
 #: src/lib/attachments.ts
@@ -186,6 +208,12 @@ msgstr "{0} в очереди"
 #: src/components/agent-context-sheet.tsx
 msgid "{0} tokens the model last read"
 msgstr "{0} токенов, прочитанных моделью в последний раз"
+
+#. placeholder {0}: result.summary
+#. placeholder {1}: result.pushError
+#: src/components/changes-git-actions.tsx
+msgid "{0}, but push failed: {1}"
+msgstr "{0}, но пуш не удался: {1}"
 
 #. placeholder {0}: profile.kind
 #: src/components/new-task-sheet.tsx
@@ -495,6 +523,14 @@ msgstr "{slot}: {size}, предел {cap} пкс"
 msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}: не загружено, предел {cap} пкс"
 
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
+msgstr "{stagedCount, plural, one {# файл в индексе} few {# файла в индексе} many {# файлов в индексе} other {# файла в индексе}}"
+
+#: src/components/changes-git-actions.tsx
+msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
+msgstr "{stagedCount, plural, one {# файл в индексе} few {# файла в индексе} many {# файлов в индексе} other {# файла в индексе}} · коммит только из индекса"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
@@ -605,6 +641,7 @@ msgid "About"
 msgstr "О приложении"
 
 #: src/components/settings-fleet-peers.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"
 msgstr "Принимать работу от других компьютеров"
 
@@ -646,6 +683,10 @@ msgstr "Действия"
 #: src/components/change-tree-rows.tsx
 msgid "Actions for {0}"
 msgstr "Действия для {0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Active work: {activeTasks} task(s) · {activePtySessions} terminal session(s)"
+msgstr "Активная работа: задач — {activeTasks} · сеансов терминала — {activePtySessions}"
 
 #: src/app/diagram-viewer.tsx
 msgid "Actual size"
@@ -756,6 +797,10 @@ msgstr "Наведите рамку на QR-код"
 msgid "All"
 msgstr "Все"
 
+#: src/components/changes-git-actions.tsx
+msgid "All changes will be committed"
+msgstr "Все изменения будут закоммичены"
+
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "Все команды"
@@ -815,6 +860,10 @@ msgstr "Разрешите доступ к микрофону в настрой�
 #: src/components/agent-permission-card.tsx
 msgid "Allow once"
 msgstr "Разрешить один раз"
+
+#: src/components/settings-server-admin.tsx
+msgid "Allow other computers to delegate tasks to this Gateway."
+msgstr "Разрешить другим компьютерам делегировать задачи этому Gateway"
 
 #: src/app/explore.tsx
 msgid "Allow the camera, or enter the address instead."
@@ -1183,6 +1232,10 @@ msgstr "Ветка или коммит (необязательно)"
 msgid "Branch to start from"
 msgstr "Ветка, от которой начать"
 
+#: src/components/changes-git-actions.tsx
+msgid "Branches"
+msgstr "Ветки"
+
 #. placeholder {0}: server.label
 #: src/components/home-computer-deck.tsx
 msgid "Bring {0} to the front"
@@ -1248,6 +1301,7 @@ msgstr "Нужен доступ к камере"
 #: src/components/row-action-menu.tsx
 #: src/components/session-map.tsx
 #: src/components/settings-font-sheet.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/settings-storage.tsx
 #: src/components/settings-theme-sheet.tsx
@@ -1304,6 +1358,14 @@ msgstr "Отменена"
 msgid "Cannot reach {quietNames}"
 msgstr "Нет связи: {quietNames}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Cannot restart Gateway"
+msgstr "Не удаётся перезапустить Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Cannot update Gateway"
+msgstr "Не удаётся обновить Gateway"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Capabilities"
 msgstr "Возможности"
@@ -1356,6 +1418,10 @@ msgstr "Проверить снова"
 msgid "Check device authentication settings and try again."
 msgstr "Проверьте настройки аутентификации устройства и попробуйте ещё раз"
 
+#: src/components/settings-server-admin.tsx
+msgid "Check for Gateway updates"
+msgstr "Проверить обновления Gateway"
+
 #: src/components/home-composer-dock.tsx
 #: src/components/task-row.tsx
 msgid "Check status"
@@ -1384,6 +1450,10 @@ msgstr "Проверьте подключение и попробуйте ещё
 #: src/components/update-status-banner.tsx
 msgid "Checking download size…"
 msgstr "Проверка размера загрузки…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Checking Gateway status…"
+msgstr "Проверка состояния Gateway…"
 
 #: src/components/settings-security.tsx
 msgid "Checking system authentication…"
@@ -1486,6 +1556,10 @@ msgstr "Очистить все"
 #: src/components/settings-storage.tsx
 msgid "Clear cache"
 msgstr "Очистить кэш"
+
+#: src/components/changes-git-actions.tsx
+msgid "Clear commit message"
+msgstr "Очистить сообщение коммита"
 
 #: src/app/settings-voice.tsx
 msgid "Clear configuration"
@@ -1647,6 +1721,7 @@ msgid "Command mode"
 msgstr "Командный режим"
 
 #: src/components/agent-context-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Commit"
 msgstr "Коммит"
@@ -1654,6 +1729,30 @@ msgstr "Коммит"
 #: src/i18n/labels.ts
 msgid "Commit & push"
 msgstr "Коммит и пуш"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit & Push"
+msgstr "Коммит и пуш"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message"
+msgstr "Сообщение коммита"
+
+#: src/components/changes-git-actions.tsx
+msgid "Commit message (leave blank for AI)"
+msgstr "Сообщение коммита (пусто — сгенерирует ИИ)"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed and pushed"
+msgstr "Коммит и пуш выполнены"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committed changes"
+msgstr "Изменения закоммичены"
+
+#: src/components/changes-git-actions.tsx
+msgid "Committing…"
+msgstr "Создание коммита…"
 
 #: src/components/settings-terminal.tsx
 msgid "Compact"
@@ -1705,6 +1804,7 @@ msgstr "Завершение не подтверждено"
 #: src/app/artifacts.tsx
 #: src/app/panels.tsx
 #: src/components/app-drawer.tsx
+#: src/components/asset-viewer.tsx
 #: src/components/home-composer-options.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
@@ -2056,6 +2156,7 @@ msgstr "Помощь в формате диалога и открытые воп
 #: src/components/asset-viewer.tsx
 #: src/components/bounded-markdown.tsx
 #: src/components/guide-command.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/settings-servers.tsx
 #: src/components/task-row.tsx
 #: src/components/tool-call-detail-sheet.tsx
@@ -2124,6 +2225,10 @@ msgstr "Копировать команду установки"
 #: src/components/ssh-host-form.tsx
 msgid "Copy the public key"
 msgstr "Копировать открытый ключ"
+
+#: src/components/settings-server-admin.tsx
+msgid "Copy upgrade command"
+msgstr "Скопировать команду обновления"
 
 #: src/components/settings-font-sheet.tsx
 msgid "Copying…"
@@ -2549,6 +2654,10 @@ msgstr "Не удалось отправить быструю команду"
 msgid "Could not send. Tap to retry"
 msgstr "Не удалось отправить. Нажмите, чтобы повторить"
 
+#: src/components/changes-sheet.tsx
+msgid "Could not stage {name}"
+msgstr "Не удалось добавить {name} в индекс"
+
 #: src/components/agent-workbench.tsx
 msgid "Could not stage the rollback"
 msgstr "Не удалось подготовить откат"
@@ -2595,6 +2704,14 @@ msgstr "Не удалось отменить"
 #: src/components/settings-servers.tsx
 msgid "Could not unpair computer"
 msgstr "Не удалось отвязать компьютер"
+
+#: src/components/changes-sheet.tsx
+msgid "Could not unstage {name}"
+msgstr "Не удалось убрать {name} из индекса"
+
+#: src/components/settings-server-admin.tsx
+msgid "Could not update delegation setting"
+msgstr "Не удалось обновить настройку делегирования"
 
 #: src/components/session-map.tsx
 msgid "Could not update the session."
@@ -2776,6 +2893,10 @@ msgstr "Отклонено вами"
 msgid "Deny"
 msgstr "Отклонить"
 
+#: src/components/changes-git-actions.tsx
+msgid "Detached {headShort}"
+msgstr "Отсоединён {headShort}"
+
 #: src/components/changes-sheet.tsx
 msgid "detached at {head}"
 msgstr "отсоединён на {head}"
@@ -2843,6 +2964,10 @@ msgstr "Отключено"
 #: src/components/task-row.tsx
 msgid "Dismiss"
 msgstr "Скрыть"
+
+#: src/components/changes-git-actions.tsx
+msgid "Dismiss error"
+msgstr "Скрыть ошибку"
 
 #: src/components/approval-banner.tsx
 msgid "Dismiss the approval error"
@@ -3131,9 +3256,17 @@ msgstr "Знакомые карточки компьютеров и быстры
 msgid "Fast agent specialized for exploring codebases."
 msgstr "Быстрый агент для исследования кодовой базы"
 
+#: src/components/changes-git-actions.tsx
+msgid "Fetch"
+msgstr "Fetch"
+
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "Загрузить веб-страницу"
+
+#: src/components/changes-git-actions.tsx
+msgid "Fetched updates"
+msgstr "Обновления получены"
 
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
@@ -3306,8 +3439,13 @@ msgid "Gallery"
 msgstr "Галерея"
 
 #: src/app/explore.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway"
 msgstr "Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway did not come back online in time. Check the computer and retry."
+msgstr "Gateway не вернулся в сеть вовремя. Проверьте компьютер и повторите попытку"
 
 #: src/lib/network-error.ts
 msgid "Gateway did not respond in time."
@@ -3317,6 +3455,10 @@ msgstr "Gateway не ответил вовремя"
 msgid "Gateway is temporarily unavailable."
 msgstr "Gateway временно недоступен"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway is up to date"
+msgstr "Gateway обновлён"
+
 #: src/components/settings-alerts.tsx
 msgid "Gateway notifications"
 msgstr "Уведомления Gateway"
@@ -3325,13 +3467,30 @@ msgstr "Уведомления Gateway"
 msgid "Gateway port on that host"
 msgstr "Порт Gateway на этом хосте"
 
+#: src/components/settings-server-admin.tsx
+msgid "Gateway restart failed"
+msgstr "Не удалось перезапустить Gateway"
+
 #: src/components/pane-history-sheet.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Gateway restarted"
 msgstr "Gateway перезапущен"
 
 #: src/i18n/labels.ts
 msgid "Gateway starts or joins DeepSeek Harness on the computer (default http://127.0.0.1:3080, override deepseek.endpoint)."
 msgstr "Gateway запускает DeepSeek Harness на компьютере или подключается к нему (по умолчанию http://127.0.0.1:3080, переопределяется через deepseek.endpoint)"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway status"
+msgstr "Состояние Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway update failed"
+msgstr "Не удалось обновить Gateway"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway updated"
+msgstr "Gateway обновлён"
 
 #: src/lib/notifications.ts
 msgid "Gateway updates"
@@ -3346,6 +3505,10 @@ msgstr "URL Gateway"
 #: src/components/settings-servers.tsx
 msgid "Gateway URL is not valid."
 msgstr "URL Gateway недействителен"
+
+#: src/components/settings-server-admin.tsx
+msgid "Gateway v{displayedVersion}"
+msgstr "Gateway v{displayedVersion}"
 
 #: src/components/settings-server-capabilities.tsx
 msgid "gateway v{gatewayVersion}"
@@ -3367,6 +3530,7 @@ msgstr "Универсальный агент для сложных задач"
 msgid "Generate an Ed25519 key"
 msgstr "Создать ключ Ed25519"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/ssh-host-form.tsx
 msgid "Generating…"
 msgstr "Создаём…"
@@ -3378,6 +3542,10 @@ msgstr "Начать"
 #: src/components/git-diff-view.tsx
 msgid "Git"
 msgstr "Git"
+
+#: src/components/changes-git-actions.tsx
+msgid "Git action failed"
+msgstr "Ошибка действия Git"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Git snapshot"
@@ -3550,6 +3718,7 @@ msgstr "Если проблема сохраняется, перезапусти
 #: src/components/agent-tool-card.tsx
 #: src/components/attachment-image.tsx
 #: src/components/gateway-image-thumbnail.tsx
+#: src/components/inline-file-link.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Image"
 msgstr "Изображение"
@@ -3918,6 +4087,11 @@ msgstr "Светлая"
 msgid "Limit reached"
 msgstr "Лимит достигнут"
 
+#. placeholder {0}: asset.line
+#: src/components/asset-viewer.tsx
+msgid "Line {0}"
+msgstr "Строка {0}"
+
 #: src/components/computer-map/screen.tsx
 msgid "Lines: this app. Dashed arrows: last reported computer links."
 msgstr "Линии: это приложение. Пунктирные стрелки: последние сообщения о связях компьютеров"
@@ -4034,6 +4208,10 @@ msgstr "Нажмите и удерживайте, чтобы открыть по
 #: src/components/simfarm-preview.tsx
 msgid "Look again"
 msgstr "Искать снова"
+
+#: src/components/file-computer-picker.tsx
+msgid "Look on other computers"
+msgstr "Искать на других компьютерах"
 
 #: src/components/simfarm-preview.tsx
 msgid "Looking"
@@ -4758,6 +4936,10 @@ msgstr "В фоне ничего не выполняется. Отсоедини
 msgid "Nothing staged"
 msgstr "Ничего не подготовлено"
 
+#: src/components/changes-git-actions.tsx
+msgid "Nothing staged · will stage all"
+msgstr "Индекс пуст · будут добавлены все файлы"
+
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
 msgstr "Пока нечего показать"
@@ -5377,6 +5559,7 @@ msgstr "Нажмите Escape, чтобы отклонить этот запро
 
 #: src/components/asset-viewer.tsx
 #: src/components/custom-theme-preview.tsx
+#: src/components/settings-server-admin.tsx
 msgid "Preview"
 msgstr "Предпросмотр"
 
@@ -5485,9 +5668,38 @@ msgstr "Защищает привязанные компьютеры и сеан
 msgid "Public key copied"
 msgstr "Открытый ключ скопирован"
 
+#: src/components/changes-git-actions.tsx
 #: src/i18n/labels.ts
 msgid "Pull"
 msgstr "Pull"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pull ↓{behind}"
+msgstr "Pull ↓{behind}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pulled changes"
+msgstr "Изменения получены (pull)"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push"
+msgstr "Push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push ↑{ahead}"
+msgstr "Push ↑{ahead}"
+
+#: src/components/changes-git-actions.tsx
+msgid "Push failed"
+msgstr "Не удалось выполнить push"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushed changes"
+msgstr "Изменения отправлены (push)"
+
+#: src/components/changes-git-actions.tsx
+msgid "Pushing…"
+msgstr "Отправка…"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Quality rung"
@@ -5743,6 +5955,10 @@ msgstr "Обновить worktree"
 msgid "Refreshing history…"
 msgstr "Обновление истории…"
 
+#: src/components/settings-server-admin.tsx
+msgid "Release channel"
+msgstr "Канал обновлений"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "Остаток неизвестен"
@@ -5898,9 +6114,38 @@ msgstr "Сбросить масштаб"
 msgid "Resets at {0}"
 msgstr "Сброс {0}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Restart anyway"
+msgstr "Всё равно перезапустить"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway"
+msgstr "Перезапустить Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway on {0}"
+msgstr "Перезапустить Gateway на {0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restart Gateway while busy?"
+msgstr "Перезапустить занятый Gateway?"
+
 #: src/components/update-status-banner.tsx
 msgid "Restart Muqun to finish updating"
 msgstr "Перезапустите Muqun, чтобы завершить обновление"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway…"
+msgstr "Перезапуск Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting Gateway… Waiting for it to come back online."
+msgstr "Перезапуск Gateway… Ожидание возвращения в сеть"
+
+#: src/components/settings-server-admin.tsx
+msgid "Restarting…"
+msgstr "Перезапуск…"
 
 #: src/components/settings-theme-sheet.tsx
 msgid "Restore default"
@@ -5936,11 +6181,17 @@ msgstr "Возобновить"
 #: src/components/home-composer-dock.tsx
 #: src/components/pane-history-sheet.tsx
 #: src/components/server-terminal-workspace.tsx
+#: src/components/settings-server-admin.tsx
 #: src/components/terminal-boundary.tsx
 #: src/components/update-status-banner.tsx
 #: src/hooks/use-home-commands.ts
 msgid "Retry"
 msgstr "Повторить"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Retry checking {0}"
+msgstr "Повторить проверку {0}"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Retry connection"
@@ -6786,14 +7037,26 @@ msgstr "SSH-хосты"
 msgid "SSH tunnel through {host} is down"
 msgstr "SSH-туннель через {host} разорван"
 
+#: src/components/settings-server-admin.tsx
+msgid "Stable"
+msgstr "Стабильный"
+
 #: src/components/settings-appearance.tsx
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Stage"
 msgstr "Сцена"
 
+#: src/components/changes-git-actions.tsx
+msgid "Stage all"
+msgstr "Индексировать все"
+
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage diagnostics"
 msgstr "Диагностика Сцены"
+
+#: src/components/change-tree-rows.tsx
+msgid "Stage file"
+msgstr "Добавить файл в индекс"
 
 #: src/app/settings-stage-diagnostics.tsx
 msgid "Stage log copied"
@@ -6905,10 +7168,26 @@ msgstr "Запускается {agent}…"
 msgid "Starting {name}"
 msgstr "Запускаем {name}"
 
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway restart…"
+msgstr "Запуск перезапуска Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting Gateway update…"
+msgstr "Запуск обновления Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting restart…"
+msgstr "Запуск перезапуска…"
+
 #: src/app/explore.tsx
 #: src/components/pairing-camera.tsx
 msgid "Starting the camera"
 msgstr "Запускаем камеру"
+
+#: src/components/settings-server-admin.tsx
+msgid "Starting update…"
+msgstr "Запуск обновления…"
 
 #: src/components/new-task-sheet.tsx
 #: src/components/simfarm-stage.tsx
@@ -7052,6 +7331,10 @@ msgstr "Переключать автоматически"
 msgid "Switch between open files"
 msgstr "Переключиться между открытыми файлами"
 
+#: src/components/changes-git-actions.tsx
+msgid "Switch branch: {branchLabel}"
+msgstr "Переключить ветку: {branchLabel}"
+
 #: src/i18n/labels.ts
 msgctxt "agent slash command"
 msgid "Switch language model"
@@ -7088,6 +7371,10 @@ msgstr "Переключиться на чат"
 #: src/i18n/labels.ts
 msgid "Switch to the terminal view"
 msgstr "Переключиться на терминал"
+
+#: src/components/changes-git-actions.tsx
+msgid "Switched branch"
+msgstr "Ветка переключена"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Switches {agentName} itself into {native}. Only this session."
@@ -7363,6 +7650,7 @@ msgstr "Камера не запустилась"
 msgid "The camera reported an error."
 msgstr "Камера сообщила об ошибке"
 
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 msgid "The computer could not be reached."
 msgstr "Не удалось связаться с компьютером"
@@ -7410,6 +7698,10 @@ msgstr "Список файлов изменился. Обновите его, �
 #: src/components/settings-font-sheet.tsx
 msgid "The font file is missing. Add it again."
 msgstr "Файл шрифта не найден. Добавьте его снова"
+
+#: src/components/changes-git-actions.tsx
+msgid "The Git command did not complete."
+msgstr "Команда Git не завершилась"
 
 #: src/components/agent-worktree-sheet.tsx
 msgid "The host made a worktree but did not say where."
@@ -7708,6 +8000,10 @@ msgstr "Это не шрифт TrueType или OpenType"
 msgid "This file is not among the session artifacts."
 msgstr "Этого файла нет среди артефактов сеанса"
 
+#: src/components/file-computer-picker.tsx
+msgid "This file is on more than one computer."
+msgstr "Этот файл есть на нескольких компьютерах"
+
 #: src/components/settings-font-sheet.tsx
 msgid "This file is too large."
 msgstr "Этот файл слишком большой"
@@ -7719,6 +8015,14 @@ msgstr "Не удалось прочитать этот шрифт"
 #: src/lib/network-error.ts
 msgid "This Gateway does not answer to that address."
 msgstr "Этот Gateway не отвечает по этому адресу"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Restarting now will interrupt active work."
+msgstr "На этом Gateway активных задач: {tasks}, открытых сеансов терминала: {terminals}. Перезапуск прервёт текущую работу"
+
+#: src/components/settings-server-admin.tsx
+msgid "This Gateway has {tasks} active task(s) and {terminals} open terminal session(s). Updating now will interrupt active work while it restarts."
+msgstr "На этом Gateway активных задач: {tasks}, открытых сеансов терминала: {terminals}. Обновление прервёт текущую работу на время перезапуска"
 
 #: src/components/pane-history-sheet.tsx
 msgid "This Gateway no longer offers saved segments. The pages already read are kept here."
@@ -8129,6 +8433,14 @@ msgstr "Отвязываем…"
 msgid "Unreachable"
 msgstr "Недоступен"
 
+#: src/components/changes-git-actions.tsx
+msgid "Unstage all"
+msgstr "Убрать все из индекса"
+
+#: src/components/change-tree-rows.tsx
+msgid "Unstage file"
+msgstr "Убрать файл из индекса"
+
 #: src/components/diff-rows.tsx
 msgid "Unstaged"
 msgstr "Не в индексе"
@@ -8170,9 +8482,22 @@ msgstr "Стрелка вверх"
 msgid "Update"
 msgstr "Обновить"
 
+#: src/components/settings-server-admin.tsx
+msgid "Update anyway"
+msgstr "Всё равно обновить"
+
 #: src/components/update-status-banner.tsx
 msgid "Update download failed. Try again."
 msgstr "Не удалось скачать обновление. Повторите попытку"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway"
+msgstr "Обновить Gateway"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway on {0}"
+msgstr "Обновить Gateway на {0}"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Update Gateway on this computer first."
@@ -8186,6 +8511,10 @@ msgstr "Обновите Gateway на этом компьютере и подк�
 #: src/components/home-composer-dock.tsx
 msgid "Update Gateway to use computer references in this conversation."
 msgstr "Обновите Gateway, чтобы упоминать компьютеры в этом разговоре"
+
+#: src/components/settings-server-admin.tsx
+msgid "Update Gateway while busy?"
+msgstr "Обновить занятый Gateway?"
 
 #: src/components/agent-assignment-bar.tsx
 msgid "Update Herdr on the computer to 0.9.0 or newer, then restart the session, to assign a task to another assistant"
@@ -8239,6 +8568,28 @@ msgstr "Обновите Gateway для поиска папок. Вы по-пр�
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "Обновится при повторном открытии"
+
+#. placeholder {0}: server.label
+#. placeholder {1}: result.targetVersion
+#: src/components/settings-server-admin.tsx
+msgid "Updating {0} to v{1}."
+msgstr "Обновление {0} до v{1}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway…"
+msgstr "Обновление Gateway…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating Gateway… Waiting for it to come back online."
+msgstr "Обновление Gateway… Ожидание возвращения в сеть"
+
+#: src/components/settings-server-admin.tsx
+msgid "Updating…"
+msgstr "Обновление…"
+
+#: src/components/settings-server-admin.tsx
+msgid "Upgrade Gateway on this computer to enable remote updates and restarts from the App."
+msgstr "Обновите Gateway на этом компьютере, чтобы включить удалённые обновления и перезапуск из приложения"
 
 #: src/components/attachment-strip.tsx
 msgid "upload failed"
@@ -8308,6 +8659,27 @@ msgstr "Имя пользователя"
 msgid "Uses the theme's Home artwork in the position chosen by your Home layout. Themes without Home artwork show no illustration."
 msgstr "Иллюстрация главного экрана темы отображается в месте, заданном его макетом. Если в теме нет такой иллюстрации, она не отображается"
 
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Up to date"
+msgstr "v{0} · Актуальная версия"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update available"
+msgstr "v{0} · Доступно обновление"
+
+#. placeholder {0}: updateStatus.currentVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} · Update check failed"
+msgstr "v{0} · Ошибка проверки обновлений"
+
+#. placeholder {0}: updateStatus.currentVersion
+#. placeholder {1}: updateStatus.latestVersion
+#: src/components/settings-server-admin.tsx
+msgid "v{0} → v{1} available"
+msgstr "Доступно v{0} → v{1}"
+
 #. placeholder {0}: fontAxesSummary(axes)
 #: src/components/settings-font-sheet.tsx
 msgid "Variable · {0}"
@@ -8317,6 +8689,10 @@ msgstr "Вариативный · {0}"
 #: src/app/settings.tsx
 msgid "Version {version}{0}"
 msgstr "Версия {version}{0}"
+
+#: src/components/settings-server-admin.tsx
+msgid "Version & updates"
+msgstr "Версия и обновления"
 
 #: src/components/settings-home-summary.tsx
 msgid "Via {name}"
@@ -8376,6 +8752,11 @@ msgstr "Дождаться задачи"
 #: src/components/agent-workbench.tsx
 msgid "Wait for the turn to end before choosing a model."
 msgstr "Дождитесь завершения хода, прежде чем выбирать модель"
+
+#. placeholder {0}: server.label
+#: src/components/settings-server-admin.tsx
+msgid "Waiting for {0} to reconnect."
+msgstr "Ожидание переподключения {0}"
 
 #: src/components/agent-tool-group-line.tsx
 msgid "Waiting for approval"
