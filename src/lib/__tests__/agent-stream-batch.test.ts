@@ -8,6 +8,7 @@ import {
 } from '../agent-protocol';
 import {
   agentPromptUsesOptimisticRow,
+  filterUpsertItemsForGroupedTimeline,
   reconcileAgentSnapshotPending,
   upsertTimelineItems,
 } from '../agent-timeline-upsert';
@@ -328,5 +329,102 @@ describe('snapshot and local send races', () => {
     expect(reconcileAgentSnapshotPending([pending], [], true)).toEqual([]);
     expect(reconcileAgentSnapshotPending([], [])).toEqual([]);
     expect(reconcileAgentSnapshotPending([item('removed_canonical', 10)], [])).toEqual([]);
+  });
+});
+
+describe('grouped timeline stream batching and covered-activity deduplication', () => {
+  const groupRow = (
+    firstId: string,
+    lastId: string,
+    calls: number,
+    seq: number,
+    messageId = 'msg_1'
+  ): TimelineItem => ({
+    id: `grp_${firstId}`,
+    message_id: messageId,
+    ordinal: 0,
+    role: 'assistant',
+    seq,
+    updated_ms: seq,
+    part: {
+      type: 'tool_group',
+      group_id: `grp_${firstId}`,
+      first_item_id: firstId,
+      last_item_id: lastId,
+      sort_rank: 2,
+      calls,
+      thoughts: 0,
+      item_count: calls,
+      failed: 0,
+      running: true,
+    },
+  });
+
+  const rawTool = (id: string, seq: number, ordinal: number, name = 'read'): TimelineItem => ({
+    id,
+    message_id: 'msg_1',
+    ordinal,
+    role: 'assistant',
+    seq,
+    updated_ms: seq,
+    part: {
+      type: 'tool',
+      id: `call_${id}`,
+      name,
+      input: {},
+      content: [],
+      metadata: {},
+      state: 'completed',
+    },
+  });
+
+  test('coalesces streaming groups by id alongside items and ignores stale group revisions', () => {
+    const events: AgentDomainEvent[] = [];
+    const batch = createAgentStreamBatch((event) => events.push(event));
+    batch.push({
+      type: 'agent.timeline.upsert',
+      asid: 'ses_1',
+      seq: 10,
+      items: [rawTool('t1', 10, 0)],
+      groups: [groupRow('t1', 't1', 1, 10)],
+    });
+    batch.push({
+      type: 'agent.timeline.upsert',
+      asid: 'ses_1',
+      seq: 12,
+      items: [rawTool('t2', 12, 1)],
+      groups: [groupRow('t1', 't2', 2, 12)],
+    });
+    // Stale group revision seq=11 cannot overwrite seq=12.
+    batch.push({
+      type: 'agent.timeline.upsert',
+      asid: 'ses_1',
+      seq: 11,
+      items: [],
+      groups: [groupRow('t1', 't1', 1, 11)],
+    });
+    batch.flush();
+    expect(events).toHaveLength(1);
+    const flushed = events[0];
+    if (flushed?.type !== 'agent.timeline.upsert') throw new Error('expected upsert');
+    expect(flushed.seq).toBe(12);
+    expect(flushed.groups).toHaveLength(1);
+    expect(flushed.groups?.[0]?.part.type === 'tool_group' && flushed.groups[0].part.calls).toBe(2);
+  });
+
+  test('filters raw activity items when server groups arrive and removes raw items covered by a tool_group', () => {
+    const t1 = rawTool('msg_1:t1', 1, 0);
+    const t2 = rawTool('msg_1:t2', 2, 1);
+    const question = rawTool('msg_1:ask', 3, 2, 'AskUserQuestion');
+    const textReply = item('msg_1:text', 4, { message_id: 'msg_1', ordinal: 3 });
+    const grp = groupRow('msg_1:t1', 'msg_1:t2', 2, 5);
+
+    const filtered = filterUpsertItemsForGroupedTimeline([t1, t2, question, textReply], [grp]);
+    expect(filtered.map((row) => row.id)).toEqual(['msg_1:ask', 'msg_1:text', 'grp_msg_1:t1']);
+
+    // If a session previously held raw activity items [t1, t2] before grp_msg_1:t1 arrived,
+    // upserting grp_msg_1:t1 replaces the covered raw activity span cleanly without duplicates.
+    const deduplicated = upsertTimelineItems([t1, t2], filtered);
+    expect(deduplicated.map((row) => row.id)).toEqual(['grp_msg_1:t1', 'msg_1:ask', 'msg_1:text']);
   });
 });

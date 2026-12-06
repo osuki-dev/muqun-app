@@ -69,6 +69,7 @@ const HOME_THREAD_PANE_ROWS = 80;
  */
 export function followHomeSession({
   readHistoryCursor,
+  readGrouped,
   serverId,
   sessionId,
   asid,
@@ -82,6 +83,7 @@ export function followHomeSession({
   asid: string;
   onSnapshot: (snapshot: AgentSessionSnapshot) => void;
   readHistoryCursor?: () => string | null | undefined;
+  readGrouped?: () => boolean | undefined;
   /** Events about this session; `agent.resync` is answered with a read instead. */
   onEvent: (event: AgentDomainEvent) => void;
   onNotFound?: () => void;
@@ -110,7 +112,11 @@ export function followHomeSession({
     reading = true;
     readStartedAtMs = Date.now();
     const historyCursor = readHistoryCursor?.();
-    void getAgentSessionSnapshot(sessionId, asid, { historyCursor })
+    const grouped = readGrouped?.();
+    void getAgentSessionSnapshot(sessionId, asid, {
+      historyCursor,
+      ...(grouped !== undefined ? { grouped } : {}),
+    })
       .then(
         (snapshot) => {
           if (active && owns()) {

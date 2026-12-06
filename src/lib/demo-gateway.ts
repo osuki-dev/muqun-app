@@ -33,6 +33,7 @@ import type {
   AgentDomainEvent,
   AgentSessionInfo,
   AgentSessionSnapshot,
+  AgentTimelineGroup,
   TimelineItem,
 } from '@/lib/agent-protocol';
 import { parseTimelineItems } from '@/lib/agent-protocol';
@@ -2865,4 +2866,39 @@ export function demoGitDiff(
     // Every line is newline-terminated, as git writes them.
     patch: end > start ? `${all.slice(start, end).join('\n')}\n` : '',
   });
+}
+
+/** Lazy tool-group expansion fallback for Demo Mode snapshots. */
+export function demoAgentTimelineGroup(asid: string, groupId: string): AgentTimelineGroup | null {
+  const snapshot =
+    demoSessionRecoverySnapshot(asid) ??
+    (asid === DEMO_COMPACTION_ASID ? demoCompactionSnapshot() : null) ??
+    demoCompactionLogsSnapshot(asid) ??
+    demoNotificationSnapshot(asid) ??
+    demoNativePreviewSnapshot(asid) ??
+    demoAgentSessionSnapshot(asid);
+  if (!snapshot) return null;
+  const firstId = groupId.startsWith('grp_') ? groupId.slice(4) : groupId;
+  const start = snapshot.timeline.findIndex((item) => item.id === firstId || item.id === groupId);
+  if (start < 0) return null;
+  const first = snapshot.timeline[start]!;
+  if (first.part.type === 'tool_group') {
+    return {
+      group_id: groupId,
+      items: first.part.single_item ? [first.part.single_item] : (first.part.surfaced ?? []),
+    };
+  }
+  const items: TimelineItem[] = [];
+  for (let i = start; i < snapshot.timeline.length; i++) {
+    const candidate = snapshot.timeline[i]!;
+    if (
+      candidate.role === 'user' ||
+      candidate.part.type === 'text' ||
+      candidate.part.type === 'compaction' ||
+      candidate.part.type === 'status'
+    )
+      break;
+    items.push(candidate);
+  }
+  return { group_id: groupId, items };
 }

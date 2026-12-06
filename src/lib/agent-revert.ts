@@ -69,7 +69,11 @@ export function removeTimelineItems(
 ): TimelineItem[] {
   if (ids.length === 0) return previous as TimelineItem[];
   const removed = new Set(ids);
-  const kept = previous.filter((item) => !removed.has(item.id));
+  const kept = previous.filter((item) => {
+    if (removed.has(item.id)) return false;
+    if (item.part.type === 'tool_group' && removed.has(item.part.first_item_id)) return false;
+    return true;
+  });
   return kept.length === previous.length ? (previous as TimelineItem[]) : kept;
 }
 

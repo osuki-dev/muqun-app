@@ -948,10 +948,40 @@ export function parseShellStatus(value: unknown): ShellStatus {
   return 'running';
 }
 
+export interface ToolGroupPart {
+  type: 'tool_group';
+  group_id: string;
+  first_item_id: string;
+  last_item_id: string;
+  sort_rank?: number;
+  calls: number;
+  thoughts: number;
+  item_count: number;
+  failed: number;
+  first_failed_id?: string;
+  latest_failed?: boolean;
+  running?: boolean;
+  added?: number;
+  removed?: number;
+  duration_ms?: number;
+  latest?: TimelineItem;
+  single_item?: TimelineItem;
+  surfaced?: TimelineItem[];
+}
+
+export const AGENT_TIMELINE_GROUPS_CAPABILITY = 'agent_timeline_groups_v1';
+
+export function gatewaySupportsTimelineGroups(
+  capabilities: readonly string[] | undefined | null
+): boolean {
+  return Array.isArray(capabilities) && capabilities.includes(AGENT_TIMELINE_GROUPS_CAPABILITY);
+}
+
 export type AgentPart =
   | { type: 'text'; text: string }
   | { type: 'reasoning'; text: string; duration_ms?: number }
   | ToolPart
+  | ToolGroupPart
   | {
       type: 'compaction';
       status: CompactionStatus;
@@ -1111,7 +1141,73 @@ function parseToolPart(rec: Record<string, unknown>): ToolPart | null {
   return part;
 }
 
-export function parseAgentPart(value: unknown): AgentPart | null {
+function parseToolGroupPart(rec: Record<string, unknown>, depth: number): ToolGroupPart | null {
+  if (depth > 0) return null;
+  const groupId = pickString(rec, ['group_id', 'id']);
+  const firstItemId = pickString(rec, ['first_item_id']);
+  const lastItemId = pickString(rec, ['last_item_id']) ?? firstItemId;
+  const rawCalls = asFiniteNumber(rec.calls);
+  const rawThoughts = asFiniteNumber(rec.thoughts);
+  const rawItemCount = asFiniteNumber(rec.item_count);
+  if (
+    !groupId ||
+    !firstItemId ||
+    !lastItemId ||
+    rawCalls === undefined ||
+    rawThoughts === undefined ||
+    rawItemCount === undefined
+  )
+    return null;
+  const calls = Math.max(0, Math.floor(rawCalls));
+  const thoughts = Math.max(0, Math.floor(rawThoughts));
+  const itemCount = Math.max(calls + thoughts, Math.floor(rawItemCount));
+  const failed = Math.max(0, Math.floor(asFiniteNumber(rec.failed) ?? 0));
+  const part: ToolGroupPart = {
+    type: 'tool_group',
+    group_id: groupId,
+    first_item_id: firstItemId,
+    last_item_id: lastItemId,
+    calls,
+    thoughts,
+    item_count: itemCount,
+    failed,
+  };
+  const sortRank = asFiniteNumber(rec.sort_rank);
+  if (sortRank !== undefined) part.sort_rank = sortRank;
+  const firstFailedId = pickString(rec, ['first_failed_id']);
+  if (firstFailedId) part.first_failed_id = firstFailedId;
+  const latestFailed = asBool(rec.latest_failed);
+  if (latestFailed !== undefined) part.latest_failed = latestFailed;
+  const running = asBool(rec.running);
+  if (running !== undefined) part.running = running;
+  const added = asFiniteNumber(rec.added);
+  if (added !== undefined) part.added = added;
+  const removed = asFiniteNumber(rec.removed);
+  if (removed !== undefined) part.removed = removed;
+  const durationMs = asFiniteNumber(rec.duration_ms);
+  if (durationMs !== undefined) part.duration_ms = durationMs;
+  const latest =
+    rec.latest !== undefined
+      ? (parseTimelineItemAtDepth(rec.latest, depth + 1) ?? undefined)
+      : undefined;
+  if (latest) part.latest = latest;
+  const singleItem =
+    rec.single_item !== undefined
+      ? (parseTimelineItemAtDepth(rec.single_item, depth + 1) ?? undefined)
+      : undefined;
+  if (singleItem) part.single_item = singleItem;
+  if (Array.isArray(rec.surfaced)) {
+    const surfaced: TimelineItem[] = [];
+    for (const entry of rec.surfaced) {
+      const item = parseTimelineItemAtDepth(entry, depth + 1);
+      if (item) surfaced.push(item);
+    }
+    if (surfaced.length > 0) part.surfaced = surfaced;
+  }
+  return part;
+}
+
+function parseAgentPartAtDepth(value: unknown, depth: number): AgentPart | null {
   const rec = asRecord(value);
   if (!rec) return null;
   const type = asString(rec.type);
@@ -1130,6 +1226,8 @@ export function parseAgentPart(value: unknown): AgentPart | null {
     }
     case 'tool':
       return parseToolPart(rec);
+    case 'tool_group':
+      return parseToolGroupPart(rec, depth);
     case 'compaction': {
       const status = parseCompactionStatus(rec.status);
       const summary = asString(rec.summary);
@@ -1231,6 +1329,10 @@ export function parseAgentPart(value: unknown): AgentPart | null {
   }
 }
 
+export function parseAgentPart(value: unknown): AgentPart | null {
+  return parseAgentPartAtDepth(value, 0);
+}
+
 // ---------------------------------------------------------------------------
 // Timeline
 // ---------------------------------------------------------------------------
@@ -1315,12 +1417,12 @@ export interface TimelineItem {
   row_key?: string;
 }
 
-export function parseTimelineItem(value: unknown): TimelineItem | null {
+function parseTimelineItemAtDepth(value: unknown, depth: number): TimelineItem | null {
   const rec = asRecord(value);
   if (!rec) return null;
   const id = asString(rec.id);
   if (!id) return null;
-  const part = parseAgentPart(rec.part);
+  const part = parseAgentPartAtDepth(rec.part, depth);
   if (!part) return null;
   const role = parseTimelineRole(rec.role);
   const generation = role === 'assistant' ? parseMessageGeneration(rec.generation) : undefined;
@@ -1352,6 +1454,29 @@ export function parseTimelineItem(value: unknown): TimelineItem | null {
     ...(generation ? { generation } : {}),
     ...(attachments.length > 0 ? { attachments } : {}),
     ...(imageAssets.length > 0 ? { image_assets: imageAssets } : {}),
+  };
+}
+
+export function parseTimelineItem(value: unknown): TimelineItem | null {
+  return parseTimelineItemAtDepth(value, 0);
+}
+
+export interface AgentTimelineGroup {
+  group_id: string;
+  items: TimelineItem[];
+}
+
+export function parseAgentTimelineGroup(
+  value: unknown,
+  fallbackGroupId = ''
+): AgentTimelineGroup | null {
+  const rec = asRecord(value);
+  if (!rec || !Array.isArray(rec.items)) return null;
+  const groupId = pickString(rec, ['group_id', 'id']) ?? fallbackGroupId;
+  if (!groupId) return null;
+  return {
+    group_id: groupId,
+    items: sortTimeline(parseTimelineItems(rec.items)),
   };
 }
 
@@ -1418,8 +1543,29 @@ export function orderKeyAfter(items: readonly TimelineItem[]): string {
 }
 
 /**
- * The timeline's own order: `(order key, ordinal)`, with message ids sorting
- * by creation.
+ * Sibling rank within the same `(message_id, ordinal)`, matching Gateway's
+ * `kind_rank`: reasoning (0) -> text (1) -> tool (2) -> other (3). A
+ * `tool_group` inherits its first item's `sort_rank` so a group starting with
+ * reasoning at `ordinal: 0` sorts strictly before assistant text at `ordinal: 0`.
+ */
+export function partRank(part: AgentPart): number {
+  switch (part.type) {
+    case 'reasoning':
+      return 0;
+    case 'text':
+      return 1;
+    case 'tool':
+      return 2;
+    case 'tool_group':
+      return part.sort_rank ?? 2;
+    default:
+      return 3;
+  }
+}
+
+/**
+ * The timeline's own order: `(order key, ordinal, part rank)`, with message ids
+ * sorting by creation.
  *
  * Stable, and applied to a copy: sorting the array a render is reading from is
  * how a list gets a row in two places at once. Keys that sort equal keep the
@@ -1428,10 +1574,16 @@ export function orderKeyAfter(items: readonly TimelineItem[]): string {
  */
 export function sortTimeline(items: readonly TimelineItem[]): TimelineItem[] {
   return items
-    .map((item, index) => ({ item, index, key: timelineOrderKey(item) }))
+    .map((item, index) => ({
+      item,
+      index,
+      key: timelineOrderKey(item),
+      rank: partRank(item.part),
+    }))
     .sort((a, b) => {
       if (a.key !== b.key) return a.key < b.key ? -1 : 1;
       if (a.item.ordinal !== b.item.ordinal) return a.item.ordinal - b.item.ordinal;
+      if (a.rank !== b.rank) return a.rank - b.rank;
       return a.index - b.index;
     })
     .map((entry) => entry.item);
@@ -3421,7 +3573,13 @@ export type AgentDomainEvent =
       status: AgentRunStatus;
       error?: AgentErrorInfo;
     }
-  | { type: 'agent.timeline.upsert'; asid: string; seq: number; items: TimelineItem[] }
+  | {
+      type: 'agent.timeline.upsert';
+      asid: string;
+      seq: number;
+      items: TimelineItem[];
+      groups?: TimelineItem[];
+    }
   | { type: 'agent.timeline.removed'; asid: string; seq: number; ids: string[] }
   | { type: 'agent.permission.pending'; asid: string; seq: number; request: PermissionRequest }
   | { type: 'agent.permission.resolved'; asid: string; seq: number; request_id: string }
@@ -3540,7 +3698,16 @@ export function parseAgentDomainEvent(eventName: string, data: unknown): AgentDo
       const items = parseTimelineItems(
         Array.isArray(rec.items) ? rec.items : rec.item !== undefined ? [rec.item] : []
       );
-      return items.length > 0 ? { type, asid, seq, items } : null;
+      const groups = Array.isArray(rec.groups) ? parseTimelineItems(rec.groups) : [];
+      return items.length > 0 || groups.length > 0
+        ? {
+            type,
+            asid,
+            seq,
+            items,
+            ...(groups.length > 0 ? { groups } : {}),
+          }
+        : null;
     }
     case 'agent.timeline.removed': {
       const ids = asStringArray(rec.ids);

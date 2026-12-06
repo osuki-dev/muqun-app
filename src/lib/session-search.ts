@@ -254,10 +254,19 @@ export function revealRowKey(
 ): string | undefined {
   let byMessage: string | undefined;
   for (const key of keys) {
-    const items = rows[key]?.items;
-    if (!items) continue;
-    if (items.some((item) => item.id === itemId)) return key;
-    if (!byMessage && items.some((item) => item.message_id === messageId)) byMessage = key;
+    const row = rows[key];
+    if (!row) continue;
+    if (row.items.some((item) => item.id === itemId)) return key;
+    const group = row.toolGroup;
+    if (
+      group &&
+      (group.first_item_id === itemId ||
+        group.last_item_id === itemId ||
+        group.latest?.id === itemId ||
+        group.single_item?.id === itemId)
+    )
+      return key;
+    if (!byMessage && row.items.some((item) => item.message_id === messageId)) byMessage = key;
   }
   return byMessage;
 }

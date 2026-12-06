@@ -765,6 +765,12 @@ export function sessionActivity(
     if (part.type === 'tool') {
       const argument = toolArgument(part);
       text = argument ? `${capitalized(part.name)}: ${argument}` : capitalized(part.name);
+    } else if (part.type === 'tool_group') {
+      const inner = (part.latest ?? part.single_item)?.part;
+      if (inner?.type === 'tool') {
+        const argument = toolArgument(inner);
+        text = argument ? `${capitalized(inner.name)}: ${argument}` : capitalized(inner.name);
+      }
     } else if (part.type === 'text') {
       text = part.text
         .split('\n')

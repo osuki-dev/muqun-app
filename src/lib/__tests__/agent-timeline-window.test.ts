@@ -128,4 +128,40 @@ describe('windowStartForSnapshot', () => {
     expect(newestWindowStart(timeline, 2, true)).toBe(2);
     expect(timeline[2]?.id).toBe('ask-1');
   });
+
+  test('sizes a 150-call server tool_group as 1 visible block and never starves earlier turns on pull-down', () => {
+    const timeline: TimelineItem[] = [];
+    for (let turn = 0; turn < 20; turn++) {
+      timeline.push(item(`prompt-${turn}`, { message_id: `u-${turn}`, role: 'user' }));
+      timeline.push(
+        item(`grp_t-${turn}-0`, {
+          message_id: `a-${turn}`,
+          part: {
+            type: 'tool_group',
+            group_id: `grp_t-${turn}-0`,
+            first_item_id: `t-${turn}-0`,
+            last_item_id: `t-${turn}-149`,
+            sort_rank: 0,
+            calls: 150,
+            thoughts: 25,
+            item_count: 175,
+            failed: 0,
+          },
+        })
+      );
+      timeline.push(item(`reply-${turn}`, { message_id: `a-${turn}`, ordinal: 1 }));
+    }
+    // 20 turns * 3 visible blocks (prompt + 150-call tool_group + reply) = 60 visible blocks.
+    // Initial 40-block window starts at index 20 (turn 6's reply), keeping 13+ full turns visible.
+    const start40 = newestWindowStart(timeline, 40, true);
+    expect(start40).toBe(20);
+    expect(timeline[start40]?.id).toBe('reply-6');
+
+    // Pulling down by 40 visible blocks reaches index 0 (all earlier turns) in a single step.
+    expect(earlierWindowStart(timeline, start40, 40, true)).toBe(0);
+    // Stepping earlier by 6 visible blocks lands cleanly 2 full turns earlier.
+    const prev6 = earlierWindowStart(timeline, start40, 6, true);
+    expect(prev6).toBe(14);
+    expect(timeline[prev6]?.id).toBe('reply-4');
+  });
 });

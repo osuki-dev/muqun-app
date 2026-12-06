@@ -95,7 +95,7 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
   const tint = summary.latestFailed ? theme.colors.danger : colors.accent;
   const running = summary.running !== undefined && !stopped;
   const { calls, failed } = summary;
-  const count = t`${plural(calls, { one: '# tool call', other: '# tool calls' })}`;
+  const count = calls > 0 ? t`${plural(calls, { one: '# tool call', other: '# tool calls' })}` : '';
   const failedLabel = t`${failed} failed`;
 
   const meta = (
@@ -140,9 +140,11 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
           {formatToolDuration(summary.elapsedMs)}
         </Text>
       ) : null}
-      <Text variant="caption" color={theme.colors.textMuted} numberOfLines={1}>
-        {count}
-      </Text>
+      {count ? (
+        <Text variant="caption" color={theme.colors.textMuted} numberOfLines={1}>
+          {count}
+        </Text>
+      ) : null}
     </View>
   );
 

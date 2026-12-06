@@ -88,6 +88,7 @@ import {
 } from '@/lib/agent-workspace-missing';
 import { AgentTranscriptSkeleton } from '@/components/agent-transcript-skeleton';
 import {
+  AGENT_TIMELINE_GROUPS_CAPABILITY,
   getAgentSessionSnapshot,
   moveAgentSession,
   sessionWorktreeName,
@@ -114,6 +115,7 @@ import {
   getAgentProjects,
   openAgentSessionStream,
   getAgentTimelineDelta,
+  getAgentTimelineGroup,
   backgroundAgentSession,
   compactAgentSession,
   deleteAgentSession,
@@ -259,10 +261,12 @@ import {
 } from '@/lib/agent-subtasks';
 import {
   agentPromptUsesOptimisticRow,
+  filterUpsertItemsForGroupedTimeline,
   reconcileAgentSnapshotPending,
   sameTimeline,
   upsertTimelineItems,
 } from '@/lib/agent-timeline-upsert';
+import { useAppSettings } from '@/stores/app-settings';
 import {
   applyCompactionEvent,
   beginCompaction,
@@ -897,6 +901,10 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     if (initialAgentId) selectAgent(initialAgentId);
   }, [initialAgentId, selectAgent]);
   const [transcriptStore] = useState(createAgentTranscriptStore);
+  const groupToolCalls = useAppSettings((state) => state.groupToolCalls);
+  useLayoutEffect(() => {
+    transcriptStore.getState().setGrouping(groupToolCalls);
+  }, [transcriptStore, groupToolCalls]);
   // `@` offers this computer's linked peers: the computers it can hand part of
   // the work to. The prompt goes to the session as typed; the session's own
   // instructions already name them.
@@ -912,15 +920,24 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     })) ?? [];
   const setTimeline = transcriptStore.getState().setTimeline;
   const timelineEmpty = useStore(transcriptStore, (state) => state.timeline.length === 0);
-  const transcriptChildren = useStore(transcriptStore, (state) =>
-    JSON.stringify([
-      ...new Set(
-        state.timeline.flatMap(({ part }) =>
-          part.type === 'tool' && part.child_session_id ? [part.child_session_id] : []
-        )
-      ),
-    ])
-  );
+  const transcriptChildren = useStore(transcriptStore, (state) => {
+    const ids = new Set<string>();
+    const collect = (item: TimelineItem | undefined) => {
+      if (item?.part.type === 'tool' && item.part.child_session_id)
+        ids.add(item.part.child_session_id);
+    };
+    for (const entry of state.timeline) {
+      if (entry.part.type === 'tool_group') {
+        collect(entry.part.single_item);
+        collect(entry.part.latest);
+        for (const surfaced of entry.part.surfaced ?? []) collect(surfaced);
+        for (const inner of state.expandedGroups[entry.part.group_id] ?? []) collect(inner);
+      } else {
+        collect(entry);
+      }
+    }
+    return JSON.stringify([...ids]);
+  });
   // Index into `timeline` where the rendered window starts; history above it is
   // paged in on demand so entering a session lands on the latest messages.
   const [windowStart, setWindowStart] = useState(0);
@@ -967,7 +984,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     historyCursorRef.current = undefined;
     historyPagingRef.current = false;
     setEarlierExhausted(false);
-  }, [activeAsid, serverId, entrySource]);
+    transcriptStore.getState().resetGroups();
+  }, [activeAsid, serverId, entrySource, transcriptStore]);
   // Opening a session answers its question notices: the form is on screen now.
   useEffect(() => {
     if (activeAsid) useInAppNotifications.getState().dismissQuestions(activeAsid, serverId);
@@ -1154,6 +1172,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     const cached = nextAsid
       ? agentEntryPreviews.read(readPreparationSource(true), nextAsid)
       : undefined;
+    transcriptStore.getState().resetGroups();
     setTimeline(cached ?? [], 0);
     setSessionInfo(null);
     windowStartRef.current = 0;
@@ -2217,9 +2236,14 @@ export const AgentWorkbench = memo(function AgentWorkbench({
               let requestedCursor = mode === 'enter' ? undefined : historyCursorRef.current;
               const baseline = appliedSnapshot.current;
               const capabilities = useServerCapabilities.getState().byServer[serverId];
+              const grouped =
+                typeof transcriptStore !== 'undefined'
+                  ? transcriptStore.getState()?.grouping
+                  : undefined;
               let snap = await getAgentSessionSnapshot(sessionId, asid, {
                 current: ownsSnapshot,
                 limit: HISTORY_PAGE_SIZE,
+                grouped,
                 retained:
                   mode === 'enter' &&
                   capabilities?.includes('agent_session_resume_v1') &&
@@ -2246,6 +2270,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
                 snap = await getAgentSessionSnapshot(sessionId, asid, {
                   current: ownsSnapshot,
                   limit: HISTORY_PAGE_SIZE,
+                  grouped,
                   historyCursor: requestedCursor,
                   capabilities: useServerCapabilities.getState().byServer[serverId],
                 });
@@ -2591,6 +2616,29 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     enterSnapshot();
   }, [activeAsid, entrySource, globalOwnerEpoch, visible]);
 
+  // Toggling `grouping` in Settings while a session is open on a Gateway that
+  // projects `tool_group` rows refetches `timeline/window` with the new flag.
+  const reloadGroupedProjection = useEffectEvent(() => {
+    if (
+      !activeAsidRef.current ||
+      !appliedSnapshot.current ||
+      useServerCapabilities
+        .getState()
+        .byServer[serverId]?.includes(AGENT_TIMELINE_GROUPS_CAPABILITY) !== true
+    )
+      return;
+    historyCursorRef.current = undefined;
+    appliedSnapshot.current = null;
+    void loadSnapshot('refresh').catch(() => {});
+  });
+  const previousGroupToolCallsRef = useRef(groupToolCalls);
+  useEffect(() => {
+    transcriptStore.getState().setGrouping(groupToolCalls);
+    if (previousGroupToolCallsRef.current === groupToolCalls) return;
+    previousGroupToolCallsRef.current = groupToolCalls;
+    reloadGroupedProjection();
+  }, [groupToolCalls, transcriptStore]);
+
   // Load known projects for workspace switcher
   useEffect(() => {
     let mounted = true;
@@ -2686,9 +2734,20 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       const forActiveSession = !event.asid || event.asid === activeAsid;
 
       switch (event.type) {
-        case 'agent.timeline.upsert':
+        case 'agent.timeline.upsert': {
           if (!replaceAgentTranscript('silent', readRuntime())) break;
-          setTimeline((prev) => upsertTimelineItems(prev, event.items));
+          const serverGrouped =
+            transcriptStore.getState().grouping &&
+            useServerCapabilities
+              .getState()
+              .byServer[serverId]?.includes(AGENT_TIMELINE_GROUPS_CAPABILITY) === true;
+          const incoming = serverGrouped
+            ? filterUpsertItemsForGroupedTimeline(event.items, event.groups)
+            : event.items;
+          setTimeline((prev) => upsertTimelineItems(prev, incoming));
+          if (serverGrouped) {
+            transcriptStore.getState().upsertExpandedItems(event.items, event.groups);
+          }
           setCompaction((current) =>
             reconcileCompactionTimeline(current, event.items, event.asid || activeAsid || '')
           );
@@ -2697,6 +2756,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
           // manual scrollToEnd here would start a new animation on every
           // stream tick and fight the reader's own gesture.
           break;
+        }
 
         case 'agent.timeline.removed':
           if (!replaceAgentTranscript('silent', readRuntime())) break;
@@ -3020,7 +3080,9 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     }
     const revision = selectionRevision.current;
     const deltaSource = readPreparationSource(true);
-    void getAgentTimelineDelta(sessionId, asid, asked.from)
+    void getAgentTimelineDelta(sessionId, asid, asked.from, {
+      grouped: transcriptStore.getState()?.grouping,
+    })
       .then((delta) => {
         if (
           asid !== activeAsidRef.current ||
@@ -3034,6 +3096,24 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         }
         if (delta.items.length > 0 && replaceAgentTranscript('silent', readRuntime())) {
           setTimeline((prev) => upsertTimelineItems(prev, delta.items));
+          const storeState = transcriptStore.getState();
+          storeState.upsertExpandedItems(delta.items);
+          for (const item of delta.items) {
+            if (item.part.type !== 'tool_group') continue;
+            const groupId = item.part.group_id;
+            if (!storeState.openGroups[groupId] || !storeState.expandedGroups[groupId]) continue;
+            void getAgentTimelineGroup(sessionId, asid, groupId)
+              .then((group) => {
+                if (
+                  asid !== activeAsidRef.current ||
+                  revision !== selectionRevision.current ||
+                  deltaSource !== readPreparationSource(true)
+                )
+                  return;
+                transcriptStore.getState().setGroupItems(groupId, group.items);
+              })
+              .catch(() => {});
+          }
           setCompaction((current) => reconcileCompactionTimeline(current, delta.items, asid));
         }
         // Bound out of the union rather than asserted: there is no `!` on
@@ -3056,7 +3136,15 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         syncRef.current = advanceSeq(syncRef.current, delta.latest_seq);
       })
       .catch(() => {});
-  }, [setTimeline, sessionId, loadSnapshot, applyViewed, readRuntime, readPreparationSource]);
+  }, [
+    setTimeline,
+    transcriptStore,
+    sessionId,
+    loadSnapshot,
+    applyViewed,
+    readRuntime,
+    readPreparationSource,
+  ]);
 
   useEffect(() => {
     catchUpRef.current = catchUp;
@@ -5006,6 +5094,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
   const turnStopped = sessionInfo?.status === 'interrupted';
   const toolActions = useMemo<AgentToolActions>(
     () => ({
+      sessionId,
       audioSessionId: activeAsid ?? undefined,
       onOpenChildSession: openSubagentDetail,
       ...(canRunInBackground ? { onRunInBackground: handleRunInBackground } : {}),
@@ -5018,6 +5107,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       turnStopped,
     }),
     [
+      sessionId,
       turnStopped,
       activeAsid,
       canRunInBackground,
@@ -5192,7 +5282,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       ownerGenerationRef.current === ownerGeneration &&
       selectionRevision.current === revision &&
       readPreparationSource(true) === pageSource;
-    void loadEarlierAgentTimeline(sessionId, owner, historyCursorRef.current)
+    const grouped = transcriptStore.getState().grouping;
+    void loadEarlierAgentTimeline(sessionId, owner, historyCursorRef.current, { grouped })
       .then(async (page) => {
         // The adapter lost the cursor this paging read from (a restart, an
         // eviction): the snapshot is read again, which gives it one, and the
@@ -5200,7 +5291,9 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         if (!page.cursorLost || !ownsPage()) return page;
         await loadSnapshot('refresh');
         if (!ownsPage()) return page;
-        return loadEarlierAgentTimeline(sessionId, owner, historyCursorRef.current);
+        return loadEarlierAgentTimeline(sessionId, owner, historyCursorRef.current, {
+          grouped: transcriptStore.getState().grouping,
+        });
       })
       .then((page) => {
         if (!ownsPage() || page.cursorLost) return;

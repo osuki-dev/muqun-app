@@ -53,6 +53,7 @@ import {
   subscribeDemoCompactionLogs,
   demoNotificationSnapshot,
   subscribeDemoNotification,
+  demoAgentTimelineGroup,
   isDemoActive,
   subscribeDemoCompaction,
 } from './demo-gateway';
@@ -101,6 +102,7 @@ import {
   parseShellList,
   parseShellOutputPage,
   parseTimelineItems,
+  parseAgentTimelineGroup,
   parseEarlierTimelinePage,
   parseRunStatus,
   parseCreatedWorktree,
@@ -116,6 +118,7 @@ import {
   type AgentSessionInfo,
   type AgentSessionRevert,
   type AgentSessionSnapshot,
+  type AgentTimelineGroup,
   type AgentVcsDiff,
   type AgentVcsDiscard,
   type AgentVcsFilePatch,
@@ -608,17 +611,22 @@ export async function readAgentSessionAt(
           demoNativePreviewSnapshot(asid));
   try {
     const base = endpoint.url.replace(/\/$/, '');
-    const windowed =
-      !!endpoint.serverId &&
-      useServerCapabilities
-        .getState()
-        .byServer[endpoint.serverId]?.includes('agent_history_window_v1') === true;
+    const serverCaps = endpoint.serverId
+      ? useServerCapabilities.getState().byServer[endpoint.serverId]
+      : undefined;
+    const supportsGroups = serverCaps?.includes('agent_timeline_groups_v1') === true;
+    const windowed = serverCaps?.includes('agent_history_window_v1') === true || supportsGroups;
     const path = windowed
-      ? `/api/agent-sessions/${encodeURIComponent(asid)}/timeline/window`
+      ? `/api/agent-sessions/${encodeURIComponent(asid)}/timeline/window${supportsGroups ? '?grouped=1' : ''}`
       : sessionRoute(asid, '', sessionId, true);
     const res =
       (endpoint.serverId
-        ? await socketHistory(asid, windowed ? 'window' : 'snapshot', {}, endpoint.serverId)
+        ? await socketHistory(
+            asid,
+            windowed ? 'window' : 'snapshot',
+            supportsGroups ? { grouped: true } : {},
+            endpoint.serverId
+          )
         : null) ??
       (await gatewayEndpointFetch(endpoint as GatewayEndpoint, `${base}${path}`, {
         method: 'GET',
@@ -634,7 +642,7 @@ export async function readAgentSessionAt(
 /** Capture source identity before awaiting anything; never fall back after a sent page request. */
 async function socketHistory(
   asid: string,
-  operation: 'snapshot' | 'earlier' | 'delta' | 'window' | 'page',
+  operation: 'snapshot' | 'earlier' | 'delta' | 'window' | 'page' | 'group',
   options: {
     refresh?: boolean;
     after?: number;
@@ -642,18 +650,21 @@ async function socketHistory(
     limit?: number;
     retained?: boolean;
     if_seq?: number;
+    grouped?: boolean;
+    group_id?: string;
   } = {},
-  sourceId = configuredGatewayServerId()
+  sourceId = configuredGatewayServerId(),
+  capabilitiesOverride?: readonly string[]
 ) {
-  if (
-    !sourceId ||
-    !useServerCapabilities.getState().byServer[sourceId]?.includes('agent_history_ws_v1')
-  )
-    return null;
+  const capabilities =
+    capabilitiesOverride ??
+    (sourceId ? useServerCapabilities.getState().byServer[sourceId] : undefined);
+  if (!sourceId || !capabilities?.includes('agent_history_ws_v1')) return null;
+  if (operation === 'group' && !capabilities.includes('agent_timeline_groups_v1')) return null;
   const socket = gatewaySocketFor(sourceId);
   // The authenticated HTTP path can serve the initial transcript immediately
   // while the live socket is still establishing its subscription.
-  const snapshotRead = operation === 'window' || operation === 'snapshot';
+  const snapshotRead = operation === 'window' || operation === 'snapshot' || operation === 'group';
   if (snapshotRead && !socket.connected) return null;
   let response;
   try {
@@ -684,6 +695,7 @@ export async function getAgentSessionSnapshot(
     limit?: number;
     retained?: boolean;
     ifSeq?: number;
+    grouped?: boolean;
     current?: () => boolean;
   }
 ): Promise<AgentSessionSnapshot> {
@@ -705,7 +717,9 @@ export async function getAgentSessionSnapshot(
   const capabilities =
     options?.capabilities ??
     (sourceId ? useServerCapabilities.getState().byServer[sourceId] : undefined);
-  const windowed = capabilities?.includes('agent_history_window_v1') === true;
+  const supportsGroups = capabilities?.includes('agent_timeline_groups_v1') === true;
+  const windowed = capabilities?.includes('agent_history_window_v1') === true || supportsGroups;
+  const grouped = supportsGroups && options?.grouped !== false;
   const cursor = windowed ? (options?.historyCursor ?? undefined) : undefined;
   const query = agentSnapshotRefreshQuery(options?.refresh === true, capabilities);
   const path = windowed
@@ -718,13 +732,21 @@ export async function getAgentSessionSnapshot(
     ...(enhanced && cursor && options?.ifSeq !== undefined ? { if_seq: options.ifSeq } : {}),
   };
   const params = new URLSearchParams(query);
+  if (grouped) params.set('grouped', '1');
   if (cursor) params.set('cursor', cursor);
   for (const [key, value] of Object.entries(windowOptions)) params.set(key, String(value));
-  const socketResponse = await socketHistory(asid, windowed ? 'window' : 'snapshot', {
-    refresh: options?.refresh,
-    ...(cursor ? { cursor } : {}),
-    ...windowOptions,
-  });
+  const socketResponse = await socketHistory(
+    asid,
+    windowed ? 'window' : 'snapshot',
+    {
+      refresh: options?.refresh,
+      ...(cursor ? { cursor } : {}),
+      ...windowOptions,
+      ...(grouped ? { grouped: true } : {}),
+    },
+    sourceId,
+    capabilities
+  );
   const checkOwner = () => {
     if (configuredGatewayServerId() !== sourceId || options?.current?.() === false)
       throw new Error('The selected computer changed. Open the session again.');
@@ -908,7 +930,11 @@ export async function sendAgentCommand(
 export async function loadEarlierAgentTimeline(
   sessionId: string | undefined,
   asid: string,
-  historyCursor?: string | null
+  historyCursor?: string | null,
+  options?: {
+    grouped?: boolean;
+    capabilities?: readonly string[];
+  }
 ): Promise<{
   items: TimelineItem[];
   exhausted: boolean;
@@ -918,12 +944,25 @@ export async function loadEarlierAgentTimeline(
   if (usesOfflineDemo()) throw new Error('Agent writes are not available in the offline demo');
 
   if (historyCursor === null) return { items: [], exhausted: true, history_cursor: null };
+  const sourceId = configuredGatewayServerId();
+  const capabilities =
+    options?.capabilities ??
+    (sourceId ? useServerCapabilities.getState().byServer[sourceId] : undefined);
   const windowed = historyCursor !== undefined;
+  const grouped =
+    windowed &&
+    capabilities?.includes('agent_timeline_groups_v1') === true &&
+    options?.grouped !== false;
+  const pageOptions = windowed
+    ? { cursor: historyCursor, ...(grouped ? { grouped: true } : {}) }
+    : {};
   const res =
     (await socketHistory(
       asid,
       windowed ? 'page' : 'earlier',
-      windowed ? { cursor: historyCursor } : {}
+      pageOptions,
+      sourceId,
+      capabilities
     )) ??
     (await gatewayFetch(
       gatewayUrl(
@@ -934,7 +973,7 @@ export async function loadEarlierAgentTimeline(
       {
         method: 'POST',
         headers: jsonHeaders(),
-        body: JSON.stringify(windowed ? { cursor: historyCursor } : {}),
+        body: JSON.stringify(pageOptions),
       }
     ));
   if (!res.ok) {
@@ -945,6 +984,53 @@ export async function loadEarlierAgentTimeline(
     throw new Error(`Failed to load earlier messages: ${res.status} ${text}`);
   }
   return parseEarlierTimelinePage(envelopeData(await res.json()));
+}
+
+/** Lazy-load the inner `TimelineItem[]` of one server-aggregated `tool_group`. */
+export async function getAgentTimelineGroup(
+  _sessionId: string | undefined,
+  asid: string,
+  groupId: string,
+  options?: {
+    capabilities?: readonly string[];
+    signal?: AbortSignal;
+    current?: () => boolean;
+  }
+): Promise<AgentTimelineGroup> {
+  if (usesOfflineDemo()) {
+    const group = demoAgentTimelineGroup(asid, groupId);
+    if (group) return group;
+    throw new Error('This tool group is not available in the offline demo');
+  }
+  const sourceId = configuredGatewayServerId();
+  const capabilities =
+    options?.capabilities ??
+    (sourceId ? useServerCapabilities.getState().byServer[sourceId] : undefined);
+  const checkOwner = () => {
+    if (configuredGatewayServerId() !== sourceId || options?.current?.() === false)
+      throw new Error('The selected computer changed. Open the session again.');
+  };
+  const socketResponse = !options?.signal
+    ? await socketHistory(asid, 'group', { group_id: groupId }, sourceId, capabilities)
+    : null;
+  checkOwner();
+  const path = `/api/agent-sessions/${encodeURIComponent(asid)}/timeline/groups/${encodeURIComponent(groupId)}`;
+  const res =
+    socketResponse ??
+    (await gatewayFetch(gatewayUrl(path), {
+      method: 'GET',
+      headers: gatewayAuthHeaders(),
+      ...(options?.signal ? { signal: options.signal } : {}),
+    }));
+  if (!res.ok) {
+    throw new Error(`Failed to load tool group: ${res.status} ${await res.text()}`);
+  }
+  const json = await res.json();
+  checkOwner();
+  observeEnvelopeCapabilities(json, sourceId);
+  const parsed = parseAgentTimelineGroup(envelopeData(json), groupId);
+  if (!parsed) throw new Error('Failed to load tool group: unreadable response');
+  return parsed;
 }
 
 export async function invokeAgentSkill(
@@ -1823,18 +1909,40 @@ export interface AgentTimelineDelta {
 export async function getAgentTimelineDelta(
   sessionId: string | undefined,
   asid: string,
-  afterSeq: number
+  afterSeq: number,
+  options?: {
+    grouped?: boolean;
+    capabilities?: readonly string[];
+  }
 ): Promise<AgentTimelineDelta> {
   const empty: AgentTimelineDelta = { items: [], resync: false, latest_seq: afterSeq };
   if (usesOfflineDemo()) return empty;
   try {
     if (!isGatewayConfigured()) return empty;
+    const sourceId = configuredGatewayServerId();
+    const capabilities =
+      options?.capabilities ??
+      (sourceId ? useServerCapabilities.getState().byServer[sourceId] : undefined);
+    const grouped =
+      capabilities?.includes('agent_timeline_groups_v1') === true && options?.grouped !== false;
+    const path = grouped
+      ? `/api/agent-sessions/${encodeURIComponent(asid)}/timeline?after=${afterSeq}&grouped=1`
+      : `${sessionRoute(asid, '/timeline', sessionId, true)}?after=${afterSeq}`;
     const res =
-      (await socketHistory(asid, 'delta', { after: afterSeq })) ??
-      (await gatewayFetch(
-        gatewayUrl(`${sessionRoute(asid, '/timeline', sessionId, true)}?after=${afterSeq}`),
-        { method: 'GET', headers: gatewayAuthHeaders() }
-      ));
+      (await socketHistory(
+        asid,
+        'delta',
+        {
+          after: afterSeq,
+          ...(grouped ? { grouped: true } : {}),
+        },
+        sourceId,
+        capabilities
+      )) ??
+      (await gatewayFetch(gatewayUrl(path), {
+        method: 'GET',
+        headers: gatewayAuthHeaders(),
+      }));
     // `410 resync_required`: the point asked for has fallen out of the ring
     // buffer, so there is no delta to be had and the snapshot is the only
     // honest answer. This has to be read off the status -- the generic read

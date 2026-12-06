@@ -36,6 +36,7 @@ import { subagentSessionState } from '@/lib/agent-subagent-presentation';
 import { subagentStateWord } from '@/i18n/labels';
 import { createAgentTranscriptStore } from '@/stores/agent-transcript';
 import { useAgentSheetBridge } from '@/stores/agent-sheet-bridge';
+import { useAppSettings } from '@/stores/app-settings';
 import { useGatewayConnectionStore } from '@/stores/gateway-connection';
 import { useToolCallDetailStore } from '@/stores/tool-call-detail';
 import { useServerCapabilities } from '@/stores/server-capabilities';
@@ -118,6 +119,7 @@ export function AgentSubagentDetailSheet({
         demo ??
         (await getAgentSessionSnapshot(sessionId, asid, {
           refresh: attempt?.scopeKey === scopeKey,
+          grouped: useAppSettings.getState().groupToolCalls,
           capabilities: serverId ? useServerCapabilities.getState().byServer[serverId] : undefined,
         }));
       if (!current()) return;
