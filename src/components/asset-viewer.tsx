@@ -53,6 +53,7 @@ import { themeFromDocument } from '@/theme/file-preview';
 import { settleAfter } from '@/lib/compiler-safe-control-flow';
 import { goHomeAndWait } from '@/lib/home-arrival';
 import { ReskinSurface, useReskinActivity } from '@/components/reskin-transition';
+import { useGatewayConnectionStore } from '@/stores/gateway-connection';
 
 /**
  * Read-only view of one artifact the agent produced.
@@ -367,7 +368,25 @@ function AssetSheet({ asset, onClose }: { asset: SessionAsset; onClose: () => vo
     };
   }, [asset, attempt, readable, t]);
 
-  const subtitle = [formatAssetSize(asset.size), relativeTime(asset.modified_unix_ms)]
+  const records = useGatewayConnectionStore((state) => state.records);
+  const activeServerId = useGatewayConnectionStore((state) => state.record?.serverId);
+  const remoteServerId =
+    asset.mcpFile?.serverId ??
+    (asset.gatewayServerId && asset.gatewayServerId !== activeServerId
+      ? asset.gatewayServerId
+      : undefined);
+  const computerLabel =
+    asset.computerLabel ??
+    (remoteServerId
+      ? records.find((record) => record.serverId === remoteServerId)?.label
+      : undefined);
+
+  const subtitle = [
+    computerLabel,
+    asset.line ? t`Line ${asset.line}` : '',
+    formatAssetSize(asset.size),
+    relativeTime(asset.modified_unix_ms),
+  ]
     .filter(Boolean)
     .join(' · ');
 
@@ -583,6 +602,7 @@ function AssetSheet({ asset, onClose }: { asset: SessionAsset; onClose: () => vo
                   {packaged ? null : (
                     <AssetBody
                       asset={asset}
+                      computerLabel={computerLabel}
                       presentation={presentation}
                       readable={readable}
                       tooLarge={tooLarge}
@@ -630,6 +650,7 @@ function AssetSheet({ asset, onClose }: { asset: SessionAsset; onClose: () => vo
 
 function AssetBody({
   asset,
+  computerLabel,
   presentation,
   readable,
   tooLarge,
@@ -641,6 +662,7 @@ function AssetBody({
   onToggleVideoExpanded,
 }: {
   asset: SessionAsset;
+  computerLabel?: string;
   presentation: AssetPresentation;
   readable: boolean;
   /** Text, but past the size the app will hold; nothing was read. */
@@ -726,7 +748,7 @@ function AssetBody({
   if (!readable) {
     return (
       <AssetBodyLayer id="details">
-        <AssetDetails asset={asset} />
+        <AssetDetails asset={asset} computerLabel={computerLabel} />
       </AssetBodyLayer>
     );
   }
@@ -797,7 +819,12 @@ function AssetBody({
 
   return (
     <AssetBodyLayer id={presentation}>
-      <FileTextBody file={asset} content={content} markdownStyle={markdownStyle} />
+      <FileTextBody
+        file={asset}
+        content={content}
+        markdownStyle={markdownStyle}
+        initialLine={asset.line}
+      />
     </AssetBodyLayer>
   );
 }
@@ -829,12 +856,13 @@ function AssetBodyLayer({ id, children }: { id: string; children: React.ReactNod
  * and the next, on the sheet's gutter -- the sheet's own rows rather than a
  * card. A raised card here was the one box on the viewer's ground.
  */
-function AssetDetails({ asset }: { asset: SessionAsset }) {
+function AssetDetails({ asset, computerLabel }: { asset: SessionAsset; computerLabel?: string }) {
   const { t } = useLingui();
   const relativeTime = useRelativeTime();
 
   const theme = useThemeTokens();
   const rows: { label: string; value: string }[] = [
+    ...(computerLabel ? [{ label: t`Computer`, value: computerLabel }] : []),
     { label: t`Type`, value: asset.mime || asset.kind },
     { label: t`Size`, value: formatAssetSize(asset.size) || t`unknown` },
     { label: t`Modified`, value: relativeTime(asset.modified_unix_ms) || t`unknown` },

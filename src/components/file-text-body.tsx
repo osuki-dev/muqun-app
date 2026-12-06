@@ -36,6 +36,7 @@ export function FileTextBody({
   testID = 'asset',
   layout = 'viewport',
   showsHorizontalScrollIndicator = true,
+  initialLine,
 }: {
   file: TextPreviewFile;
   content: string;
@@ -43,10 +44,17 @@ export function FileTextBody({
   testID?: string;
   layout?: 'inline' | 'viewport';
   showsHorizontalScrollIndicator?: boolean;
+  /** Optional 1-based line number from a `:line` or `#L<line>` link. */
+  initialLine?: number;
 }) {
   const { t } = useLingui();
   const theme = useThemeTokens();
   const presentation = fileTextPresentation(file, content);
+  const useLineJumpView =
+    presentation === 'code' &&
+    layout === 'viewport' &&
+    initialLine !== undefined &&
+    initialLine > 0;
   const documentText = useMemo(
     () =>
       presentation !== 'document'
@@ -58,12 +66,15 @@ export function FileTextBody({
     [content, presentation, t]
   );
   const source = useMemo(
-    () => (presentation === 'code' ? fencedFile(content, fenceLanguageForFile(file.name)) : ''),
-    [content, file.name, presentation]
+    () =>
+      presentation === 'code' && !useLineJumpView
+        ? fencedFile(content, fenceLanguageForFile(file.name))
+        : '',
+    [content, file.name, presentation, useLineJumpView]
   );
   const index = useMemo(
-    () => (presentation === 'lines' ? indexTextLines(content) : null),
-    [content, presentation]
+    () => (presentation === 'lines' || useLineJumpView ? indexTextLines(content) : null),
+    [content, presentation, useLineJumpView]
   );
 
   if (presentation === 'document') {
@@ -100,7 +111,10 @@ export function FileTextBody({
         longest={index.longest}
         markdownStyle={markdownStyle}
         inset={SHEET_LADDER.gutter}
-        note={t`Too large to highlight — showing plain text.`}
+        initialLine={initialLine}
+        note={
+          presentation === 'lines' ? t`Too large to highlight — showing plain text.` : undefined
+        }
       />
     );
   }

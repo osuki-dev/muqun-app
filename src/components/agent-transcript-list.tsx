@@ -42,6 +42,7 @@ import { AudioPlaybackContext } from '@/components/audio-playback-context';
 import { AudioPlaybackPool } from '@/lib/audio-playback-pool';
 import { getAgentTimelineGroup } from '@/lib/agent-session';
 import { configuredGatewayServerId } from '@/lib/gateway-client';
+import { resolveTouchedComputers } from '@/lib/touched-computers';
 import { useGatewayConnectionStore } from '@/stores/gateway-connection';
 import { useAppSettings } from '@/stores/app-settings';
 import { useLatestReader, useStableHandler } from '@/hooks/use-render-refs';
@@ -318,6 +319,17 @@ export const AgentTranscriptList = memo(function AgentTranscriptList({
   const appActive = useAppActive();
   const diagramsActive = focused && appActive;
   const serverId = useGatewayConnectionStore((state) => state.record?.serverId ?? '');
+  const records = useGatewayConnectionStore((state) => state.records);
+  const touchedComputerSignals = useStore(store, (state) => state.touchedComputerSignals);
+  const touchedComputers = useMemo(
+    () =>
+      resolveTouchedComputers({
+        signals: touchedComputerSignals,
+        paired: records,
+        currentServerId: serverId || null,
+      }),
+    [touchedComputerSignals, records, serverId]
+  );
   const namespace = `${serverId}:${rowProps.actions?.audioSessionId ?? ''}`;
   const reducedMotion = useReducedMotion();
   const owner = JSON.stringify([namespace, props.dataKey == null ? null : String(props.dataKey)]);
@@ -619,7 +631,7 @@ export const AgentTranscriptList = memo(function AgentTranscriptList({
     ? KeyboardAwareLegendList<string>
     : (LegendList<string> as unknown as typeof KeyboardAwareLegendList<string>);
   return (
-    <FileComputerPicker key={namespace} scopeKey={owner}>
+    <FileComputerPicker key={namespace} scopeKey={owner} touchedComputers={touchedComputers}>
       <RowContext.Provider value={context}>
         <List
           {...props}

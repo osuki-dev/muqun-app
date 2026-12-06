@@ -17,10 +17,20 @@ import { classifyTool } from '@/lib/agent-tool-output';
 import { timelineItemClass } from '@/lib/agent-tool-groups';
 import { splitDiagramMarkdown } from '@/lib/diagram-markdown';
 import { withoutTaskPlumbing } from '@/lib/task-plumbing';
+import {
+  extractTouchedComputerSignals,
+  sameTouchedComputerSignals,
+  type TouchedComputerSignals,
+} from '@/lib/touched-computers';
 
 const EMPTY_ITEMS: readonly TimelineItem[] = Object.freeze([]);
 const EMPTY_EXPANDED: Readonly<Record<string, readonly TimelineItem[]>> = Object.freeze({});
 const EMPTY_LOADING: Readonly<Record<string, boolean>> = Object.freeze({});
+const EMPTY_TOUCHED_SIGNALS: TouchedComputerSignals = Object.freeze({
+  refs: Object.freeze([]),
+  userTexts: Object.freeze([]),
+  fleetMachines: Object.freeze([]),
+});
 
 function compareTimelinePosition(a: TimelineItem, b: TimelineItem): number {
   const ka = timelineOrderKey(a);
@@ -333,6 +343,13 @@ export function createAgentTranscriptStore() {
           }
         }
       }
+      const nextTouchedSignals = extractTouchedComputerSignals(timeline, expandedGroups);
+      const touchedComputerSignals = sameTouchedComputerSignals(
+        nextTouchedSignals,
+        previous.touchedComputerSignals
+      )
+        ? previous.touchedComputerSignals
+        : nextTouchedSignals;
       set({
         timeline,
         config,
@@ -345,6 +362,7 @@ export function createAgentTranscriptStore() {
         streamingKey,
         backgroundTools,
         todos,
+        touchedComputerSignals,
         queueExpanded,
         queueActiveId,
         keys:
@@ -365,6 +383,7 @@ export function createAgentTranscriptStore() {
       toolIds: new Set(),
       backgroundTools: 0,
       todos: undefined,
+      touchedComputerSignals: EMPTY_TOUCHED_SIGNALS,
       reasoningKey: undefined,
       streamingKey: undefined,
       config: { windowStart: 0, status: undefined },
@@ -650,6 +669,8 @@ export interface AgentTranscriptState {
   flashRow: (key: string) => void;
   backgroundTools: number;
   todos: Extract<TimelineItem['part'], { type: 'todo' }>['items'] | undefined;
+  /** Raw computer references from Muqun tool calls and user `@computer` mentions; stable across assistant streaming. */
+  touchedComputerSignals: TouchedComputerSignals;
   setTimeline: (
     update: TimelineItem[] | ((previous: TimelineItem[]) => TimelineItem[]),
     windowStart?: number
