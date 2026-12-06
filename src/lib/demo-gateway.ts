@@ -1258,10 +1258,9 @@ type RawEntity = Record<string, unknown>;
  * Both used to be set here, and setting them is what hid a bug for as long as
  * this fixture has existed: the panels sheet read the workspace's count and
  * status straight off this record, offline it got `5` and `working` and looked
- * right, and against a real tmux session it got neither -- `tmux list-sessions`
- * has no per-session pane count to report -- so every chip in the rail said `0`
- * beside a grey dot. A fixture that answers a question the wire does not answer
- * is not a demo, it is a test that can only pass.
+ * right, whereas backends that omit per-workspace counts left every chip in the
+ * rail saying `0` beside a grey dot. A fixture that answers a question the wire
+ * does not answer is not a demo, it is a test that can only pass.
  *
  * The sheet counts the panes below instead, so the rail still reads `5 panels`
  * against a working dot here -- but it reads it the way it reads it on a real

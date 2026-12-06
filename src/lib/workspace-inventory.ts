@@ -5,13 +5,8 @@ import { asAgentStatus, field, type AgentStatus } from '@/lib/herdr-entity';
  * What is inside a workspace, counted from the session the sheet already holds.
  *
  * The panels sheet used to read both of these straight off the workspace record
- * -- `pane_count` for the number, `agent_status` for the dot -- and on a tmux
- * session both are absent, so every chip in the rail said `0` beside a grey
- * dot no matter what was running in it. That is not a gateway bug to fix
- * upstream: `tmux list-sessions` reports `#{session_windows}` and has no
- * per-session pane count at all, so `TmuxBackend::list_workspaces` sends
- * `pane_count: null` because there is nothing truthful to send. Herdr may or
- * may not fill it depending on the version behind the socket.
+ * -- `pane_count` for the number, `agent_status` for the dot -- both of which
+ * are optional on the wire depending on backend and version.
  *
  * The client is the one place that can always answer, because the sheet loads
  * every tab, pane and agent in the session before it draws anything. Counting

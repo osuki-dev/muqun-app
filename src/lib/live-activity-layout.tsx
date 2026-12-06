@@ -32,7 +32,7 @@ export type AgentActivityProps = {
   /** Step progress for task milestones, e.g. OpenCode todos. */
   todoDone?: number;
   todoTotal?: number;
-  /** Subsystem engine behind this entry (OpenCode AI agent, tmux session/pane, or herdr daemon). */
+  /** Subsystem engine behind this entry (OpenCode AI agent, herdr-core terminal, or herdr daemon). */
   engine?: string;
 };
 

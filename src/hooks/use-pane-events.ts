@@ -66,7 +66,7 @@ type PaneEventHandlers = {
   onStructureChanged: () => void;
   /** `pane.closed` named the pane that went: it is never read again. */
   onPaneClosed?: (paneId: string) => void;
-  /** tmux's layout fingerprint moved: maybe a resize, maybe only title churn. */
+  /** Terminal layout or metadata changed: maybe a resize, maybe title churn. */
   onLayoutChanged?: () => void;
   /** Connected or reconnected. Everything since the last event is unknown. */
   onConnected: () => void;

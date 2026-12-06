@@ -2,9 +2,8 @@
  * Which backend session the workspace is reading, and how the reader gets to
  * say so.
  *
- * A gateway can expose more than one session -- a tmux socket, a second tmux
- * socket, a Herdr instance -- and until now the app simply opened whichever one
- * `GET /api/sessions` led with. That order is the gateway's own and it is not a
+ * A gateway can expose more than one session, and until now the app simply
+ * opened whichever one `GET /api/sessions` led with. That order is the gateway's own and it is not a
  * preference: `backend default` reorders the list, but liveness outranks it, so
  * a machine whose second backend happens to be busier hands the reader a
  * different session from one visit to the next.
@@ -31,7 +30,7 @@ export type SessionChoice = {
   id: string;
   /** Never empty -- a session the gateway did not label is named by its id. */
   label: string;
-  /** `herdr`, `tmux`, or whatever a newer gateway grows. */
+  /** `herdr-core`, `herdr`, or whatever a newer gateway grows. */
   kind: string;
 };
 

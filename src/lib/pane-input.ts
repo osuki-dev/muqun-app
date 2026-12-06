@@ -1,60 +1,33 @@
+import { normalizeGatewayKeyName } from './key-vocabulary';
+import type { TerminalKey } from './terminal-keys';
+
 /**
- * Whether what the reader just did is a keystroke or a paste, and how the two
- * reach a gateway pane.
+ * Whether what the reader just produced is typed characters or a multi-line
+ * paste, and how `send-text` delivers each to a `herdr-core` PTY.
  *
- * The gateway offers two ways to put characters into a pane and they are not
- * interchangeable:
- *
- * - `send-keys` is a keystroke. tmux delivers each key to the pane's tty as
- *   the program would have received it from a real keyboard.
- * - `send-text` is a **paste**. tmux loads the text into a buffer and pastes
- *   it with `-p`, which wraps it in the bracketed-paste markers for any
- *   program that asked for them.
- *
- * A full-screen program asks for them. nvim, on receiving a bracketed paste,
- * runs its paste handler rather than its keymap: the payload is *content*, and
- * content is inserted into the buffer rather than obeyed. So `i` sent as text
- * does not enter insert mode -- it puts the letter `i` in the file. On a buffer
- * that cannot be written -- nvim's dashboard, a file tree, `:help` -- the paste
- * is refused with `E21: Cannot make changes, 'modifiable' is off` and nothing
- * happens at all, which is what the reader sees when they press the app's
- * keyboard on an editor pane and the file does not move.
- *
- * This is the one place the gateway path had drifted from the SSH path, where
- * the same keypress is written to the PTY as bytes and has always been a
- * keystroke. Both screens now agree: what the reader produced one key at a
- * time is keys, and only a line they composed and submitted is a paste.
- *
- * The paste is not a mistake in its own place. It is what lets a multi-line
- * message arrive as one message rather than as one Enter per line, and it is
- * the only channel by which an agent can recognise an attachment path as an
- * image. So the rule is about the *source* of the text, not about its length.
- *
- * Kept pure and free of React so the rule is one table in one test rather than
- * a decision repeated at every call site.
+ * `POST .../send-text` accepts `mode: 'keys'` and `mode: 'paste'`:
+ * - `mode: 'keys'` writes raw UTF-8 bytes directly to the PTY without bracketed
+ *   paste markers, so spaces, shifted punctuation (`!`, `:`, `_`, `+`), Unicode,
+ *   and Vim commands (`i`, `dd`, `:w`, ` e`) act immediately as typed input.
+ * - `mode: 'paste'` wraps multi-line payloads (`\n` / `\r`) in bracketed-paste
+ *   markers (`\x1b[200~...\x1b[201~`) so a multi-line composer message arrives
+ *   as one paste rather than executing each line on its own.
  */
+
+export type PaneTextMode = 'keys' | 'paste';
+
+/** What the reader did to produce the characters. */
+export type PaneInputSource =
+  /** One press of the app's on-screen keyboard. */
+  | 'virtual-key'
+  /** One press of a terminal key-row chip whose cap is characters (`:w`, `gg`, `␣e`). */
+  | 'terminal-key'
+  /** Text typed or pasted into the composer and submitted. */
+  | 'composer';
 
 /** How the characters reach the pane. */
 export type PaneInputDelivery = 'keystrokes' | 'paste';
 
-/** What the reader did to produce them. */
-export type PaneInputSource =
-  /** One press of the app's on-screen keyboard. */
-  | 'virtual-key'
-  /** One press of a terminal key-row chip whose cap is characters (`:w`, `gg`). */
-  | 'terminal-key'
-  /** A line typed into the composer and submitted. */
-  | 'composer';
-
-/**
- * The rule, in one table.
- *
- * The two keystroke sources are the two surfaces that are a keyboard: a key
- * press produced each of them, and a key press is what the program is waiting
- * for. The composer is the one where the reader assembled something first and
- * then said "send it". (The quick-actions sheet sends a saved command the same
- * way, from `app/commands.tsx`, and for the same reason.)
- */
 export function paneInputDelivery(source: PaneInputSource): PaneInputDelivery {
   switch (source) {
     case 'virtual-key':
@@ -65,39 +38,56 @@ export function paneInputDelivery(source: PaneInputSource): PaneInputDelivery {
   }
 }
 
+/**
+ * Choose the `send-text` mode for `text` from `source`.
+ *
+ * Single-line composer input and all virtual-keyboard / key-row character chips
+ * travel as `mode: 'keys'` (raw UTF-8 bytes to the PTY); multi-line composer
+ * input travels as `mode: 'paste'` so newlines stay inside one bracketed paste.
+ */
+export function paneTextMode(text: string, source: PaneInputSource): PaneTextMode {
+  if (source === 'composer' && /[\r\n]/.test(text)) {
+    return 'paste';
+  }
+  return 'keys';
+}
+
 /** C0 and C1, which is what Rust's `char::is_control` covers. */
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
 
-/**
- * Whether every character of this text can be sent as a key.
- *
- * The gateway's key names are either one of its own words (`enter`, `escape`,
- * `ctrl+c`) or exactly one non-control character, and it rejects the *whole*
- * request if any one key fails that -- so a payload that cannot go as keys has
- * to fall back to a paste rather than turn one keypress into a 400.
- *
- * Only one thing fails it, and it is the one that would do damage: a control
- * character. The newline is why this function exists -- sent as a key it is
- * Enter, so a two-line payload split into keys would submit halfway through.
- *
- * Everything else passes, astral characters included. The unit on both sides
- * is the Unicode scalar value: Rust's `char` is one, `chars().count() == 1` is
- * the gateway's own test, and `Array.from` splits on the same boundary -- so an
- * emoji is one key here and one key there.
- */
 export function isSendableAsKeystrokes(text: string): boolean {
   if (text.length === 0) return false;
   return !CONTROL.test(text);
 }
 
 /**
- * The keys one press of a character-capped control is worth.
- *
- * Split by code point, because that is the unit the gateway accepts, and with
- * the submit -- the Enter that runs a `:w` -- in the same list, so the whole
- * chord is one request and cannot interleave with the next press.
+ * Split literal characters into named Gateway key tokens (`' '` -> `'space'`),
+ * appending `'enter'` when `submit` is requested.
  */
 export function paneKeystrokes(text: string, options: { submit?: boolean } = {}): string[] {
-  const keys = Array.from(text);
+  const keys = Array.from(text, (char) => (char === ' ' ? 'space' : char));
   return options.submit ? [...keys, 'enter'] : keys;
+}
+
+export type TerminalKeyDelivery =
+  | { kind: 'keys'; keys: string[] }
+  /** Literal characters written directly to the PTY (`mode: 'keys'` unless multi-line). */
+  | { kind: 'text'; text: string; submit: boolean; mode: PaneTextMode };
+
+/**
+ * What one press of a key sends. Named keys and chords go through `send-keys`
+ * (normalized so `' '` is always `'space'`); character actions (`:w`, `dd`,
+ * `␣e`) go through `send-text` with `mode: 'keys'` so punctuation, spaces, and
+ * Unicode write raw UTF-8 bytes directly to `herdr-core`'s PTY.
+ */
+export function terminalKeyDelivery(item: TerminalKey): TerminalKeyDelivery {
+  if (item.text === undefined) {
+    return { kind: 'keys', keys: (item.keys ?? [item.key]).map(normalizeGatewayKeyName) };
+  }
+  return {
+    kind: 'text',
+    text: item.text,
+    submit: item.submit === true,
+    mode: paneTextMode(item.text, 'terminal-key'),
+  };
 }

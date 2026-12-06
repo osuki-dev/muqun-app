@@ -123,7 +123,7 @@ import { recoverWithSync } from '@/lib/compiler-safe-control-flow';
  * An editor is treated as the gateway treats one -- the keyboard opens on
  * arrival, the row grows nvim's actions and collapses to Esc while nvim is
  * in Insert mode, a composer send carries no Enter -- but the facts come
- * from the emulator rather than from tmux: the alternate screen, the title
+ * from the emulator rather than from the gateway: the alternate screen, the title
  * the program set, and the mode line on the screen (`ssh-editor`).
  *
  * The grid is sized twice over, on purpose: the PTY is told the columns and

@@ -9,7 +9,15 @@ import { TransportNegotiation, type TransportVersion } from './transport-negotia
 import { AudioPlaybackError } from '@/lib/audio-playback-session';
 import { Directory, File, FileMode, Paths } from 'expo-file-system';
 import { fetch as expoFetch } from 'expo/fetch';
-import { isHostPathSource } from './message-images';
+import {
+  isClassicHerdrCoreKey,
+  isKeyUnsupportedError,
+  normalizeGatewayKeyName,
+} from './key-vocabulary';
+import { isHostPathSource, normalizeHostPathSource } from './message-images';
+import type { PaneTextMode } from './pane-input';
+import { encodeGatewayKeySequence } from './ssh-key-bytes';
+import { request as apiRequest } from '@/api/http-request';
 import { fetch as nitroFetch, Response as NitroResponse } from 'react-native-nitro-fetch';
 import QuickCrypto from 'react-native-quick-crypto';
 import { assertDeliveryCurrent, deliverPasteAndEnter } from './bound-delivery';
@@ -40,7 +48,6 @@ import {
   postApiSessionsBySessionIdAgentsByTargetSend,
   postApiSessionsBySessionIdPanesByPaneIdFocus,
   postApiSessionsBySessionIdPanesByPaneIdSendKeys,
-  postApiSessionsBySessionIdPanesByPaneIdSendText,
   postApiSessionsBySessionIdPanesByPaneIdSplit,
   postApiSessionsBySessionIdPanesByPaneIdZoom,
   postApiSessionsBySessionIdTabs,
@@ -924,9 +931,7 @@ export interface HealthResponse {
   /**
    * The session `GET /api/sessions` leads with, and the one the `herdr` key
    * above is actually about -- that key is a legacy envelope and carries the
-   * primary backend's verdict whatever kind it is. `kind` is the only field
-   * that says which; without it a failure reads as a Herdr failure even when
-   * the backend that is down is tmux.
+   * primary backend's verdict (`herdr-core` or `herdr`).
    */
   backend?: {
     sessionId?: string;
@@ -963,10 +968,8 @@ export interface SessionsResponse {
     label: string;
     socket_path: string;
     /**
-     * Which terminal system this session runs on -- `tmux`, `herdr`, or
-     * whatever a later gateway grows. Omitted for a Herdr session, which is the
-     * default every pre-tmux config is written as, so absent means `herdr`
-     * rather than unknown.
+     * Which terminal system this session runs on -- `herdr-core` or `herdr`.
+     * Omitted on older gateways, where absent means `herdr`.
      */
     backend?: string;
   }[];
@@ -1003,11 +1006,7 @@ export interface PaneShortcuts {
   /** Optional multi-key and text actions; older Gateways omit this. */
   keyActions?: ShortcutKey[];
   commands: SlashCommand[];
-  /**
-   * What this pane can take right now: `extended` is false when the program in
-   * a tmux pane has not asked for extended keys, so `ctrl+enter` and the like
-   * cannot reach it. Older Gateways omit this, which narrows nothing.
-   */
+  /** Optional per-pane extended-key hint reported by the Gateway. */
   keyboard?: { extended: boolean };
   /**
    * The skills the app offers under `$` for this pane, run by name through the
@@ -1881,19 +1880,13 @@ async function requestSessionAssetPage(
 export async function resolveAssetByPath(
   sessionId: string,
   tabId: string,
-  path: string,
+  rawPath: string,
   /** The pane's directory, so a relative path means what it says. */
   cwd?: string
 ): Promise<SessionAsset | null> {
-  if (!isHostPathSource(path)) return null;
-  if (/^file:/i.test(path)) {
-    if (!/^file:\/\/\//i.test(path)) return null;
-    try {
-      path = decodeURIComponent(path.slice('file://'.length));
-    } catch {
-      return null;
-    }
-  }
+  if (!isHostPathSource(rawPath)) return null;
+  const path = normalizeHostPathSource(rawPath);
+  if (!path) return null;
   if (isDemoActive()) return findAssetByPath(demoSessionAssets(), path);
 
   // Every form of the path is worth asking about, including `~`.
@@ -2247,11 +2240,13 @@ export async function resolveComputerFile(path: string, serverId: string, signal
 
 export async function resolveAgentFileAsset(
   asid: string,
-  uri: string,
+  rawUri: string,
   signal: AbortSignal,
   serverId = configuredGatewayServerId()
 ): Promise<SessionAsset> {
-  if (!isHostPathSource(uri)) throw new Error('File output unavailable.');
+  if (!isHostPathSource(rawUri)) throw new Error('File output unavailable.');
+  const uri = normalizeHostPathSource(rawUri);
+  if (!uri) throw new Error('File output unavailable.');
   assertFileGateway(serverId);
   if (isDemoActive()) {
     const asset = demoSessionAssets().find((entry) => uri.endsWith(entry.name));
@@ -4304,9 +4299,19 @@ function isSlashCommand(value: unknown): value is SlashCommand {
   return Boolean(entry) && typeof entry?.command === 'string';
 }
 
-export async function sendPaneText(sessionId: string, paneId: string, text: string): Promise<void> {
+export async function sendPaneText(
+  sessionId: string,
+  paneId: string,
+  text: string,
+  options?: { mode?: PaneTextMode }
+): Promise<void> {
   if (isDemoActive()) return;
-  await postApiSessionsBySessionIdPanesByPaneIdSendText({ sessionId, paneId }, { text });
+  const body = options?.mode ? { text, mode: options.mode } : { text };
+  await apiRequest<unknown, { text: string; mode?: PaneTextMode }>(
+    'POST',
+    `/api/sessions/${sessionId}/panes/${paneId}/send-text`,
+    { body }
+  );
 }
 
 /** One immutable host and tunnel lease for the entire composed paste/ACK/Enter operation. */
@@ -4316,7 +4321,8 @@ export async function sendBoundPaneText(
   paneId: string,
   text: string,
   submit: boolean,
-  isCurrent: () => boolean
+  isCurrent: () => boolean,
+  options?: { mode?: PaneTextMode }
 ): Promise<void> {
   assertDeliveryCurrent(isCurrent);
   if (isDemoRecord(record)) return;
@@ -4355,8 +4361,9 @@ export async function sendBoundPaneText(
       const reply = await response.text();
       if (!response.ok) throw new Error(`HTTP ${response.status}: ${reply}`);
     }
+    const textBody = options?.mode ? { text, mode: options.mode } : { text };
     await deliverPasteAndEnter(
-      () => post('send-text', { text }),
+      () => post('send-text', textBody),
       submit ? () => post('send-keys', { keys: ['enter'] }) : null,
       isCurrent
     );
@@ -4366,10 +4373,33 @@ export async function sendBoundPaneText(
 export async function sendPaneKeys(
   sessionId: string,
   paneId: string,
-  keys: string[]
+  keys: string[],
+  options?: { extended?: boolean }
 ): Promise<void> {
   if (isDemoActive()) return;
-  await postApiSessionsBySessionIdPanesByPaneIdSendKeys({ sessionId, paneId }, { keys });
+  const normalized = keys.map(normalizeGatewayKeyName);
+  if (options?.extended !== true && !normalized.every(isClassicHerdrCoreKey)) {
+    const encoded = encodeGatewayKeySequence(normalized);
+    if (encoded !== null) {
+      await sendPaneText(sessionId, paneId, encoded, { mode: 'keys' });
+      return;
+    }
+  }
+  try {
+    await postApiSessionsBySessionIdPanesByPaneIdSendKeys(
+      { sessionId, paneId },
+      { keys: normalized }
+    );
+  } catch (err) {
+    if (isKeyUnsupportedError(err)) {
+      const encoded = encodeGatewayKeySequence(normalized);
+      if (encoded !== null) {
+        await sendPaneText(sessionId, paneId, encoded, { mode: 'keys' });
+        return;
+      }
+    }
+    throw err;
+  }
 }
 
 export async function sendAgentText(

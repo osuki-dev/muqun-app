@@ -1,8 +1,8 @@
 /**
  * Where a panel sits, said the way the panels sheet says it.
  *
- * The app had two addressing languages. The panels sheet addresses rows the way
- * tmux does -- `1.2` is the second panel of the first tab, in a fixed
+ * The app had two addressing languages. The panels sheet addresses rows by
+ * tab and panel -- `1.2` is the second panel of the first tab, in a fixed
  * monospaced column -- and the two-finger switch answered with something else
  * entirely: a name and a fraction, `Review · 2/3`. Both are true and they teach
  * different vocabularies for the same place, which is one vocabulary too many

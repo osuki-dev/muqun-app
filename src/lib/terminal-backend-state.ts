@@ -6,7 +6,7 @@ import { explainDisconnected } from '@/lib/herdr-compatibility';
 export interface TerminalBackendRow {
   sessionId: string;
   label: string;
-  /** `tmux`, `herdr`, ... An absent `backend` on a session means Herdr. */
+  /** `herdr-core`, `herdr`, ... An absent `backend` on a session means Herdr. */
   kind: string;
   connected: boolean;
 }
@@ -17,8 +17,8 @@ export interface TerminalBackendRow {
  *  * `pending`: nothing has been read yet; the loader is right.
  *  * `ready`: there are panes, or a reachable backend that will hold them.
  *  * `down`: the gateway answered, but no backend it is configured with is
- *    running -- a tmux with no server, a Herdr that is not started. A pane
- *    will never arrive on its own, so a loader would spin forever.
+ *    running yet. A pane will never arrive on its own, so a loader would spin
+ *    forever.
  *
  * The agents plane is independent of this: a `down` terminal plane says
  * nothing about whether agent sessions can be used.
@@ -30,7 +30,7 @@ export type TerminalBackendState =
       kind: 'down';
       backends: TerminalBackendRow[];
       message: string;
-      /** The backend that is down (`tmux`, `herdr`, ...), which decides the hint. */
+      /** The backend that is down (`herdr-core`, `herdr`, ...), which decides the hint. */
       backend: string;
     };
 
@@ -38,10 +38,7 @@ type Session = NonNullable<SessionsResponse['sessions']>[number];
 
 /**
  * The backends as `/api/sessions` lists them, with liveness from the same
- * answer. That answer is the gateway's own probe of the backend's server
- * (tmux's `list-sessions`), which discovery's `connected` is not: discovery
- * can say tmux is connected because the program runs while no tmux server
- * exists. A session that does not say falls back to discovery.
+ * answer, falling back to discovery when a session omits `connected`.
  */
 export function terminalBackendRows(
   sessions: readonly Session[] | undefined,

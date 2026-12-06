@@ -23,10 +23,8 @@ type HerdrCompatibilityHealth = {
    * The session the gateway leads with, which is the one `herdr` describes.
    *
    * The `herdr` key is a legacy envelope: it carries the primary backend's
-   * verdict whatever that backend is, so on a server configured with both, and
-   * with tmux ordered first, `herdr.connected: false` is a report about *tmux*.
-   * `kind` is the only thing that says which, and without it this file can
-   * only guess -- see `explainDisconnected`.
+   * verdict (`herdr-core` or `herdr`), and `backend.kind` names which backend
+   * is configured.
    */
   backend?: { kind?: string };
 };
@@ -68,25 +66,12 @@ function explainIncompatibility(herdr: HerdrCompatibility): string {
 }
 
 /**
- * Ask for the backend that is actually down to be started.
+ * Ask for the backend that is actually down to be started, or wait for the
+ * Gateway's built-in terminal (`herdr-core`) to finish coming up.
  *
- * This used to say "Start Herdr" whatever had failed, because the field it
- * reads is named `herdr`. On a server running tmux it therefore named a program
- * the reader may not even have installed, while the tmux they were looking at
- * ran perfectly -- so the message read as wrong rather than as a clue, and the
- * real fault (a gateway under launchd that could not find tmux, and could not
- * have parsed its output if it had) went undiagnosed for days.
- *
- * An absent `kind` still says Herdr: a gateway old enough not to send the field
- * is one from before tmux was a backend at all.
+ * An absent `kind` still says Herdr for older gateways that omitted `backend`.
  */
 export function explainDisconnected(kind: string | undefined): string {
-  if (kind === 'tmux') {
-    return (
-      'Muqun Gateway cannot reach tmux on this server. Check that a tmux server is ' +
-      'running and that the gateway can find the tmux program, then try again.'
-    );
-  }
   if (kind === 'herdr-core') {
     // The Gateway's built-in terminal, which it starts itself: nothing for the
     // reader to start, and its internal name is not theirs to know.

@@ -695,6 +695,8 @@ function WideKeyCap({
         ]}>
         {({ pressed }) => (
           <Text
+            accessible={false}
+            importantForAccessibility="no"
             variant="caption"
             color={pressed || on ? activeText : keyText}
             style={[
@@ -873,6 +875,8 @@ function FunctionKey({
       style={[styles.key, styles.functionWide, { backgroundColor: fill }, muted && styles.muted]}>
       {({ pressed }) => (
         <Text
+          accessible={false}
+          importantForAccessibility="no"
           variant="caption"
           color={pressed ? theme.colors.onPrimary : color}
           style={[styles.keyText, { fontFamily: mono }]}>

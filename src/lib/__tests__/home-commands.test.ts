@@ -61,7 +61,10 @@ test('a late terminal lookup cannot navigate after a different computer session 
   state.ports.loadTerminalSelection = () =>
     new Promise((resolve) => {
       release = () =>
-        resolve({ sessionId: 'same', choices: [{ id: 'same', label: 'terminal', kind: 'tmux' }] });
+        resolve({
+          sessionId: 'same',
+          choices: [{ id: 'same', label: 'terminal', kind: 'herdr-core' }],
+        });
     });
   const controller = createHomeCommandController(state.ports);
   const pending = controller.dispatch({ type: 'new-terminal', serverId: 'a' });
@@ -118,7 +121,10 @@ test('disposing an older owner does not cancel another layouts newer navigation'
   next.ports.loadTerminalSelection = () =>
     new Promise((resolve) => {
       release = () =>
-        resolve({ sessionId: 'same', choices: [{ id: 'same', label: 'terminal', kind: 'tmux' }] });
+        resolve({
+          sessionId: 'same',
+          choices: [{ id: 'same', label: 'terminal', kind: 'herdr-core' }],
+        });
     });
   const controller = createHomeCommandController(next.ports);
   const pending = controller.dispatch({ type: 'new-terminal', serverId: 'b' });

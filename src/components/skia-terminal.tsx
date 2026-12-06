@@ -401,7 +401,7 @@ function useArmPaneOpen(
   easeRefit: boolean
 ): void {
   // The pane the last adjust was for. A new key on the same pane is a refit --
-  // its width arrived after the first frame, tmux re-split it, the canvas was
+  // its width arrived after the first frame, the host re-split it, the canvas was
   // resized -- and the reader is already looking at it, so the change eases
   // rather than jumps. A switch, and the first adjust after mount, snap: the
   // picture is new either way.
@@ -1531,7 +1531,7 @@ export function SkiaTerminal({
    *
    * The key is the pane *and* the geometry, which is exactly the set of
    * dependencies the effect this replaces re-ran on, plus the pane's own column
-   * count -- so a viewport that changes still re-applies, and a pane tmux
+   * count -- so a viewport that changes still re-applies, and a pane the host
    * re-splits under the reader is re-fitted to the width it has now. The
    * remembered table is read here rather than in an effect for the same timing
    * reason; after the first read it is a plain object held for the process
@@ -1579,7 +1579,7 @@ export function SkiaTerminal({
 
   // The end of a pinch the reader made: this pane, at the width it has now,
   // keeps that scale (`terminalScaleOnPinchEnd`), until it is pinched again or
-  // tmux reports another width.
+  // the host reports another width.
   const rememberPinch = useStableHandler((pinched: number) => {
     if (viewport.width <= 0 || mirror) return;
     savePaneScales(

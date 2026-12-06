@@ -24,7 +24,11 @@
 import { parseAgentSessionRuntime, type AgentSessionRuntime } from './agent-session-runtime';
 import { parseLedgerDelivery, type LedgerDelivery } from './task-ledger';
 import { parseKeyboardVocabulary, type KeyboardVocabulary } from './key-vocabulary';
-import { parseMessageImageAssets, type MessageImageAsset } from './message-images';
+import {
+  normalizeHostPathSource,
+  parseMessageImageAssets,
+  type MessageImageAsset,
+} from './message-images';
 import { messageImageForSource } from './gateway-image-previews';
 import { stripTaskInstruction } from './task-plumbing';
 import { asFiniteNumber, asRecord, asString } from './record';
@@ -1578,13 +1582,8 @@ export function inboxItemAttachments(item: InboxItem): InboxAttachment[] {
 }
 
 function hostPathFromUri(uri: string): string {
-  if (!/^file:/i.test(uri)) return uri;
-  const path = uri.replace(/^file:(\/\/)?/i, '');
-  try {
-    return decodeURI(path);
-  } catch {
-    return path;
-  }
+  if (!/^(?:file|sandbox):/i.test(uri)) return uri;
+  return normalizeHostPathSource(uri) ?? uri;
 }
 
 const IMAGE_MIME_BY_EXT: Record<string, string> = {

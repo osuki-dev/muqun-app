@@ -7,7 +7,7 @@ import {
   sessionAssetsFromResponse,
   type SessionAsset,
 } from '../session-assets';
-import { isHostPathSource } from '../message-images';
+import { isHostPathSource, normalizeHostPathSource } from '../message-images';
 
 const uri = '/state/muqun-gateway/uploads/11111111-2222-4333-8444-555555555555.mp4';
 
@@ -34,6 +34,7 @@ function harness(
     .join('\n');
   const api = runInNewContext(transpile(`${source}\n({resolveAgentFileAsset, readAssetBytes})`), {
     isHostPathSource,
+    normalizeHostPathSource,
     sessionAssetsFromResponse,
     AudioPlaybackError: Error,
     gatewayFetch: async (url: string, init: { headers: Record<string, string> }) => {

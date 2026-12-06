@@ -16,8 +16,8 @@ import { asAgentStatus, field, panelTitle, type AgentStatus } from '@/lib/herdr-
  * widget, the mirror carries no URL, no token, and no pane output -- only pane
  * names, agent statuses and, for a pane with no agent, its cwd.
  *
- * A tmux window and a herdr pane are the same thing on the wire, and a window
- * running an agent is not a different kind of window from one running a plain
+ * Every terminal pane has the same shape on the wire, and a pane
+ * running an agent is not a different kind of pane from one running a plain
  * shell -- `mirroredServerAgents` (agent-only) and `mirroredServerPanes` (every
  * pane) build the same `ServerAgent[]` shape from the same two lists for
  * exactly that reason: which one runs is a setting
@@ -115,8 +115,8 @@ export const SERVER_AGENTS_STORAGE_KEY = 'muqun.server-agents.v1';
  * clipped for the same reason.
  *
  * 8 when this only ever held agents; a card in "every pane" mode mirrors a
- * whole tmux session rather than a handful of agent windows -- the machine
- * this feature was built for already runs eleven panes across four windows --
+ * whole terminal session rather than a handful of agent panes -- the machine
+ * this feature was built for already runs eleven panes across four tabs --
  * so the ceiling moved up to match, not because more should be shown, but
  * because fewer must not silently disappear from the one mode this exists to
  * serve.
@@ -251,7 +251,7 @@ export function mirroredServerAgents(
  * that flipping the setting in Settings does not need a visit to a server
  * screen before the home list agrees with it.
  *
- * A tmux window/pane and a herdr tab/pane are the same concept, so this walks
+ * Every terminal tab/pane shares the same concept, so this walks
  * *panes* rather than agents: every pane gets a row, an agent's if one is
  * running there, a plain one otherwise. The gateway already answers both
  * lists on every poll (`gatewayTransport.loadPanes` beside `loadAgents` in

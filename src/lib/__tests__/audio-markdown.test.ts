@@ -144,6 +144,13 @@ test('a file link destination becomes one host path, decoded once, or nothing', 
     ['file://~/x.md', null],
     ['file:///home/me/%00secret', null],
     ['file:///home/me/%E5', null],
+    ['sandbox:/home/ryu/Documents/半刻留白/README.md', '/home/ryu/Documents/半刻留白/README.md'],
+    ['sandbox:///home/me/a%20b/%E5%9B%BE.md', '/home/me/a b/图.md'],
+    ['sandbox://localhost/home/me/x.md', '/home/me/x.md'],
+    ['sandbox:~/Downloads/x.pdf', '~/Downloads/x.pdf'],
+    ['sandbox:/home/me/main.ts#L12', '/home/me/main.ts'],
+    ['sandbox://other-host/home/me/x.md', null],
+    ['sandbox://~/x.md', null],
     ['/home/me/a%20b.md', '/home/me/a%20b.md'],
     ['/home/me/src/main.rs:10:4', '/home/me/src/main.rs'],
     ['~/Downloads/x.pdf', '~/Downloads/x.pdf'],
@@ -160,4 +167,7 @@ test('a file link destination becomes one host path, decoded once, or nothing', 
   }
   // The chip path is the same normalized path the inline link hands the resolver.
   expect(files('[doc](file:///home/me/a%20b.md)')).toEqual(['/home/me/a b.md']);
+  expect(files('[打开本地总目录](sandbox:/home/ryu/Documents/半刻留白/README.md)')).toEqual([
+    '/home/ryu/Documents/半刻留白/README.md',
+  ]);
 });

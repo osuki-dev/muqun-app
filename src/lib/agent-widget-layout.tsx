@@ -249,11 +249,7 @@ function AgentRow({
     ? `${agent.todoProgress.done}/${agent.todoProgress.total}`
     : undefined;
   const agentId = widgetEntryAgentId(agent);
-  const engineTag = agentId
-    ? agentDisplayName(undefined, agentId)
-    : agent.engine === 'tmux'
-      ? 'tmux'
-      : undefined;
+  const engineTag = agentId ? agentDisplayName(undefined, agentId) : undefined;
 
   return (
     <FlexWidget

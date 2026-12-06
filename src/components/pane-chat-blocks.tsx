@@ -1,5 +1,5 @@
 import { withAlpha as selectionTint } from '@osuki-dev/ui/theme';
-import { isHostPathSource } from '@/lib/message-images';
+import { localFileLinkPath } from '@/lib/audio-markdown';
 import { useAppearanceProfile } from '@/components/appearance-profile-provider';
 import { useSurfaceBackground } from '@/hooks/use-surface-background';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -287,7 +287,8 @@ export const PaneChatPartRow = memo(function PaneChatPartRow({
             textBreakStrategy="simple"
             md4cFlags={{ latexMath: true }}
             onLinkPress={({ url }) => {
-              if (isHostPathSource(url)) onOpenFile?.(url);
+              const path = localFileLinkPath(url);
+              if (path) onOpenFile?.(path);
               else if (isSafeExternalLink(url)) void Linking.openURL(url);
             }}
           />

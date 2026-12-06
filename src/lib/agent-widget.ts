@@ -24,7 +24,7 @@ export type AgentWidgetName = (typeof AGENT_WIDGET_NAMES)[number];
 export type AgentWidgetStatus = 'working' | 'blocked' | 'idle' | 'done' | 'unknown';
 
 /**
- * The subsystem behind a widget entry. `tmux` and `herdr` are terminal
+ * The subsystem behind a widget entry. `herdr-core` and `herdr` are terminal
  * engines; any other value is the id of the agent that owns the session
  * (`opencode`, `deepseek`, ...), so a new agent needs no change here. A
  * snapshot written before agents were listed says `opencode`, which is an
@@ -32,7 +32,7 @@ export type AgentWidgetStatus = 'working' | 'blocked' | 'idle' | 'done' | 'unkno
  */
 export type AgentEngineType = string;
 
-const TERMINAL_ENGINES: readonly string[] = ['tmux', 'herdr'];
+const TERMINAL_ENGINES: readonly string[] = ['herdr-core', 'herdr'];
 
 /** Whether an engine value names an agent rather than a terminal engine. */
 export function isAgentEngine(engine: AgentEngineType | undefined): engine is AgentEngineType {
@@ -53,7 +53,7 @@ export type AgentWidgetEntry = {
   status: AgentWidgetStatus;
   /** Pane the agent runs in, so a tap lands on the panel rather than the app. */
   paneId: string;
-  /** The agent id that owns this entry, or `tmux` / `herdr` for a terminal pane. */
+  /** The agent id that owns this entry, or `herdr-core` / `herdr` for a terminal pane. */
   engine?: AgentEngineType;
   /**
    * For an agent entry, the agent that owns the session when `engine` alone
@@ -78,7 +78,7 @@ export type AgentWidgetSnapshot = {
   /** When the app last confirmed these statuses with the gateway. */
   checkedAtMs: number;
   agents: AgentWidgetEntry[];
-  /** Aggregate count of active panes across all tmux sessions. */
+  /** Aggregate count of active panes across all terminal sessions. */
   activePanesCount?: number;
   /** Overall summary status prioritizing urgent blocked states. */
   summaryStatus?: AgentWidgetStatus;
@@ -213,7 +213,7 @@ export function computeSummaryStatus(entries: AgentWidgetEntry[]): AgentWidgetSt
 
 /**
  * Deep link for a tap. Panels and agents are addressed cleanly so a tap on an
- * agent session opens the agent workbench, while a tmux pane opens the terminal workspace.
+ * agent session opens the agent workbench, while a terminal pane opens the terminal workspace.
  */
 export function agentWidgetUri(snapshot: AgentWidgetSnapshot, entry?: AgentWidgetEntry): string {
   const agentId = entry ? widgetEntryAgentId(entry) : undefined;

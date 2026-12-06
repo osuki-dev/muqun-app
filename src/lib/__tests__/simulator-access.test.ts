@@ -120,7 +120,7 @@ describe('simulator setup target capabilities', () => {
         {
           ...health,
           planes: {
-            terminal: { supported: true, backends: [{ ...backend, kind: 'tmux' }] },
+            terminal: { supported: true, backends: [{ ...backend, kind: 'herdr-core' }] },
           },
         },
         record.serverId
@@ -140,7 +140,7 @@ describe('simulator setup target capabilities', () => {
           ok: true,
           serverId: record.serverId,
           transportSecurity: { protection: 'https' },
-          backends: [{ sessionId: 'terminal', kind: 'tmux', connected: true }],
+          backends: [{ sessionId: 'terminal', kind: 'herdr-core', connected: true }],
         });
         return true;
       }
