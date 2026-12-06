@@ -240,6 +240,8 @@ export interface ChangeTreeActionsRow {
   type: 'actions';
   key: string;
   path: string;
+  staged?: boolean;
+  unstaged?: boolean;
 }
 
 /** A status group's heading: its name, and how much is under it. */
@@ -398,7 +400,13 @@ export function changeTreeRows({
       unchanged: unchanged.has(node.path),
     });
     if (menuPath === node.path) {
-      rows.push({ type: 'actions', key: `a:${node.path}`, path: node.path });
+      rows.push({
+        type: 'actions',
+        key: `a:${node.path}`,
+        path: node.path,
+        staged: node.file.staged,
+        unstaged: node.file.unstaged,
+      });
     }
     rows.push(...body);
     const contextLoading = moreContext.get(node.path);

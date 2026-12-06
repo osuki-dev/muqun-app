@@ -9,6 +9,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { BranchIcon, RefreshIcon, TerminalIcon } from '@/icons';
 
 import { useAppearanceProfile } from '@/components/appearance-profile-provider';
+import { ChangesGitActions, type ChangesGitOpsConfig } from '@/components/changes-git-actions';
 import type { ChangeTreeHandlers } from '@/components/change-tree-rows';
 import { DiffRowList } from '@/components/diff-rows';
 import { usePaneChatColors } from '@/components/pane-chat-blocks';
@@ -92,6 +93,8 @@ export interface ChangesSheetProps {
   onRefresh?: () => void;
   /** The host's Git TUI, when the gateway offers it for this pane. */
   lazygit?: { busy: boolean; open: () => void };
+  /** `vcs_git_ops_v1` Git workbench actions (stage/unstage, branch switch, sync, AI commit). */
+  gitOps?: ChangesGitOpsConfig;
 }
 
 /** One file's fetched patch, per scope and path (`lazy` listings). */
@@ -315,6 +318,7 @@ export const ChangesSheet = memo(function ChangesSheet({
   switcher,
   onRefresh,
   lazygit,
+  gitOps,
 }: ChangesSheetProps) {
   const { t } = useLingui();
   const theme = useThemeTokens();
@@ -671,6 +675,8 @@ export const ChangesSheet = memo(function ChangesSheet({
   // vouch for a path it did not list in full, so the action is not offered.
   const canDiscard =
     Boolean(api.discard) && listing.source === 'lazy' && scope === 'working' && !listing.truncated;
+  const canStage = Boolean(gitOps) && scope === 'working' && !listing.truncated;
+  const canFileActions = canDiscard || canStage;
   const { showToast } = useToast();
   const openFileActions = useCallback((path: string) => {
     setMenuPath((current) => (current === path ? null : path));
@@ -686,6 +692,54 @@ export const ChangesSheet = memo(function ChangesSheet({
   const discardFailed = (name: string) => t`Could not discard ${name}`;
   const gatewayUnreachable = t`The computer could not be reached.`;
   const discardFallback = t`Nothing was changed.`;
+
+  const stageFile = useCallback(
+    (path: string) => {
+      setMenuPath(null);
+      if (!gitOps) return;
+      const name = path.split('/').pop() ?? path;
+      gitOps
+        .stage({ paths: [path], all: false })
+        .then(() => {
+          refresh();
+        })
+        .catch((err) => {
+          const detail = agentRequestErrorDetail(err);
+          showToast({
+            variant: 'danger',
+            title: t`Could not stage ${name}`,
+            message: isAgentOfflineError(err)
+              ? gatewayUnreachable
+              : (detail.message ?? detail.code ?? discardFallback),
+          });
+        });
+    },
+    [discardFallback, gatewayUnreachable, gitOps, refresh, showToast, t]
+  );
+
+  const unstageFile = useCallback(
+    (path: string) => {
+      setMenuPath(null);
+      if (!gitOps) return;
+      const name = path.split('/').pop() ?? path;
+      gitOps
+        .unstage({ paths: [path], all: false })
+        .then(() => {
+          refresh();
+        })
+        .catch((err) => {
+          const detail = agentRequestErrorDetail(err);
+          showToast({
+            variant: 'danger',
+            title: t`Could not unstage ${name}`,
+            message: isAgentOfflineError(err)
+              ? gatewayUnreachable
+              : (detail.message ?? detail.code ?? discardFallback),
+          });
+        });
+    },
+    [discardFallback, gatewayUnreachable, gitOps, refresh, showToast, t]
+  );
   const confirmDiscard = () => {
     const target = discardTarget;
     setDiscardTarget(null);
@@ -724,25 +778,38 @@ export const ChangesSheet = memo(function ChangesSheet({
     () => ({
       onToggleDir: toggleDir,
       onMoreContext: moreContext,
-      onFileActions: canDiscard ? openFileActions : undefined,
-      onDiscard: askDiscard,
+      onFileActions: canFileActions ? openFileActions : undefined,
+      onDiscard: canDiscard ? askDiscard : undefined,
+      onStage: canStage ? stageFile : undefined,
+      onUnstage: canStage ? unstageFile : undefined,
     }),
-    [askDiscard, canDiscard, moreContext, openFileActions, toggleDir]
+    [
+      askDiscard,
+      canDiscard,
+      canFileActions,
+      canStage,
+      moreContext,
+      openFileActions,
+      stageFile,
+      toggleDir,
+      unstageFile,
+    ]
   );
 
   const expanded = useMemo(() => new Set(expandedOrder), [expandedOrder]);
+  const hasIndex = listing.source === 'paged' || listing.indexed === true;
   /**
-   * The files by status group, one tree each. Only `…/git/status` says where
-   * a change sits in the index; the `vcs/files` routes answer one flag for
-   * every file, so their listing has one tracked group and no headings.
+   * The files by status group, one tree each. When the listing carries index
+   * state (`…/git/status` or `…/vcs/files` with staged/unstaged flags), files
+   * group into conflicts, staged, unstaged, and untracked.
    */
   const sections = useMemo<ChangeTreeSection[]>(
     () =>
-      groupChanges(listing.changes, listing.source === 'paged').map((group) => ({
+      groupChanges(listing.changes, hasIndex).map((group) => ({
         group,
         tree: buildChangeTree(group.files),
       })),
-    [listing.changes, listing.source]
+    [hasIndex, listing.changes]
   );
   const {
     pages: openPages,
@@ -796,10 +863,10 @@ export const ChangesSheet = memo(function ChangesSheet({
         moreContext: contextOffers,
         truncated: truncatedPaths,
         unchanged: unchangedPaths,
-        menuPath: canDiscard ? menuPath : null,
+        menuPath: canFileActions ? menuPath : null,
       }),
     [
-      canDiscard,
+      canFileActions,
       collapsedDirs,
       contextOffers,
       expanded,
@@ -949,6 +1016,21 @@ export const ChangesSheet = memo(function ChangesSheet({
             </Animated.View>
           ) : null}
           {switcher}
+          {gitOps ? (
+            <ChangesGitActions
+              ops={gitOps}
+              scope={scope}
+              changes={listing.changes}
+              repo={repo}
+              indexed={hasIndex}
+              notARepo={
+                listing.reason === 'not_a_repository' || listing.reason === 'workspace_missing'
+              }
+              truncated={listing.truncated}
+              refreshToken={reload}
+              onMutated={refresh}
+            />
+          ) : null}
           {error && fileCount > 0 ? (
             // The old rows are still good; what failed is asking again.
             <SheetSceneNotice
