@@ -7,6 +7,7 @@ export const AGENT_STREAM_BATCH_MS = 80;
 export function createAgentStreamBatch(deliver: (event: AgentDomainEvent) => void) {
   let pending: Extract<AgentDomainEvent, { type: 'agent.timeline.upsert' }> | undefined;
   const items = new Map<string, TimelineItem>();
+  const groups = new Map<string, TimelineItem>();
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const flush = () => {
@@ -16,8 +17,15 @@ export function createAgentStreamBatch(deliver: (event: AgentDomainEvent) => voi
     pending = undefined;
     if (!event) return;
     const batch = [...items.values()];
+    const groupBatch = [...groups.values()];
     items.clear();
-    deliver({ ...event, items: batch });
+    groups.clear();
+    const { groups: _ignored, ...rest } = event;
+    deliver({
+      ...rest,
+      items: batch,
+      ...(groupBatch.length > 0 ? { groups: groupBatch } : {}),
+    });
   };
 
   return {
@@ -35,6 +43,12 @@ export function createAgentStreamBatch(deliver: (event: AgentDomainEvent) => voi
         const previous = items.get(item.id);
         if (!previous || item.seq >= previous.seq) items.set(item.id, item);
       }
+      if (event.groups) {
+        for (const group of event.groups) {
+          const previous = groups.get(group.id);
+          if (!previous || group.seq >= previous.seq) groups.set(group.id, group);
+        }
+      }
       timer ??= setTimeout(flush, AGENT_STREAM_BATCH_MS);
     },
     flush,
@@ -43,6 +57,7 @@ export function createAgentStreamBatch(deliver: (event: AgentDomainEvent) => voi
       timer = undefined;
       pending = undefined;
       items.clear();
+      groups.clear();
     },
   };
 }

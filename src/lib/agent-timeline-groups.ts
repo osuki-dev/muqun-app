@@ -1,4 +1,4 @@
-import type { TimelineItem, TimelineRole } from './agent-session';
+import type { TimelineItem, TimelineRole, ToolGroupPart } from './agent-session';
 
 /** Stable row key for the transcript's collapsible queued-prompt deck. */
 export const INBOX_GROUP_KEY = 'grp_inbox';
@@ -20,6 +20,8 @@ export interface TimelineRenderGroup {
    * `timelineItemClass`), folded under one line when it holds more than one call.
    */
   fold?: true;
+  /** Server-aggregated activity group metadata (`agent_timeline_groups_v1`). */
+  toolGroup?: ToolGroupPart;
   /**
    * Prompts waiting in the session inbox, folded into a single stacked deck at
    * the tail of the transcript instead of piling up as full-height rows.

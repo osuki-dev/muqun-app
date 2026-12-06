@@ -371,7 +371,7 @@ export class GatewaySocket {
   requestHistory(
     sourceId: string,
     asid: string,
-    operation: 'snapshot' | 'earlier' | 'delta' | 'window' | 'page',
+    operation: 'snapshot' | 'earlier' | 'delta' | 'window' | 'page' | 'group',
     options: {
       refresh?: boolean;
       after?: number;
@@ -379,6 +379,8 @@ export class GatewaySocket {
       limit?: number;
       retained?: boolean;
       if_seq?: number;
+      grouped?: boolean;
+      group_id?: string;
     } = {}
   ): Promise<{ status: number; body: unknown }> {
     if (this.disposed) return Promise.reject(new Error('Socket disposed'));
@@ -392,6 +394,8 @@ export class GatewaySocket {
       options.limit ?? null,
       options.retained ?? false,
       options.if_seq ?? null,
+      options.grouped ?? null,
+      options.group_id ?? null,
     ]);
     const existing = this.historyFlights.get(flightKey);
     if (existing) return existing;

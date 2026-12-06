@@ -91,6 +91,7 @@ import { useGatewayTunnel } from '@/hooks/use-gateway-tunnel';
 import { usePaneEvents } from '@/hooks/use-pane-events';
 import { canLoadEarlierAgentTimeline } from '@/lib/agent-discovery';
 import {
+  AGENT_TIMELINE_GROUPS_CAPABILITY,
   getAgentSessionSnapshot,
   loadEarlierAgentTimeline,
   listAgentInbox,
@@ -100,7 +101,10 @@ import { useServerCapabilities } from '@/stores/server-capabilities';
 import { removeTimelineItems } from '@/lib/agent-revert';
 import { canReplyAgentForm } from '@/lib/agent-runtime-controls';
 import { replaceAgentTranscript, type AgentSessionRuntime } from '@/lib/agent-session-runtime';
-import { upsertTimelineItems } from '@/lib/agent-timeline-upsert';
+import {
+  filterUpsertItemsForGroupedTimeline,
+  upsertTimelineItems,
+} from '@/lib/agent-timeline-upsert';
 import {
   INITIAL_PANE_OUTPUT_LINES,
   gatewayAuthHeaders,
@@ -1070,19 +1074,23 @@ function DrawerSession({
       paging = true;
       setLoadingEarlier(true);
       void (async () => {
-        let page = await loadEarlierAgentTimeline(sessionId, asid, historyCursor);
+        const grouped = store.getState().grouping;
+        let page = await loadEarlierAgentTimeline(sessionId, asid, historyCursor, { grouped });
         if (!owns()) return;
         if (page.cursorLost) {
           const snapshot = await getAgentSessionSnapshot(sessionId, asid, {
             refresh: true,
             historyCursor,
+            grouped,
           });
           if (!owns()) return;
           historyCursor = snapshot.history_cursor;
           store
             .getState()
             .setTimeline((previous) => upsertTimelineItems(previous, snapshot.timeline));
-          page = await loadEarlierAgentTimeline(sessionId, asid, historyCursor);
+          page = await loadEarlierAgentTimeline(sessionId, asid, historyCursor, {
+            grouped: store.getState().grouping,
+          });
           if (!owns()) return;
         }
         if (page.cursorLost) throw new Error('History cursor could not be restored');
@@ -1101,6 +1109,7 @@ function DrawerSession({
     };
     const stop = followHomeSession({
       readHistoryCursor: () => historyCursor,
+      readGrouped: () => store.getState().grouping,
       serverId,
       sessionId,
       asid,
@@ -1132,8 +1141,18 @@ function DrawerSession({
         const transcript = store.getState();
         switch (event.type) {
           case 'agent.timeline.upsert':
-            if (replaceAgentTranscript('silent', readRuntime()))
-              transcript.setTimeline((previous) => upsertTimelineItems(previous, event.items));
+            if (replaceAgentTranscript('silent', readRuntime())) {
+              const serverGrouped =
+                transcript.grouping &&
+                useServerCapabilities
+                  .getState()
+                  .byServer[serverId]?.includes(AGENT_TIMELINE_GROUPS_CAPABILITY) === true;
+              const incoming = serverGrouped
+                ? filterUpsertItemsForGroupedTimeline(event.items, event.groups)
+                : event.items;
+              transcript.setTimeline((previous) => upsertTimelineItems(previous, incoming));
+              if (serverGrouped) transcript.upsertExpandedItems(event.items, event.groups);
+            }
             break;
           case 'agent.timeline.removed':
             if (replaceAgentTranscript('silent', readRuntime()))

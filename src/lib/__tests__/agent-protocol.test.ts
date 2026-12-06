@@ -27,6 +27,7 @@ import {
   parseAgentSessionInfo,
   parseAgentSessionList,
   parseAgentSessionSnapshot,
+  parseAgentTimelineGroup,
   parseFileDiffItems,
   parseFormField,
   parseFormRequest,
@@ -87,6 +88,7 @@ describe('primitives and hostile input', () => {
       expect(() => parseFormField(value)).not.toThrow();
       expect(() => parseAgentCatalog(value)).not.toThrow();
       expect(() => parseAgentSessionSnapshot(value)).not.toThrow();
+      expect(() => parseAgentTimelineGroup(value)).not.toThrow();
       expect(() => parseAgentContextUsage(value)).not.toThrow();
       expect(() => parseInboxItems(value)).not.toThrow();
       expect(() => parseShellList(value)).not.toThrow();
@@ -1568,4 +1570,241 @@ test("the agent's own bypass control is read from discovery, never assumed", () 
   });
   expect(parseAutoApproveState({ enabled: 'yes' })).toEqual({ enabled: null, native: null });
   expect(parseAutoApproveState(null)).toEqual({ enabled: null, native: null });
+});
+
+describe('tool_group wire contract and timeline ordering', () => {
+  const latestItem = {
+    id: 'msg_1:tool_3',
+    message_id: 'msg_1',
+    role: 'assistant',
+    ordinal: 3,
+    seq: 12,
+    updated_ms: 2000,
+    part: {
+      type: 'tool',
+      id: 'call_3',
+      name: 'edit',
+      title: 'src/app.ts',
+      input: { filePath: 'src/app.ts' },
+      content: [],
+      metadata: {},
+      state: 'completed',
+    },
+  };
+  const surfacedApprovalItem = {
+    id: 'msg_1:tool_4',
+    message_id: 'msg_1',
+    role: 'assistant',
+    ordinal: 4,
+    seq: 13,
+    updated_ms: 2100,
+    part: {
+      type: 'tool',
+      id: 'call_4',
+      name: 'bash',
+      input: { command: 'rm -rf dist' },
+      content: [],
+      metadata: {},
+      state: 'running',
+    },
+  };
+
+  test('parses ToolGroupPart with latest, single_item, surfaced, and rejects nested tool_groups or missing bounds', () => {
+    const row = parseTimelineItem({
+      id: 'grp_msg_1:r0',
+      message_id: 'msg_1',
+      role: 'assistant',
+      ordinal: 0,
+      seq: 14,
+      updated_ms: 2100,
+      part: {
+        type: 'tool_group',
+        group_id: 'grp_msg_1:r0',
+        first_item_id: 'msg_1:r0',
+        last_item_id: 'msg_1:tool_4',
+        sort_rank: 0,
+        calls: 3,
+        thoughts: 2,
+        item_count: 5,
+        failed: 1,
+        first_failed_id: 'msg_1:tool_2',
+        latest_failed: false,
+        running: true,
+        added: 18,
+        removed: 4,
+        duration_ms: 1450,
+        latest: latestItem,
+        surfaced: [
+          surfacedApprovalItem,
+          // A nested tool_group inside surfaced is structurally invalid and dropped.
+          {
+            id: 'grp_nested',
+            message_id: 'msg_1',
+            role: 'assistant',
+            ordinal: 5,
+            part: {
+              type: 'tool_group',
+              group_id: 'grp_nested',
+              first_item_id: 'x',
+              last_item_id: 'x',
+              calls: 1,
+              thoughts: 0,
+              item_count: 1,
+              failed: 0,
+            },
+          },
+        ],
+      },
+    });
+    expect(row).not.toBeNull();
+    if (!row || row.part.type !== 'tool_group') throw new Error('expected tool_group');
+    expect(row.part.group_id).toBe('grp_msg_1:r0');
+    expect(row.part.first_item_id).toBe('msg_1:r0');
+    expect(row.part.last_item_id).toBe('msg_1:tool_4');
+    expect(row.part.sort_rank).toBe(0);
+    expect(row.part.calls).toBe(3);
+    expect(row.part.thoughts).toBe(2);
+    expect(row.part.item_count).toBe(5);
+    expect(row.part.failed).toBe(1);
+    expect(row.part.first_failed_id).toBe('msg_1:tool_2');
+    expect(row.part.latest_failed).toBe(false);
+    expect(row.part.running).toBe(true);
+    expect(row.part.added).toBe(18);
+    expect(row.part.removed).toBe(4);
+    expect(row.part.duration_ms).toBe(1450);
+    expect(row.part.latest?.id).toBe('msg_1:tool_3');
+    expect(row.part.surfaced?.map((item) => item.id)).toEqual(['msg_1:tool_4']);
+
+    const single = parseTimelineItem({
+      id: 'grp_msg_2:tool_0',
+      message_id: 'msg_2',
+      role: 'assistant',
+      ordinal: 0,
+      part: {
+        type: 'tool_group',
+        group_id: 'grp_msg_2:tool_0',
+        first_item_id: 'msg_2:tool_0',
+        last_item_id: 'msg_2:tool_0',
+        sort_rank: 2,
+        calls: 1,
+        thoughts: 0,
+        item_count: 1,
+        failed: 0,
+        single_item: latestItem,
+      },
+    });
+    expect(single?.part.type === 'tool_group' && single.part.single_item?.id).toBe('msg_1:tool_3');
+
+    // Missing required counts or item boundaries drops the malformed part.
+    expect(parseAgentPart({ type: 'tool_group', group_id: 'grp_x' })).toBeNull();
+    expect(
+      parseAgentPart({
+        type: 'tool_group',
+        group_id: 'grp_x',
+        first_item_id: 'a',
+        last_item_id: 'b',
+        calls: 1,
+      })
+    ).toBeNull();
+  });
+
+  test('sort_rank orders a reasoning-led tool_group before assistant text on the same message_id and ordinal', () => {
+    const assistantText = parseTimelineItem({
+      id: 'msg_1:text',
+      message_id: 'msg_1',
+      role: 'assistant',
+      ordinal: 0,
+      part: { type: 'text', text: 'Here is what I found.' },
+    })!;
+    const reasoningLedGroup = parseTimelineItem({
+      id: 'grp_msg_1:r0',
+      message_id: 'msg_1',
+      role: 'assistant',
+      ordinal: 0,
+      part: {
+        type: 'tool_group',
+        group_id: 'grp_msg_1:r0',
+        first_item_id: 'msg_1:r0',
+        last_item_id: 'msg_1:t2',
+        sort_rank: 0,
+        calls: 2,
+        thoughts: 1,
+        item_count: 3,
+        failed: 0,
+      },
+    })!;
+    const toolLedGroup = parseTimelineItem({
+      id: 'grp_msg_1:t3',
+      message_id: 'msg_1',
+      role: 'assistant',
+      ordinal: 0,
+      part: {
+        type: 'tool_group',
+        group_id: 'grp_msg_1:t3',
+        first_item_id: 'msg_1:t3',
+        last_item_id: 'msg_1:t4',
+        calls: 2,
+        thoughts: 0,
+        item_count: 2,
+        failed: 0,
+      },
+    })!;
+
+    expect(
+      sortTimeline([toolLedGroup, assistantText, reasoningLedGroup]).map((row) => row.id)
+    ).toEqual(['grp_msg_1:r0', 'msg_1:text', 'grp_msg_1:t3']);
+  });
+
+  test('parses group detail responses and agent.timeline.upsert groups', () => {
+    const groupDetail = parseAgentTimelineGroup({
+      group_id: 'grp_msg_1:r0',
+      items: [
+        surfacedApprovalItem,
+        {
+          id: 'msg_1:r0',
+          message_id: 'msg_1',
+          role: 'assistant',
+          ordinal: 0,
+          part: { type: 'reasoning', text: 'Checking files' },
+        },
+        latestItem,
+      ],
+    });
+    expect(groupDetail?.group_id).toBe('grp_msg_1:r0');
+    expect(groupDetail?.items.map((item) => item.id)).toEqual([
+      'msg_1:r0',
+      'msg_1:tool_3',
+      'msg_1:tool_4',
+    ]);
+    expect(parseAgentTimelineGroup({ items: [] })).toBeNull();
+
+    const groupRow = {
+      id: 'grp_msg_1:r0',
+      message_id: 'msg_1',
+      role: 'assistant',
+      ordinal: 0,
+      seq: 15,
+      part: {
+        type: 'tool_group',
+        group_id: 'grp_msg_1:r0',
+        first_item_id: 'msg_1:r0',
+        last_item_id: 'msg_1:tool_4',
+        sort_rank: 0,
+        calls: 2,
+        thoughts: 1,
+        item_count: 3,
+        failed: 0,
+      },
+    };
+    const event = parseAgentDomainEvent('agent.timeline.upsert', {
+      asid: 'ses_1',
+      seq: 15,
+      items: [latestItem],
+      groups: [groupRow],
+    });
+    expect(event?.type).toBe('agent.timeline.upsert');
+    if (event?.type !== 'agent.timeline.upsert') throw new Error('expected upsert');
+    expect(event.items.map((item) => item.id)).toEqual(['msg_1:tool_3']);
+    expect(event.groups?.map((item) => item.id)).toEqual(['grp_msg_1:r0']);
+  });
 });

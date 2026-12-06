@@ -8,7 +8,7 @@ import { timelineItemClass } from './agent-tool-groups';
  */
 const MAX_WINDOW_RAW_ITEMS = 800;
 
-function effectiveWindowClass(item: TimelineItem) {
+export function effectiveWindowClass(item: TimelineItem) {
   if (
     item.part.type === 'text' &&
     !item.part.text.trim() &&
@@ -22,6 +22,9 @@ function effectiveWindowClass(item: TimelineItem) {
     if (item.id === mirrorId && item.message_id === mirrorId) {
       return 'invisible' as const;
     }
+  }
+  if (item.part.type === 'tool_group') {
+    return 'standalone' as const;
   }
   return timelineItemClass(item);
 }

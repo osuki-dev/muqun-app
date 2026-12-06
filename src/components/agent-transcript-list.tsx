@@ -40,6 +40,8 @@ import { useIsFocused } from 'expo-router';
 import { useAppActive } from '@/hooks/use-app-active';
 import { AudioPlaybackContext } from '@/components/audio-playback-context';
 import { AudioPlaybackPool } from '@/lib/audio-playback-pool';
+import { getAgentTimelineGroup } from '@/lib/agent-session';
+import { configuredGatewayServerId } from '@/lib/gateway-client';
 import { useGatewayConnectionStore } from '@/stores/gateway-connection';
 import { useAppSettings } from '@/stores/app-settings';
 import { useLatestReader, useStableHandler } from '@/hooks/use-render-refs';
@@ -142,20 +144,86 @@ const TranscriptRow = memo(function TranscriptRow({ id }: { id: string }) {
   const visible = useStore(visibility, (keys) => keys.has(id));
   const isInboxDeck = id === INBOX_GROUP_KEY;
   const groupOpen = useStore(store, (state) => state.openGroups[id] === true);
+  const groupLoaded = useStore(store, (state) => state.expandedGroups[id] !== undefined);
+  const groupLoading = useStore(store, (state) => state.loadingGroups[id] === true);
   const revealItemId = useStore(store, (state) =>
     state.reveal?.key === id ? state.reveal.itemId : undefined
   );
   const queueOpen = useStore(store, (state) => (isInboxDeck ? state.queueExpanded : false));
   const queueActiveId = useStore(store, (state) => (isInboxDeck ? state.queueActiveId : undefined));
+  const asid = props.actions?.audioSessionId;
+  const sessionId = props.actions?.sessionId;
+  const requestGroupLoad = useStableHandler(() => {
+    const state = store.getState();
+    const row = state.rows[id];
+    const part = row?.toolGroup;
+    if (
+      !asid ||
+      !part ||
+      state.expandedGroups[id] !== undefined ||
+      state.loadingGroups[id] === true ||
+      (part.item_count === 1 && part.single_item !== undefined)
+    )
+      return;
+    const requestServerId = configuredGatewayServerId();
+    state.setGroupLoading(id, true);
+    void getAgentTimelineGroup(sessionId, asid, part.group_id, {
+      current: () =>
+        configuredGatewayServerId() === requestServerId &&
+        Boolean(store.getState().rows[id]?.toolGroup),
+    })
+      .then((result) => {
+        if (
+          configuredGatewayServerId() !== requestServerId ||
+          !store.getState().rows[id]?.toolGroup
+        ) {
+          store.getState().setGroupLoading(id, false);
+          return;
+        }
+        store.getState().setGroupItems(id, result.items);
+      })
+      .catch((err) => {
+        console.warn('Failed to load tool group:', err);
+        store.getState().setGroupLoading(id, false);
+        const latest = store.getState();
+        if (latest.openGroups[id] && !latest.expandedGroups[id]) {
+          latest.toggleGroup(id);
+        }
+      });
+  });
+  const needsGroupLoad =
+    group?.toolGroup !== undefined &&
+    !groupLoaded &&
+    !(group.toolGroup.item_count === 1 && group.toolGroup.single_item !== undefined);
+  const attemptedAutoLoadRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!groupOpen || !needsGroupLoad || !asid) {
+      if (!groupOpen) attemptedAutoLoadRef.current = null;
+      return;
+    }
+    const attemptKey = `${rowScope}:${id}`;
+    if (attemptedAutoLoadRef.current === attemptKey) return;
+    attemptedAutoLoadRef.current = attemptKey;
+    requestGroupLoad();
+  }, [groupOpen, needsGroupLoad, asid, rowScope, id, requestGroupLoad]);
   const fold = useMemo(
     () => ({
       open: groupOpen,
+      loaded: groupLoaded,
+      loading: groupLoading,
       revealItemId,
-      toggle: () => store.getState().toggleGroup(id),
-      reveal: (itemId: string) => store.getState().revealInGroup(id, itemId),
+      toggle: () => {
+        const opening = !store.getState().openGroups[id];
+        store.getState().toggleGroup(id);
+        if (opening) requestGroupLoad();
+      },
+      reveal: (itemId: string) => {
+        store.getState().revealInGroup(id, itemId);
+        requestGroupLoad();
+      },
       revealed: () => store.getState().clearReveal(),
     }),
-    [groupOpen, revealItemId, store, id]
+    [groupOpen, groupLoaded, groupLoading, revealItemId, store, id, requestGroupLoad]
   );
   const deck = useMemo(
     () => ({
@@ -293,11 +361,12 @@ export const AgentTranscriptList = memo(function AgentTranscriptList({
         environment.active &&
         environment.owner === intent.owner &&
         listRef.current?.getState().indexByKey(intent.rowKey) !== undefined &&
-        row?.items.some(({ part }) =>
-          part.type === 'tool'
-            ? part.id === intent.toolId
-            : part.type === 'shell' && part.shell_id === intent.toolId
-        )
+        (row?.toolGroup !== undefined ||
+          row?.items.some(({ part }) =>
+            part.type === 'tool'
+              ? part.id === intent.toolId
+              : part.type === 'shell' && part.shell_id === intent.toolId
+          ))
       );
     },
     [readExpansionEnvironment]

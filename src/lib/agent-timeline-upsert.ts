@@ -2,11 +2,13 @@ import {
   inboxItemAttachments,
   inboxItemText,
   normalizeAgentId,
+  partRank,
   sortTimeline,
   timelineOrderKey,
   type InboxItem,
   type TimelineItem,
 } from './agent-protocol';
+import { timelineItemClass } from './agent-tool-groups';
 
 /**
  * Whether a send draws its own optimistic row.
@@ -144,7 +146,9 @@ export function upsertTimelineItems(
       if (item.seq < next[existing].seq) continue;
       const before = next[existing];
       reordered ||=
-        timelineOrderKey(before) !== timelineOrderKey(item) || before.ordinal !== item.ordinal;
+        timelineOrderKey(before) !== timelineOrderKey(item) ||
+        before.ordinal !== item.ordinal ||
+        partRank(before.part) !== partRank(item.part);
       next[existing] = {
         ...(before.role === 'user' ? (acknowledgeAttachments(item, before) ?? item) : item),
         ...(before.order === undefined ? {} : { order: before.order }),
@@ -186,7 +190,137 @@ export function upsertTimelineItems(
     dirty = true;
   }
   if (!dirty) return previous as TimelineItem[];
-  return reordered ? sortTimeline(next) : next;
+  return dedupeCoveredActivityItems(reordered ? sortTimeline(next) : next);
+}
+
+function isSegmentBoundary(item: TimelineItem): boolean {
+  if (item.part.type === 'tool_group') return false;
+  if (
+    item.part.type === 'text' &&
+    !item.part.text.trim() &&
+    !item.attachments?.length &&
+    !item.image_assets?.length
+  )
+    return false;
+  if (item.part.type === 'shell') {
+    const mirrorId = `shell_${item.part.shell_id}`;
+    if (item.id === mirrorId && item.message_id === mirrorId) return false;
+  }
+  const kind = timelineItemClass(item);
+  return kind !== 'activity' && kind !== 'invisible';
+}
+
+/**
+ * Drop raw activity items in any activity segment that now carries a
+ * server-aggregated `tool_group` (`grp_<first_item_id>`), while leaving
+ * ungrouped segments untouched so fallback client-side folding still works.
+ */
+export function dedupeCoveredActivityItems(items: TimelineItem[]): TimelineItem[] {
+  let hasToolGroup = false;
+  let hasRawActivity = false;
+  for (const item of items) {
+    if (item.part.type === 'tool_group') hasToolGroup = true;
+    else if (timelineItemClass(item) === 'activity') hasRawActivity = true;
+    if (hasToolGroup && hasRawActivity) break;
+  }
+  if (!hasToolGroup || !hasRawActivity) return items;
+
+  const coveredIds = new Set<string>();
+  const indexById = new Map<string, number>();
+  items.forEach((item, index) => indexById.set(item.id, index));
+  for (const item of items) {
+    if (item.part.type !== 'tool_group') continue;
+    coveredIds.add(item.part.first_item_id);
+    coveredIds.add(item.part.last_item_id);
+    if (item.part.latest) coveredIds.add(item.part.latest.id);
+    if (item.part.single_item) coveredIds.add(item.part.single_item.id);
+    for (const surfaced of item.part.surfaced ?? []) coveredIds.add(surfaced.id);
+    const start = indexById.get(item.part.first_item_id);
+    const end = indexById.get(item.part.last_item_id);
+    if (start !== undefined && end !== undefined && start <= end) {
+      for (let at = start; at <= end; at++) {
+        const candidate = items[at]!;
+        if (candidate.part.type !== 'tool_group') {
+          const kind = timelineItemClass(candidate);
+          if (kind === 'activity' || kind === 'invisible') coveredIds.add(candidate.id);
+        }
+      }
+    }
+  }
+
+  let changed = false;
+  const out: TimelineItem[] = [];
+  for (let i = 0; i < items.length;) {
+    if (isSegmentBoundary(items[i]!)) {
+      out.push(items[i]!);
+      i++;
+      continue;
+    }
+    let end = i + 1;
+    let groupInSegment: TimelineItem | undefined =
+      items[i]!.part.type === 'tool_group' ? items[i]! : undefined;
+    while (end < items.length && !isSegmentBoundary(items[end]!)) {
+      const candidate = items[end]!;
+      if (candidate.part.type === 'tool_group') {
+        groupInSegment =
+          !groupInSegment || candidate.seq >= groupInSegment.seq ? candidate : groupInSegment;
+      }
+      end++;
+    }
+    if (groupInSegment) {
+      let emittedGroup = false;
+      for (let at = i; at < end; at++) {
+        const candidate = items[at]!;
+        if (candidate.part.type === 'tool_group') {
+          if (!emittedGroup && candidate === groupInSegment) {
+            out.push(candidate);
+            emittedGroup = true;
+          } else {
+            changed = true;
+          }
+          continue;
+        }
+        const kind = timelineItemClass(candidate);
+        if (kind === 'activity' || kind === 'invisible' || coveredIds.has(candidate.id)) {
+          changed = true;
+          continue;
+        }
+        out.push(candidate);
+      }
+    } else {
+      for (let at = i; at < end; at++) {
+        const candidate = items[at]!;
+        if (coveredIds.has(candidate.id)) {
+          changed = true;
+          continue;
+        }
+        out.push(candidate);
+      }
+    }
+    i = end;
+  }
+  return changed ? out : items;
+}
+
+/**
+ * Select the canonical timeline items from a live `agent.timeline.upsert` when
+ * server-side grouping (`agent_timeline_groups_v1`) is active.
+ *
+ * When `groups` is present, raw activity/invisible items are omitted in favour
+ * of the compact `tool_group` items. When `groups` is absent (e.g. a text-only
+ * delta, optimistic row, or ungrouped mock), `items` passes through so
+ * client-side folding continues to work as fallback.
+ */
+export function filterUpsertItemsForGroupedTimeline(
+  items: readonly TimelineItem[],
+  groups?: readonly TimelineItem[]
+): TimelineItem[] {
+  if (!groups || groups.length === 0) return items as TimelineItem[];
+  const kept = items.filter((item) => {
+    const kind = timelineItemClass(item);
+    return kind !== 'activity' && kind !== 'invisible';
+  });
+  return [...kept, ...groups];
 }
 
 /** The key a row is drawn under: see `TimelineItem.row_key`. */

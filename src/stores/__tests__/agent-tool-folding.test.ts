@@ -1,8 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { createAgentTranscriptStore } from '../agent-transcript';
-import { parseInboxItem, type TimelineItem, type ToolCallState } from '@/lib/agent-protocol';
-import { upsertTimelineItems } from '@/lib/agent-timeline-upsert';
-import { summarizeToolGroup } from '@/lib/agent-tool-groups';
+import {
+  parseInboxItem,
+  type TimelineItem,
+  type ToolCallState,
+  type ToolGroupPart,
+} from '@/lib/agent-protocol';
+import {
+  filterUpsertItemsForGroupedTimeline,
+  upsertTimelineItems,
+} from '@/lib/agent-timeline-upsert';
+import { summarizeServerToolGroup, summarizeToolGroup } from '@/lib/agent-tool-groups';
 
 let ordinal = 0;
 const item = (id: string, extra: Partial<TimelineItem> = {}): TimelineItem => ({
@@ -251,5 +259,197 @@ describe('a folded group line', () => {
     expect(summary.added).toBe(0);
     expect(summary.failed).toBe(1);
     expect(summary.latestFailed).toBe(true);
+  });
+});
+
+describe('server-aggregated tool_group rows and lazy expansion', () => {
+  const serverGroup = (
+    firstId: string,
+    lastId: string,
+    overrides: Partial<ToolGroupPart> = {},
+    seq = 1
+  ): TimelineItem =>
+    item(`grp_${firstId}`, {
+      message_id: firstId,
+      seq,
+      part: {
+        type: 'tool_group',
+        group_id: `grp_${firstId}`,
+        first_item_id: firstId,
+        last_item_id: lastId,
+        sort_rank: 2,
+        calls: 4,
+        thoughts: 1,
+        item_count: 5,
+        failed: 0,
+        ...overrides,
+      },
+    });
+
+  test('renders compact tool_group rows, keeps untouched groups O(1) across live group upserts, and surfaces pending approvals while collapsed', () => {
+    const store = createAgentTranscriptStore();
+    store.getState().configure({ windowStart: 0, status: 'busy' });
+
+    const surfacedApproval = call('b2-approval', 'running');
+    const sealed = serverGroup('a1', 'a5', {
+      calls: 5,
+      thoughts: 1,
+      item_count: 6,
+      added: 12,
+      removed: 3,
+      duration_ms: 4200,
+      latest: call('a5', 'completed'),
+    });
+    const active = serverGroup(
+      'b1',
+      'b2-approval',
+      {
+        calls: 2,
+        thoughts: 0,
+        item_count: 2,
+        running: true,
+        surfaced: [surfacedApproval],
+        latest: surfacedApproval,
+      },
+      2
+    );
+
+    store.getState().setTimeline([sealed, item('a6-reply'), active]);
+    expect(keysOf(store)).toEqual(['grp_a1', 'grp_a6-reply', 'grp_b1']);
+
+    const sealedRow = store.getState().rows['grp_a1'];
+    expect(sealedRow.fold).toBe(true);
+    expect(sealedRow.toolGroup?.calls).toBe(5);
+    expect(summarizeServerToolGroup(sealedRow.toolGroup!)).toEqual({
+      calls: 5,
+      failed: 0,
+      firstFailed: undefined,
+      latestFailed: false,
+      running: undefined,
+      added: 12,
+      removed: 3,
+      elapsedMs: 4200,
+      latest: undefined,
+    });
+
+    // Collapsed active group exposes its surfaced pending-approval item immediately.
+    const activeRow = store.getState().rows['grp_b1'];
+    expect(activeRow.items.map((it) => it.id)).toEqual(['b2-approval']);
+
+    // Live streaming upsert of grp_b1 updates grp_b1 in O(1) while preserving grp_a1's row reference.
+    const nextLatest = call('b3', 'running');
+    const updatedActive = serverGroup(
+      'b1',
+      'b3',
+      {
+        calls: 3,
+        thoughts: 0,
+        item_count: 3,
+        running: true,
+        latest: nextLatest,
+      },
+      3
+    );
+    const merged = filterUpsertItemsForGroupedTimeline([nextLatest], [updatedActive]);
+    store.getState().setTimeline((prev) => upsertTimelineItems(prev, merged));
+
+    expect(store.getState().rows['grp_a1']).toBe(sealedRow);
+    expect(store.getState().rows['grp_b1'].toolGroup?.calls).toBe(3);
+    expect(store.getState().rows['grp_b1'].toolGroup?.latest?.id).toBe('b3');
+  });
+
+  test('lazy-expands setGroupItems, buffers live items during in-flight fetch, keeps open groups live, and reveals first_failed_id on mount', () => {
+    const store = createAgentTranscriptStore();
+    store.getState().configure({ windowStart: 0, status: 'busy' });
+
+    const failedGroup = serverGroup(
+      'c1',
+      'c3',
+      {
+        calls: 3,
+        thoughts: 0,
+        item_count: 3,
+        failed: 1,
+        first_failed_id: 'c2-fail',
+        latest_failed: false,
+        running: true,
+      },
+      1
+    );
+    store.getState().setTimeline([failedGroup]);
+
+    // Tapping "1 failed" opens the group immediately, records reveal target, and starts loading.
+    store.getState().revealInGroup('grp_c1', 'c2-fail');
+    store.getState().setGroupLoading('grp_c1', true);
+    expect(store.getState().openGroups['grp_c1']).toBe(true);
+    expect(store.getState().loadingGroups['grp_c1']).toBe(true);
+    expect(store.getState().reveal).toEqual({ key: 'grp_c1', itemId: 'c2-fail' });
+
+    // A live streaming item arrives while GET /timeline/groups/grp_c1 is still in flight!
+    const liveDuringFetch = call('c4-live', 'running', { name: 'bash' });
+    const groupDuringFetch = serverGroup(
+      'c1',
+      'c4-live',
+      {
+        calls: 4,
+        thoughts: 0,
+        item_count: 4,
+        failed: 1,
+        first_failed_id: 'c2-fail',
+        running: true,
+      },
+      2
+    );
+    store
+      .getState()
+      .setTimeline((prev) =>
+        upsertTimelineItems(
+          prev,
+          filterUpsertItemsForGroupedTimeline([liveDuringFetch], [groupDuringFetch])
+        )
+      );
+    store.getState().upsertExpandedItems([liveDuringFetch], [groupDuringFetch]);
+
+    // Now the earlier HTTP group response lands (c1..c3); buffered c4-live merges on top,
+    // loading clears, and reveal stays armed so c2-fail scrolls into view on mount.
+    store.getState().setGroupItems('grp_c1', [call('c1'), call('c2-fail', 'failed'), call('c3')]);
+    expect(store.getState().loadingGroups['grp_c1']).toBeUndefined();
+    expect(store.getState().rows['grp_c1'].items.map((it) => it.id)).toEqual([
+      'c1',
+      'c2-fail',
+      'c3',
+      'c4-live',
+    ]);
+    expect(store.getState().reveal).toEqual({ key: 'grp_c1', itemId: 'c2-fail' });
+
+    // Subsequent live tool updates append/update inside the open expanded group in real time.
+    const c4Done = { ...call('c4-live', 'completed', { name: 'bash' }), seq: 3 };
+    const c5Next = { ...call('c5-next', 'running'), seq: 4 };
+    const groupAfter = serverGroup('c1', 'c5-next', { calls: 5, thoughts: 0, item_count: 5 }, 4);
+    store
+      .getState()
+      .setTimeline((prev) =>
+        upsertTimelineItems(
+          prev,
+          filterUpsertItemsForGroupedTimeline([c4Done, c5Next], [groupAfter])
+        )
+      );
+    store.getState().upsertExpandedItems([c4Done, c5Next], [groupAfter]);
+    expect(
+      store
+        .getState()
+        .rows['grp_c1'].items.map(
+          (it) => `${it.id}:${it.part.type === 'tool' ? it.part.state : ''}`
+        )
+    ).toEqual([
+      'c1:completed',
+      'c2-fail:failed',
+      'c3:completed',
+      'c4-live:completed',
+      'c5-next:running',
+    ]);
+
+    store.getState().clearReveal();
+    expect(store.getState().reveal).toBeUndefined();
   });
 });

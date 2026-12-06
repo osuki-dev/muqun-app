@@ -43,11 +43,28 @@ export function useLiveToolPart(opened: OpenedToolCall | null): ToolPart | null 
   const id = opened?.part.id;
   return useSyncExternalStore(transcript ? transcript.subscribe : noSubscription, () => {
     if (!opened) return null;
-    const timeline = transcript?.getState().timeline;
+    const state = transcript?.getState();
+    const timeline = state?.timeline;
     if (timeline) {
       for (let index = timeline.length - 1; index >= 0; index -= 1) {
         const part = timeline[index].part;
         if (part.type === 'tool' && part.id === id) return part;
+        if (part.type === 'tool_group') {
+          const expanded = state?.expandedGroups[part.group_id];
+          if (expanded) {
+            for (let inner = expanded.length - 1; inner >= 0; inner -= 1) {
+              const innerPart = expanded[inner].part;
+              if (innerPart.type === 'tool' && innerPart.id === id) return innerPart;
+            }
+          }
+          for (const candidate of [part.single_item, ...(part.surfaced ?? []), part.latest]) {
+            if (candidate?.part.type === 'tool' && candidate.part.id === id) {
+              // `latest` is header-compacted; prefer `opened.part` if `latest` stripped output
+              if (candidate !== part.latest || candidate.part.output !== undefined)
+                return candidate.part;
+            }
+          }
+        }
       }
     }
     return opened.part;

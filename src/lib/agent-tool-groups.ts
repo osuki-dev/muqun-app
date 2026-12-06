@@ -1,5 +1,5 @@
 import { diffTotals } from './agent-diff-rows';
-import type { TimelineItem } from './agent-protocol';
+import type { TimelineItem, ToolGroupPart } from './agent-protocol';
 import {
   classifyTool,
   diffFilesFromMetadata,
@@ -43,6 +43,8 @@ export function timelineItemClass(item: TimelineItem): TimelineItemClass {
     case 'approval':
     case 'form':
       return 'invisible';
+    case 'tool_group':
+      return 'standalone';
     default:
       return 'standalone';
   }
@@ -215,9 +217,25 @@ export function summarizeToolGroup(
   return summary;
 }
 
+/** Summary derived directly from a server-aggregated `ToolGroupPart` in O(1). */
+export function summarizeServerToolGroup(part: ToolGroupPart): ToolGroupSummary {
+  return {
+    calls: part.calls,
+    latest: undefined,
+    latestFailed: part.latest_failed === true,
+    failed: part.failed,
+    firstFailed: undefined,
+    running: part.running ? 0 : undefined,
+    added: part.added ?? 0,
+    removed: part.removed ?? 0,
+    elapsedMs: part.running ? undefined : part.duration_ms,
+  };
+}
+
 /** The id the list's tool expansion intent knows a call by. */
 export function expansionToolId(item: TimelineItem): string | undefined {
   if (item.part.type === 'tool') return item.part.id;
   if (item.part.type === 'shell') return item.part.shell_id;
+  if (item.part.type === 'tool_group') return item.part.group_id;
   return undefined;
 }

@@ -249,10 +249,15 @@ export type AgentSocketClientFrame =
       request: {
         request_id: string;
         asid: string;
-        operation: 'snapshot' | 'earlier' | 'delta' | 'window' | 'page';
+        operation: 'snapshot' | 'earlier' | 'delta' | 'window' | 'page' | 'group';
         cursor?: string;
         refresh?: boolean;
         after?: number;
+        limit?: number;
+        retained?: boolean;
+        if_seq?: number;
+        grouped?: boolean;
+        group_id?: string;
       };
     }
   | { t: 'resync_home_overview'; source_id: string }

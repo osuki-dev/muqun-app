@@ -12,7 +12,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import { useThemeTokens, useToast, Text } from '@osuki-dev/ui';
 import { PressableScale } from '@/components/pressable-scale';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -121,6 +121,7 @@ import {
 import type { TimelineRenderGroup } from '@/lib/agent-timeline-groups';
 import {
   expansionToolId,
+  summarizeServerToolGroup,
   summarizeToolGroup,
   type ToolGroupSummary,
 } from '@/lib/agent-tool-groups';
@@ -419,6 +420,7 @@ function humaniseTag(tag: string): string {
  * workbench behind it draws the same cards, minus the buttons.
  */
 export interface AgentToolActions {
+  sessionId?: string;
   audioSessionId?: string;
   onOpenChildSession?: (asid: string) => void;
   onRunInBackground?: (toolCallId: string) => void;
@@ -1666,6 +1668,10 @@ function AgentGenerationFooter({
 /** A fold row's open state and actions, held per session by the transcript store. */
 export interface AgentToolGroupControls {
   open: boolean;
+  /** Whether a server `tool_group` has loaded its inner `TimelineItem[]`. */
+  loaded?: boolean;
+  /** Whether a lazy `getAgentTimelineGroup` fetch is currently in flight. */
+  loading?: boolean;
   /** A call to open and bring into view, set by the failure badge. */
   revealItemId: string | undefined;
   toggle: () => void;
@@ -1799,12 +1805,20 @@ const AgentToolGroup = memo(function AgentToolGroup({
   const headerRef = useRef<ViewInstance>(null);
   const intent = useRef<ToolExpansionIntent | undefined>(undefined);
   useEffect(() => () => intent.current?.cancel(), []);
-  const { items } = group;
-  // The call waiting for an answer, by the permission's own call id.
-  const awaitingId = useAgentPermissionStore((state) => {
+  const { items, toolGroup } = group;
+  // The call waiting for an answer, by the permission's own call id (or a
+  // server-surfaced item before the live permission store publishes).
+  const awaitingItem = useAgentPermissionStore((state) => {
     if (readOnly) return undefined;
     for (const item of items) {
-      if (item.part.type === 'tool' && state.byToolCall[item.part.id]) return item.id;
+      if (item.part.type === 'tool' && state.byToolCall[item.part.id]) return item;
+    }
+    const latestCandidate = toolGroup?.latest;
+    if (latestCandidate?.part.type === 'tool' && state.byToolCall[latestCandidate.part.id]) {
+      return latestCandidate;
+    }
+    if (state.decide === null && toolGroup?.surfaced?.length) {
+      return toolGroup.surfaced[0];
     }
     return undefined;
   });
@@ -1814,11 +1828,15 @@ const AgentToolGroup = memo(function AgentToolGroup({
       const id = expansionToolId(item);
       if (id) return id;
     }
+    if (toolGroup) {
+      return (toolGroup.latest && expansionToolId(toolGroup.latest)) ?? toolGroup.group_id;
+    }
     return undefined;
-  }, [items]);
+  }, [items, toolGroup]);
   const expandTool = options.actions.onExpandTool;
   const toggle = fold.toggle;
   const open = fold.open;
+  const groupLoading = open && fold.loading === true;
   const handleToggle = useCallback(() => {
     intent.current?.cancel();
     // Opening goes through the list's tool expansion intent, so a group at the
@@ -1830,24 +1848,43 @@ const AgentToolGroup = memo(function AgentToolGroup({
     toggle();
   }, [open, anchorId, expandTool, toggle]);
   const reveal = fold.reveal;
-  const failedId = firstFailed?.id;
+  const failedId = firstFailed?.id ?? toolGroup?.first_failed_id;
   const handleShowFailure = useMemo(
     () => (failedId ? () => reveal(failedId) : undefined),
     [failedId, reveal]
   );
   const revealed = fold.revealed;
-  const revealing = fold.revealItemId !== undefined;
+  const revealReady =
+    fold.revealItemId !== undefined &&
+    open &&
+    (entries.some((entry) => entry.kind === 'item' && entry.item.id === fold.revealItemId) ||
+      (toolGroup !== undefined && fold.loaded === true));
   useEffect(() => {
-    // The card took the reveal when it mounted; a later remount must not replay it.
-    if (revealing) revealed();
-  }, [revealing, revealed]);
+    // The card took the reveal when it mounted; a later remount must not replay
+    // it, and a lazy server group holds `reveal` until its items mount.
+    if (revealReady) revealed();
+  }, [revealReady, revealed]);
 
   const shown = useMemo(() => {
     if (open) return entries;
-    if (!awaitingId) return [];
-    return entries.filter((entry) => entry.kind === 'item' && entry.item.id === awaitingId);
-  }, [open, entries, awaitingId]);
-  const latest = summary.latest === undefined ? undefined : items[summary.latest];
+    if (!awaitingItem) return [];
+    const matched = entries.filter(
+      (entry) => entry.kind === 'item' && entry.item.id === awaitingItem.id
+    );
+    return matched.length > 0
+      ? matched
+      : [{ kind: 'item' as const, key: awaitingItem.id, item: awaitingItem }];
+  }, [open, entries, awaitingItem]);
+  const showReasoning = options.showReasoning;
+  const latest =
+    summary.latest !== undefined
+      ? items[summary.latest]
+      : toolGroup?.latest && (showReasoning || toolGroup.latest.part.type !== 'reasoning')
+        ? toolGroup.latest
+        : toolGroup?.single_item &&
+            (showReasoning || toolGroup.single_item.part.type !== 'reasoning')
+          ? toolGroup.single_item
+          : undefined;
 
   return (
     <View style={[styles.toolRow, styles.toolGroup]}>
@@ -1856,20 +1893,29 @@ const AgentToolGroup = memo(function AgentToolGroup({
         latest={latest}
         summary={summary}
         open={open}
-        awaiting={awaitingId !== undefined}
+        awaiting={awaitingItem !== undefined}
         stopped={stopped}
         headerRef={headerRef}
         onToggle={handleToggle}
         onShowFailure={handleShowFailure}
       />
-      {shown.length > 0 ? (
+      {shown.length > 0 || groupLoading ? (
         <View
           style={[styles.toolGroupItems, { borderLeftColor: theme.colors.border }]}
-          onLayout={() => intent.current?.layout()}>
-          {drawEntries(shown, {
-            ...options,
-            ...(open && fold.revealItemId ? { revealItemId: fold.revealItemId } : {}),
-          })}
+          onLayout={() => {
+            if (!groupLoading) intent.current?.layout();
+          }}>
+          {shown.length > 0
+            ? drawEntries(shown, {
+                ...options,
+                ...(open && fold.revealItemId ? { revealItemId: fold.revealItemId } : {}),
+              })
+            : null}
+          {groupLoading ? (
+            <View testID={`agent-tool-group-loading-${group.key}`} style={styles.toolGroupLoading}>
+              <ActivityIndicator size="small" color={theme.colors.textMuted} />
+            </View>
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -1906,6 +1952,8 @@ export const AgentAssistantMessage = memo(function AgentAssistantMessage({
 }) {
   const plate = useTranscriptPlate();
   const markdownStyle = usePaneChatMarkdownStyle();
+  const serverGroup = group.toolGroup;
+  const serverGroupLoaded = fold?.loaded === true;
 
   /**
    * The parts this message paints, in order, with the thinking merged.
@@ -1921,12 +1969,21 @@ export const AgentAssistantMessage = memo(function AgentAssistantMessage({
     const built = buildTimelineEntries(drawn, reasoningLive);
     return showReasoning ? built : built.filter((entry) => entry.kind !== 'reasoning');
   }, [group.items, showReasoning, reasoningLive]);
-  const summary = useMemo(
-    () => (group.fold ? summarizeToolGroup(group.items, showReasoning) : undefined),
-    [group.fold, group.items, showReasoning]
-  );
+  const summary = useMemo(() => {
+    if (serverGroup) {
+      return serverGroupLoaded
+        ? summarizeToolGroup(group.items, showReasoning)
+        : summarizeServerToolGroup(serverGroup);
+    }
+    return group.fold ? summarizeToolGroup(group.items, showReasoning) : undefined;
+  }, [serverGroup, serverGroupLoaded, group.fold, group.items, showReasoning]);
 
-  if (entries.length === 0) return null;
+  const drawAsServerToolGroup =
+    serverGroup !== undefined &&
+    serverGroup.single_item === undefined &&
+    (serverGroup.calls > 0 || (serverGroup.thoughts > 0 && showReasoning));
+
+  if (!drawAsServerToolGroup && entries.length === 0) return null;
 
   const options: DrawOptions = {
     showReasoning,
@@ -1939,7 +1996,7 @@ export const AgentAssistantMessage = memo(function AgentAssistantMessage({
   };
   // A single call between messages draws as its plain row, under the same key
   // the group will have, so a second call arriving does not move the list.
-  if (summary && fold && summary.calls > 1) {
+  if (summary && fold && (drawAsServerToolGroup || summary.calls > 1)) {
     return (
       <AgentToolGroup
         group={group}
@@ -2049,6 +2106,11 @@ const styles = StyleSheet.create({
   /** The grid's marker column: icons of any width share one centre. */
   marker: { width: TRANSCRIPT_GRID.markerWidth, alignItems: 'center' },
   toolGroupItems: { gap: 0, marginLeft: 10, paddingLeft: 6, borderLeftWidth: 1 },
+  toolGroupLoading: {
+    paddingVertical: 8,
+    paddingHorizontal: TRANSCRIPT_GRID.inset,
+    alignItems: 'flex-start',
+  },
   goalDisclosure: {
     alignSelf: 'stretch',
     minHeight: 44,
