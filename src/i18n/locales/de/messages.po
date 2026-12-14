@@ -773,6 +773,7 @@ msgstr "Agent arbeitet"
 
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/new-task-action.tsx
 #: src/components/settings-server-capabilities.tsx
 #: src/components/settings-servers.tsx
@@ -1045,6 +1046,10 @@ msgstr "Einem Assistenten zuweisen"
 #: src/components/agent-assignment-bar.tsx
 msgid "Assigning a task is unavailable"
 msgstr "Aufgaben zuweisen ist nicht verfügbar"
+
+#: src/components/agent-message-block.tsx
+msgid "Assistant"
+msgstr "Assistent"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Assistant started"
@@ -1577,6 +1582,10 @@ msgstr "Kontext leeren und neu beginnen"
 #: src/i18n/labels.ts
 msgid "Clear line"
 msgstr "Zeile löschen"
+
+#: src/components/file-mention-panel.tsx
+msgid "Clear search"
+msgstr "Suche löschen"
 
 #: src/components/home-recent-sessions.tsx
 msgid "Clear session search"
@@ -2149,6 +2158,10 @@ msgstr "Steuerung"
 #: src/components/home-reply-drawer.tsx
 msgid "Conversation"
 msgstr "Gespräch"
+
+#: src/components/agent-message-block.tsx
+msgid "Conversation context"
+msgstr "Gesprächskontext"
 
 #: src/components/agent-mode-sheet.tsx
 msgid "Conversational help and open-ended project questions."
@@ -3272,6 +3285,10 @@ msgstr "Eine Webseite abrufen"
 msgid "Fetched updates"
 msgstr "Updates abgerufen"
 
+#: src/components/agent-message-block.tsx
+msgid "File changes"
+msgstr "Dateiänderungen"
+
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
 msgid "File too large ({0} MB max)"
@@ -3285,18 +3302,11 @@ msgstr "Datei zu groß (max. {mb} MB)"
 msgid "File type not allowed"
 msgstr "Dateityp nicht erlaubt"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 #: src/components/settings-storage.tsx
 msgid "Files"
 msgstr "Dateien"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this project"
-msgstr "Dateien in diesem Projekt"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this workspace"
-msgstr "Dateien in diesem Workspace"
 
 #: src/components/settings-storage.tsx
 msgid "Files in use and managed caches are kept."
@@ -3601,6 +3611,14 @@ msgstr "Geführte AGENTS.md-Einrichtung"
 #: src/app/settings-about.tsx
 msgid "Guides for pairing, the terminal, agents and themes"
 msgstr "Anleitungen zu Kopplung, Terminal, Agents und Themes"
+
+#: src/components/agent-message-block.tsx
+msgid "Handoff context"
+msgstr "Übergabekontext"
+
+#: src/components/agent-workbench.tsx
+msgid "Handoff failed"
+msgstr "Sitzungsübergabe fehlgeschlagen"
 
 #: src/components/settings-alerts.tsx
 msgid "Haptic feedback"
@@ -4265,6 +4283,7 @@ msgstr "Als geprüft markieren"
 msgid "Mascot"
 msgstr "Maskottchen"
 
+#. placeholder {0}: agent.name
 #. placeholder {0}: computer.name
 #. placeholder {0}: hit.path
 #: src/components/file-mention-panel.tsx
@@ -4335,6 +4354,7 @@ msgstr "Modell (optional)"
 msgid "Modes of {agentName}"
 msgstr "Modi von {agentName}"
 
+#: src/components/agent-message-block.tsx
 #: src/components/asset-viewer.tsx
 msgid "Modified"
 msgstr "Geändert"
@@ -4576,6 +4596,10 @@ msgstr "Nächstes Bild"
 msgid "Next notification"
 msgstr "Nächste Benachrichtigung"
 
+#: src/components/file-mention-panel.tsx
+msgid "Next page"
+msgstr "Nächste Seite"
+
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "Nächste Sitzung"
@@ -4666,6 +4690,11 @@ msgstr "Nicht mehr mit {computer} verbunden"
 msgid "No matching commands. Try another word."
 msgstr "Keine passenden Befehle. Versuche einen anderen Suchbegriff"
 
+#: src/components/file-mention-panel.tsx
+msgid "No matching files"
+msgstr "Keine passenden Dateien"
+
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "No matching sessions"
 msgstr "Keine passenden Sitzungen"
@@ -5176,6 +5205,7 @@ msgstr "Port {recent} öffnen"
 msgid "Open quick actions"
 msgstr "Schnellaktionen öffnen"
 
+#: src/components/agent-message-block.tsx
 #: src/components/agent-tool-card.tsx
 msgid "Open session"
 msgstr "Sitzung öffnen"
@@ -5187,6 +5217,10 @@ msgstr "Sitzungsbaum öffnen"
 #: src/components/agent-composer.tsx
 msgid "Open simulator"
 msgstr "Simulator öffnen"
+
+#: src/components/agent-message-block.tsx
+msgid "Open source session"
+msgstr "Quellsitzung öffnen"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-host-row.tsx
@@ -5612,6 +5646,10 @@ msgstr "Vorheriger Computer"
 msgid "Previous image"
 msgstr "Vorheriges Bild"
 
+#: src/components/file-mention-panel.tsx
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
 #: src/components/agent-title-pill.tsx
 msgid "Previous session"
 msgstr "Vorherige Sitzung"
@@ -5903,6 +5941,10 @@ msgstr "Aufnahme fehlgeschlagen"
 #: src/components/computer-map/screen.tsx
 msgid "Reduced motion: list view."
 msgstr "Reduzierte Bewegung: Listenansicht"
+
+#: src/components/agent-message-block.tsx
+msgid "Referenced files"
+msgstr "Referenzierte Dateien"
 
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -6521,6 +6563,7 @@ msgstr "Aktionen und Befehle suchen"
 msgid "Search by name or tag"
 msgstr "Nach Name oder Tag suchen"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 msgid "Search files"
 msgstr "Dateien durchsuchen"
@@ -6546,6 +6589,7 @@ msgid "Search models or providers"
 msgstr "Modelle oder Anbieter suchen"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "Search sessions"
 msgstr "Sitzungen suchen"
@@ -6672,6 +6716,10 @@ msgstr "Gesendet · noch keine Antwort"
 msgid "Sent · waiting for {computer}"
 msgstr "Gesendet · wartet auf {computer}"
 
+#: src/components/agent-message-block.tsx
+msgid "Session handoff"
+msgstr "Sitzungsübergabe"
+
 #: src/components/agent-sessions-sheet.tsx
 msgid "Session name"
 msgstr "Sitzungsname"
@@ -6691,6 +6739,7 @@ msgid "Session unavailable"
 msgstr "Sitzung nicht verfügbar"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/session-map.tsx

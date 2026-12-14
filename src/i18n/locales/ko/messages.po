@@ -773,6 +773,7 @@ msgstr "에이전트 작업 중"
 
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/new-task-action.tsx
 #: src/components/settings-server-capabilities.tsx
 #: src/components/settings-servers.tsx
@@ -1045,6 +1046,10 @@ msgstr "어시스턴트에게 맡기기"
 #: src/components/agent-assignment-bar.tsx
 msgid "Assigning a task is unavailable"
 msgstr "작업을 맡길 수 없습니다"
+
+#: src/components/agent-message-block.tsx
+msgid "Assistant"
+msgstr "어시스턴트"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Assistant started"
@@ -1577,6 +1582,10 @@ msgstr "컨텍스트를 비우고 새로 시작"
 #: src/i18n/labels.ts
 msgid "Clear line"
 msgstr "줄 지우기"
+
+#: src/components/file-mention-panel.tsx
+msgid "Clear search"
+msgstr "검색 지우기"
 
 #: src/components/home-recent-sessions.tsx
 msgid "Clear session search"
@@ -2149,6 +2158,10 @@ msgstr "제어"
 #: src/components/home-reply-drawer.tsx
 msgid "Conversation"
 msgstr "대화"
+
+#: src/components/agent-message-block.tsx
+msgid "Conversation context"
+msgstr "대화 컨텍스트"
 
 #: src/components/agent-mode-sheet.tsx
 msgid "Conversational help and open-ended project questions."
@@ -3272,6 +3285,10 @@ msgstr "웹 페이지 가져오기"
 msgid "Fetched updates"
 msgstr "업데이트를 가져왔습니다"
 
+#: src/components/agent-message-block.tsx
+msgid "File changes"
+msgstr "파일 변경"
+
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
 msgid "File too large ({0} MB max)"
@@ -3285,18 +3302,11 @@ msgstr "파일이 너무 큽니다(최대 {mb} MB)"
 msgid "File type not allowed"
 msgstr "허용되지 않는 파일 형식"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 #: src/components/settings-storage.tsx
 msgid "Files"
 msgstr "파일"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this project"
-msgstr "이 프로젝트의 파일"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this workspace"
-msgstr "이 워크스페이스의 파일"
 
 #: src/components/settings-storage.tsx
 msgid "Files in use and managed caches are kept."
@@ -3601,6 +3611,14 @@ msgstr "AGENTS.md 가이드 설정"
 #: src/app/settings-about.tsx
 msgid "Guides for pairing, the terminal, agents and themes"
 msgstr "페어링, 터미널, 에이전트, 테마 안내"
+
+#: src/components/agent-message-block.tsx
+msgid "Handoff context"
+msgstr "인계 컨텍스트"
+
+#: src/components/agent-workbench.tsx
+msgid "Handoff failed"
+msgstr "세션 인계 실패"
 
 #: src/components/settings-alerts.tsx
 msgid "Haptic feedback"
@@ -4265,6 +4283,7 @@ msgstr "확인 완료로 표시"
 msgid "Mascot"
 msgstr "마스코트"
 
+#. placeholder {0}: agent.name
 #. placeholder {0}: computer.name
 #. placeholder {0}: hit.path
 #: src/components/file-mention-panel.tsx
@@ -4335,6 +4354,7 @@ msgstr "모델 (선택 사항)"
 msgid "Modes of {agentName}"
 msgstr "{agentName}의 모드"
 
+#: src/components/agent-message-block.tsx
 #: src/components/asset-viewer.tsx
 msgid "Modified"
 msgstr "수정일"
@@ -4576,6 +4596,10 @@ msgstr "다음 이미지"
 msgid "Next notification"
 msgstr "다음 알림"
 
+#: src/components/file-mention-panel.tsx
+msgid "Next page"
+msgstr "다음 페이지"
+
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "다음 세션"
@@ -4666,6 +4690,11 @@ msgstr "더 이상 {computer}와(과) 연결되어 있지 않습니다"
 msgid "No matching commands. Try another word."
 msgstr "일치하는 명령이 없습니다. 다른 단어로 검색하세요"
 
+#: src/components/file-mention-panel.tsx
+msgid "No matching files"
+msgstr "일치하는 파일 없음"
+
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "No matching sessions"
 msgstr "일치하는 세션이 없습니다"
@@ -5176,6 +5205,7 @@ msgstr "포트 {recent} 열기"
 msgid "Open quick actions"
 msgstr "빠른 동작 열기"
 
+#: src/components/agent-message-block.tsx
 #: src/components/agent-tool-card.tsx
 msgid "Open session"
 msgstr "세션 열기"
@@ -5187,6 +5217,10 @@ msgstr "세션 트리 열기"
 #: src/components/agent-composer.tsx
 msgid "Open simulator"
 msgstr "시뮬레이터 열기"
+
+#: src/components/agent-message-block.tsx
+msgid "Open source session"
+msgstr "원본 세션 열기"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-host-row.tsx
@@ -5612,6 +5646,10 @@ msgstr "이전 컴퓨터"
 msgid "Previous image"
 msgstr "이전 이미지"
 
+#: src/components/file-mention-panel.tsx
+msgid "Previous page"
+msgstr "이전 페이지"
+
 #: src/components/agent-title-pill.tsx
 msgid "Previous session"
 msgstr "이전 세션"
@@ -5903,6 +5941,10 @@ msgstr "녹음하지 못했습니다"
 #: src/components/computer-map/screen.tsx
 msgid "Reduced motion: list view."
 msgstr "동작 줄이기: 목록 보기"
+
+#: src/components/agent-message-block.tsx
+msgid "Referenced files"
+msgstr "참조 파일"
 
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -6521,6 +6563,7 @@ msgstr "작업 및 명령 검색"
 msgid "Search by name or tag"
 msgstr "이름 또는 태그로 검색"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 msgid "Search files"
 msgstr "파일 검색"
@@ -6546,6 +6589,7 @@ msgid "Search models or providers"
 msgstr "모델이나 제공자 검색"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "Search sessions"
 msgstr "세션 검색"
@@ -6672,6 +6716,10 @@ msgstr "보냄 · 아직 응답 없음"
 msgid "Sent · waiting for {computer}"
 msgstr "보냄 · {computer} 응답 대기 중"
 
+#: src/components/agent-message-block.tsx
+msgid "Session handoff"
+msgstr "세션 인계"
+
 #: src/components/agent-sessions-sheet.tsx
 msgid "Session name"
 msgstr "세션 이름"
@@ -6691,6 +6739,7 @@ msgid "Session unavailable"
 msgstr "세션을 사용할 수 없음"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/session-map.tsx

@@ -773,6 +773,7 @@ msgstr "智能体运行中"
 
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/new-task-action.tsx
 #: src/components/settings-server-capabilities.tsx
 #: src/components/settings-servers.tsx
@@ -1045,6 +1046,10 @@ msgstr "交给一个助手去做"
 #: src/components/agent-assignment-bar.tsx
 msgid "Assigning a task is unavailable"
 msgstr "无法交给其他助手"
+
+#: src/components/agent-message-block.tsx
+msgid "Assistant"
+msgstr "助手"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Assistant started"
@@ -1577,6 +1582,10 @@ msgstr "清空上下文，重新开始"
 #: src/i18n/labels.ts
 msgid "Clear line"
 msgstr "清除当前行"
+
+#: src/components/file-mention-panel.tsx
+msgid "Clear search"
+msgstr "清除搜索"
 
 #: src/components/home-recent-sessions.tsx
 msgid "Clear session search"
@@ -2149,6 +2158,10 @@ msgstr "控制"
 #: src/components/home-reply-drawer.tsx
 msgid "Conversation"
 msgstr "对话"
+
+#: src/components/agent-message-block.tsx
+msgid "Conversation context"
+msgstr "对话上下文"
 
 #: src/components/agent-mode-sheet.tsx
 msgid "Conversational help and open-ended project questions."
@@ -3272,6 +3285,10 @@ msgstr "获取网页"
 msgid "Fetched updates"
 msgstr "已获取远程更新"
 
+#: src/components/agent-message-block.tsx
+msgid "File changes"
+msgstr "文件变更"
+
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
 msgid "File too large ({0} MB max)"
@@ -3285,18 +3302,11 @@ msgstr "文件过大（最大 {mb} MB）"
 msgid "File type not allowed"
 msgstr "不允许的文件类型"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 #: src/components/settings-storage.tsx
 msgid "Files"
 msgstr "文件"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this project"
-msgstr "本项目的文件"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this workspace"
-msgstr "此工作区的文件"
 
 #: src/components/settings-storage.tsx
 msgid "Files in use and managed caches are kept."
@@ -3601,6 +3611,14 @@ msgstr "引导式 AGENTS.md 设置"
 #: src/app/settings-about.tsx
 msgid "Guides for pairing, the terminal, agents and themes"
 msgstr "配对、终端、Agent 和主题的使用指南"
+
+#: src/components/agent-message-block.tsx
+msgid "Handoff context"
+msgstr "接力上下文"
+
+#: src/components/agent-workbench.tsx
+msgid "Handoff failed"
+msgstr "会话接力失败"
 
 #: src/components/settings-alerts.tsx
 msgid "Haptic feedback"
@@ -4265,6 +4283,7 @@ msgstr "标记已查看"
 msgid "Mascot"
 msgstr "吉祥物"
 
+#. placeholder {0}: agent.name
 #. placeholder {0}: computer.name
 #. placeholder {0}: hit.path
 #: src/components/file-mention-panel.tsx
@@ -4335,6 +4354,7 @@ msgstr "模型（选填）"
 msgid "Modes of {agentName}"
 msgstr "{agentName} 的模式"
 
+#: src/components/agent-message-block.tsx
 #: src/components/asset-viewer.tsx
 msgid "Modified"
 msgstr "修改时间"
@@ -4576,6 +4596,10 @@ msgstr "下一张图片"
 msgid "Next notification"
 msgstr "下一条通知"
 
+#: src/components/file-mention-panel.tsx
+msgid "Next page"
+msgstr "下一页"
+
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "下一个会话"
@@ -4666,6 +4690,11 @@ msgstr "已不再与 {computer} 关联"
 msgid "No matching commands. Try another word."
 msgstr "没有匹配的命令，换个关键词试试"
 
+#: src/components/file-mention-panel.tsx
+msgid "No matching files"
+msgstr "没有匹配的文件"
+
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "No matching sessions"
 msgstr "没有匹配的会话"
@@ -5176,6 +5205,7 @@ msgstr "打开端口 {recent}"
 msgid "Open quick actions"
 msgstr "打开快捷操作"
 
+#: src/components/agent-message-block.tsx
 #: src/components/agent-tool-card.tsx
 msgid "Open session"
 msgstr "打开会话"
@@ -5187,6 +5217,10 @@ msgstr "打开会话树"
 #: src/components/agent-composer.tsx
 msgid "Open simulator"
 msgstr "打开模拟器"
+
+#: src/components/agent-message-block.tsx
+msgid "Open source session"
+msgstr "打开源会话"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-host-row.tsx
@@ -5612,6 +5646,10 @@ msgstr "上一台电脑"
 msgid "Previous image"
 msgstr "上一张图片"
 
+#: src/components/file-mention-panel.tsx
+msgid "Previous page"
+msgstr "上一页"
+
 #: src/components/agent-title-pill.tsx
 msgid "Previous session"
 msgstr "上一个会话"
@@ -5903,6 +5941,10 @@ msgstr "录音失败"
 #: src/components/computer-map/screen.tsx
 msgid "Reduced motion: list view."
 msgstr "减少动态效果：列表视图"
+
+#: src/components/agent-message-block.tsx
+msgid "Referenced files"
+msgstr "引用文件"
 
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -6521,6 +6563,7 @@ msgstr "搜索操作和命令"
 msgid "Search by name or tag"
 msgstr "按名称或标签搜索"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 msgid "Search files"
 msgstr "搜索文件"
@@ -6546,6 +6589,7 @@ msgid "Search models or providers"
 msgstr "搜索模型或提供方"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "Search sessions"
 msgstr "搜索会话"
@@ -6672,6 +6716,10 @@ msgstr "已发送 · 暂无回复"
 msgid "Sent · waiting for {computer}"
 msgstr "已发送 · 等待 {computer} 响应"
 
+#: src/components/agent-message-block.tsx
+msgid "Session handoff"
+msgstr "会话接力"
+
 #: src/components/agent-sessions-sheet.tsx
 msgid "Session name"
 msgstr "会话名称"
@@ -6691,6 +6739,7 @@ msgid "Session unavailable"
 msgstr "会话不可用"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/session-map.tsx

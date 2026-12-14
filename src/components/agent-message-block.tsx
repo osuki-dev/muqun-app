@@ -69,6 +69,7 @@ import {
   type PreviewImageSource,
 } from '@/lib/gateway-image-previews';
 import { AgentActionMenu, type AgentActionMenuItem } from '@/components/agent-action-menu';
+import { AgentMark } from '@/components/agent-mark';
 import { BoundedMarkdown } from '@/components/bounded-markdown';
 import { TranscriptBlockImage } from '@/components/transcript-block-image';
 import { videoFileMime } from '@/lib/media-file';
@@ -111,6 +112,7 @@ import { useMessageImages } from '@/hooks/use-message-images';
 import { countMarked, diffRowsForFence } from '@/lib/agent-diff-rows';
 import {
   formatModelName,
+  parseSessionHandoffLink,
   type AgentPart,
   type AgentSessionInfo,
   type PermissionDecision,
@@ -130,6 +132,11 @@ import {
   type ToolGroupSummary,
 } from '@/lib/agent-tool-groups';
 import { AgentToolGroupLine } from '@/components/agent-tool-group-line';
+import {
+  shortenHandoffPath,
+  splitHandoffContext,
+  type ParsedHandoffContext,
+} from '@/lib/composer-mentions';
 import { AGENT_TYPE } from '@/constants/agent-type';
 import { TRANSCRIPT_GRID, TRANSCRIPT_HANG } from '@/constants/transcript-grid';
 
@@ -293,13 +300,26 @@ const MessageAttachments = memo(function MessageAttachments({
  * prints them as one dim line between the turns they separate, and anything
  * louder here reads as content the model produced -- which none of it is.
  */
-const AgentNoticeRow = memo(function AgentNoticeRow({ part }: { part: AgentPart }) {
+const AgentNoticeRow = memo(function AgentNoticeRow({
+  part,
+  onOpenHandoffSession,
+}: {
+  part: AgentPart;
+  onOpenHandoffSession?: (asid: string) => void;
+}) {
   const { t } = useLingui();
   const theme = useThemeTokens();
   const plate = useTranscriptPlate();
   const markdownStyle = useCompactMarkdownStyle('muted');
 
   const [expanded, setExpanded] = useState(false);
+  const handoffLink = useMemo(
+    () =>
+      part.type === 'system' || part.type === 'synthetic'
+        ? parseSessionHandoffLink(part.description, part.text)
+        : null,
+    [part]
+  );
   const notice = useMemo((): {
     Icon: typeof ProcessorIcon;
     text: string;
@@ -328,6 +348,13 @@ const AgentNoticeRow = memo(function AgentNoticeRow({ part }: { part: AgentPart 
         return { Icon: SuggestedIcon, text: t`Skill loaded · ${part.name ?? part.skill}` };
       case 'synthetic':
       case 'system': {
+        if (handoffLink) {
+          return {
+            Icon: AgentIcon,
+            label: t`Session handoff`,
+            text: handoffLink.summary || t`Session handoff`,
+          };
+        }
         const text = part.text ?? part.description ?? '';
         if (!text) return null;
         // An engine-injected note often arrives wrapped in a tag,
@@ -343,7 +370,7 @@ const AgentNoticeRow = memo(function AgentNoticeRow({ part }: { part: AgentPart 
       default:
         return null;
     }
-  }, [part, t]);
+  }, [part, handoffLink, t]);
 
   const preview = useMemo(() => plainFromMarkdown(notice?.text ?? ''), [notice?.text]);
 
@@ -409,6 +436,17 @@ const AgentNoticeRow = memo(function AgentNoticeRow({ part }: { part: AgentPart 
           />
         </Animated.View>
       ) : null}
+      {handoffLink && onOpenHandoffSession ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t`Open session`}
+          onPress={() => onOpenHandoffSession(handoffLink.targetAsid)}
+          style={styles.handoffActionRow}>
+          <Text variant="caption" weight="semibold" color={theme.colors.primary}>
+            {t`Open session`}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 });
@@ -439,6 +477,7 @@ export interface AgentToolActions {
   sessionId?: string;
   audioSessionId?: string;
   onOpenChildSession?: (asid: string) => void;
+  onOpenHandoffSession?: (asid: string) => void;
   onRunInBackground?: (toolCallId: string) => void;
   onOpenBackgroundTray?: (shellId?: string) => void;
   onPreviewImage?: (uri: string, album?: readonly string[]) => void;
@@ -1242,7 +1281,15 @@ function renderTimelinePart(
     case 'synthetic':
     case 'system':
     case 'unsupported':
-      return <AgentNoticeRow key={item.id} part={part} />;
+      return (
+        <AgentNoticeRow
+          key={item.id}
+          part={part}
+          {...(options.actions.onOpenHandoffSession
+            ? { onOpenHandoffSession: options.actions.onOpenHandoffSession }
+            : {})}
+        />
+      );
     case 'text':
       return (
         <MessageTextPart
@@ -1457,6 +1504,14 @@ export const AgentUserMessage = memo(function AgentUserMessage({
       group.items.every((item) => item.part.type === 'text') ? goalContinuationSummary(text) : null,
     [group.items, text]
   );
+  const handoff = useMemo(
+    () =>
+      !goalSummary && group.items.every((item) => item.part.type === 'text')
+        ? splitHandoffContext(text)
+        : null,
+    [goalSummary, group.items, text]
+  );
+  const copyableText = handoff ? handoff.userText || text : text;
   const entries = useMemo(() => buildTimelineEntries(group.items), [group.items]);
   const wideMedia =
     imagesInAttachments(
@@ -1482,14 +1537,14 @@ export const AgentUserMessage = memo(function AgentUserMessage({
   const messageId = first?.message_id;
   const menuItems = useMemo<AgentActionMenuItem[]>(() => {
     const items: AgentActionMenuItem[] = [];
-    if (text) {
+    if (copyableText) {
       items.push({
         id: 'copy',
         label: t`Copy message`,
         Icon: CopyIcon,
         onPress: () => {
           setMenuOpen(false);
-          void Clipboard.setStringAsync(text).then(() =>
+          void Clipboard.setStringAsync(copyableText).then(() =>
             showToast({
               variant: 'info',
               title: t`Copied`,
@@ -1513,11 +1568,12 @@ export const AgentUserMessage = memo(function AgentUserMessage({
       });
     }
     return items;
-  }, [text, onUndoToHere, messageId, first?.id, group.key, showToast, t]);
+  }, [copyableText, onUndoToHere, messageId, first?.id, group.key, showToast, t]);
 
   // A disclosure owns its touch responder. A second Pressable around a large
   // selectable native markdown body can retain the row's responder after it grows.
-  const MessageContainer = goalSummary ? View : Pressable;
+  const hasDisclosure = Boolean(goalSummary || handoff);
+  const MessageContainer = hasDisclosure ? View : Pressable;
   const openMessageMenu = () => {
     if (menuItems.length === 0) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -1529,7 +1585,7 @@ export const AgentUserMessage = memo(function AgentUserMessage({
       <MessageContainer
         testID={`user-message-${first?.id ?? group.key}`}
         accessibilityLabel={t`Your message`}
-        onLongPress={goalSummary ? undefined : openMessageMenu}
+        onLongPress={hasDisclosure ? undefined : openMessageMenu}
         delayLongPress={260}
         style={[
           styles.messageBlock,
@@ -1634,7 +1690,32 @@ export const AgentUserMessage = memo(function AgentUserMessage({
             {text}
           </Text>
         ) : null}
+        {handoff ? (
+          <>
+            {handoff.userText && first ? (
+              <Pressable onLongPress={openMessageMenu} delayLongPress={260}>
+                {renderTimelinePart(
+                  { ...first, part: { type: 'text', text: handoff.userText } },
+                  {
+                    showReasoning,
+                    markdownStyle,
+                    prevItem: group.prevItem,
+                    actions,
+                    readOnly,
+                  }
+                )}
+              </Pressable>
+            ) : null}
+            <HandoffContextCard
+              id={first?.id ?? group.key}
+              context={handoff.context}
+              actions={actions}
+              onLongPress={openMessageMenu}
+            />
+          </>
+        ) : null}
         {!goalSummary &&
+          !handoff &&
           entries.map((entry, index) =>
             entry.kind === 'reasoning' ? (
               showReasoning ? (
@@ -1670,6 +1751,382 @@ export const AgentUserMessage = memo(function AgentUserMessage({
         ) : null}
       </MessageContainer>
     </Animated.View>
+  );
+});
+
+const HandoffContextCard = memo(function HandoffContextCard({
+  id,
+  context,
+  actions,
+  onLongPress,
+}: {
+  id: string;
+  context: ParsedHandoffContext;
+  actions: AgentToolActions;
+  onLongPress?: () => void;
+}) {
+  const { t } = useLingui();
+  const theme = useThemeTokens();
+  const profile = useAppearanceProfile();
+  const surfaceBackground = useSurfaceBackground();
+  const [open, setOpen] = useState(false);
+
+  const sourceLabel = context.sourceTitle || t`Handoff context`;
+  const folderName = context.workingDirectory?.split(/[/\\]/).filter(Boolean).pop();
+  const totalAdd = context.changedFiles.reduce((sum, f) => sum + (f.additions ?? 0), 0);
+  const totalDel = context.changedFiles.reduce((sum, f) => sum + (f.deletions ?? 0), 0);
+
+  return (
+    <View
+      testID={`user-handoff-context-${id}`}
+      style={[
+        styles.handoffCard,
+        {
+          borderRadius: profile.chrome.control,
+          borderColor: theme.colors.border,
+          backgroundColor: surfaceBackground(theme.colors.surfaceRaised),
+        },
+      ]}>
+      <Pressable
+        testID={`user-handoff-context-toggle-${id}`}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${t`Handoff context`}: ${sourceLabel}`}
+        onPress={() => setOpen((prev) => !prev)}
+        onLongPress={onLongPress}
+        delayLongPress={260}
+        style={styles.handoffHeader}>
+        <View
+          style={[
+            styles.handoffLeadBadge,
+            {
+              borderRadius: profile.chrome.control,
+              backgroundColor: surfaceBackground(theme.colors.primarySubtle),
+            },
+          ]}>
+          {context.sourceAgentId ? (
+            <AgentMark kind={context.sourceAgentId} size={15} color={theme.colors.primary} />
+          ) : (
+            <AgentIcon size={15} color={theme.colors.primary} />
+          )}
+        </View>
+        <View style={styles.handoffHeaderBody}>
+          <View style={styles.handoffTitleRow}>
+            <Text variant="caption" weight="medium" color={theme.colors.textMuted}>
+              {t`Handoff context`}
+            </Text>
+            <Text variant="caption" color={theme.colors.textSubtle}>
+              ·
+            </Text>
+            <Text
+              variant="caption"
+              weight="semibold"
+              color={theme.colors.text}
+              numberOfLines={1}
+              style={styles.handoffSourceTitle}>
+              {sourceLabel}
+            </Text>
+          </View>
+          <View style={styles.handoffChipsRow}>
+            {context.gitBranch || folderName ? (
+              <View
+                style={[
+                  styles.handoffChip,
+                  {
+                    borderRadius: profile.chrome.control,
+                    backgroundColor: surfaceBackground(theme.colors.surface),
+                  },
+                ]}>
+                <RepositoryIcon size={11} color={theme.colors.textMuted} />
+                <Text variant="caption" color={theme.colors.textMuted} numberOfLines={1}>
+                  {context.gitBranch || folderName}
+                </Text>
+              </View>
+            ) : null}
+            {context.changedFiles.length > 0 ? (
+              <View
+                style={[
+                  styles.handoffChip,
+                  {
+                    borderRadius: profile.chrome.control,
+                    backgroundColor: surfaceBackground(theme.colors.primarySubtle),
+                  },
+                ]}>
+                <FileChangesIcon size={11} color={theme.colors.primary} />
+                <Text variant="caption" weight="medium" color={theme.colors.primary}>
+                  {`${context.changedFiles.length} ${t`File changes`}`}
+                </Text>
+                {totalAdd > 0 ? (
+                  <Text variant="caption" weight="semibold" color={theme.colors.success}>
+                    {`+${totalAdd}`}
+                  </Text>
+                ) : null}
+                {totalDel > 0 ? (
+                  <Text variant="caption" weight="semibold" color={theme.colors.danger}>
+                    {`-${totalDel}`}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
+            {context.referencedFiles.length > 0 ? (
+              <View
+                style={[
+                  styles.handoffChip,
+                  {
+                    borderRadius: profile.chrome.control,
+                    backgroundColor: surfaceBackground(theme.colors.surface),
+                  },
+                ]}>
+                <DocumentIcon size={11} color={theme.colors.textMuted} />
+                <Text variant="caption" color={theme.colors.textMuted}>
+                  {`${context.referencedFiles.length} ${t`Referenced files`}`}
+                </Text>
+              </View>
+            ) : null}
+            {context.turns.length > 0 ? (
+              <View
+                style={[
+                  styles.handoffChip,
+                  {
+                    borderRadius: profile.chrome.control,
+                    backgroundColor: surfaceBackground(theme.colors.surface),
+                  },
+                ]}>
+                <AgentIcon size={11} color={theme.colors.textMuted} />
+                <Text variant="caption" color={theme.colors.textMuted}>
+                  {`${context.turns.length} ${t`Conversation context`}`}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+        <DisclosureDownIcon
+          size={13}
+          color={theme.colors.textMuted}
+          style={open ? styles.chevronOpen : undefined}
+        />
+      </Pressable>
+
+      {open ? (
+        <View style={[styles.handoffBody, { borderTopColor: theme.colors.border }]}>
+          {context.sourceAsid ? (
+            <View
+              style={[
+                styles.handoffSourceBar,
+                {
+                  borderRadius: profile.chrome.control,
+                  backgroundColor: surfaceBackground(theme.colors.surface),
+                },
+              ]}>
+              {context.sourceAgentId ? (
+                <AgentMark kind={context.sourceAgentId} size={14} color={theme.colors.primary} />
+              ) : null}
+              <View style={styles.handoffSourceMeta}>
+                <Text
+                  variant="caption"
+                  weight="semibold"
+                  color={theme.colors.text}
+                  numberOfLines={1}>
+                  {sourceLabel}
+                </Text>
+                {context.workingDirectory ? (
+                  <Text variant="caption" color={theme.colors.textSubtle} numberOfLines={1}>
+                    {context.workingDirectory}
+                  </Text>
+                ) : null}
+              </View>
+              {actions.onOpenHandoffSession ? (
+                <PressableScale
+                  testID={`user-handoff-open-source-${id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={t`Open source session`}
+                  onPress={() => actions.onOpenHandoffSession?.(context.sourceAsid!)}
+                  style={[
+                    styles.handoffOpenBtn,
+                    {
+                      borderRadius: profile.chrome.control,
+                      borderColor: theme.colors.border,
+                      backgroundColor: surfaceBackground(theme.colors.primarySubtle),
+                    },
+                  ]}>
+                  <Text variant="caption" weight="semibold" color={theme.colors.primary}>
+                    {t`Open source session`}
+                  </Text>
+                </PressableScale>
+              ) : null}
+            </View>
+          ) : null}
+
+          {context.changedFiles.length > 0 ? (
+            <View style={styles.handoffSection}>
+              <View style={styles.handoffSectionHeader}>
+                <FileChangesIcon size={12} color={theme.colors.primary} />
+                <Text variant="caption" weight="semibold" color={theme.colors.textMuted}>
+                  {`${t`File changes`} (${context.changedFiles.length})`}
+                </Text>
+              </View>
+              {context.changedFiles.map((file, idx) => {
+                const { basename, dir } = shortenHandoffPath(file.path, context.workingDirectory);
+                const canOpen = Boolean(actions.onOpenFile || actions.onOpenFullDiff);
+                const hasStats = (file.additions ?? 0) > 0 || (file.deletions ?? 0) > 0;
+                return (
+                  <PressableScale
+                    key={`${file.path}:${idx}`}
+                    disabled={!canOpen}
+                    accessibilityRole={canOpen ? 'button' : undefined}
+                    accessibilityLabel={file.path}
+                    onPress={() => {
+                      if (actions.onOpenFile) {
+                        actions.onOpenFile({ uri: file.path, name: basename });
+                      } else {
+                        actions.onOpenFullDiff?.(file.path);
+                      }
+                    }}
+                    style={[
+                      styles.handoffFileRow,
+                      {
+                        borderRadius: profile.chrome.control,
+                        backgroundColor: surfaceBackground(theme.colors.surface),
+                      },
+                    ]}>
+                    <EditIcon size={12} color={theme.colors.primary} />
+                    <View style={styles.handoffFileCopy}>
+                      <Text
+                        variant="caption"
+                        weight="medium"
+                        color={theme.colors.text}
+                        numberOfLines={1}>
+                        {basename}
+                      </Text>
+                      {dir ? (
+                        <Text variant="caption" color={theme.colors.textSubtle} numberOfLines={1}>
+                          {dir}
+                        </Text>
+                      ) : null}
+                    </View>
+                    <View style={styles.handoffDiffStats}>
+                      {hasStats ? (
+                        <>
+                          {(file.additions ?? 0) > 0 ? (
+                            <Text variant="caption" weight="semibold" color={theme.colors.success}>
+                              {`+${file.additions}`}
+                            </Text>
+                          ) : null}
+                          {(file.deletions ?? 0) > 0 ? (
+                            <Text variant="caption" weight="semibold" color={theme.colors.danger}>
+                              {`-${file.deletions}`}
+                            </Text>
+                          ) : null}
+                        </>
+                      ) : (
+                        <Text variant="caption" weight="medium" color={theme.colors.primary}>
+                          {t`Modified`}
+                        </Text>
+                      )}
+                    </View>
+                  </PressableScale>
+                );
+              })}
+            </View>
+          ) : null}
+
+          {context.referencedFiles.length > 0 ? (
+            <View style={styles.handoffSection}>
+              <View style={styles.handoffSectionHeader}>
+                <DocumentIcon size={12} color={theme.colors.textMuted} />
+                <Text variant="caption" weight="semibold" color={theme.colors.textMuted}>
+                  {`${t`Referenced files`} (${context.referencedFiles.length})`}
+                </Text>
+              </View>
+              {context.referencedFiles.map((path, idx) => {
+                const { basename, dir } = shortenHandoffPath(path, context.workingDirectory);
+                const canOpen = Boolean(actions.onOpenFile);
+                return (
+                  <PressableScale
+                    key={`${path}:${idx}`}
+                    disabled={!canOpen}
+                    accessibilityRole={canOpen ? 'button' : undefined}
+                    accessibilityLabel={path}
+                    onPress={() => actions.onOpenFile?.({ uri: path, name: basename })}
+                    style={[
+                      styles.handoffFileRow,
+                      {
+                        borderRadius: profile.chrome.control,
+                        backgroundColor: surfaceBackground(theme.colors.surface),
+                      },
+                    ]}>
+                    <DocumentIcon size={12} color={theme.colors.textMuted} />
+                    <View style={styles.handoffFileCopy}>
+                      <Text
+                        variant="caption"
+                        weight="medium"
+                        color={theme.colors.text}
+                        numberOfLines={1}>
+                        {basename}
+                      </Text>
+                      {dir ? (
+                        <Text variant="caption" color={theme.colors.textSubtle} numberOfLines={1}>
+                          {dir}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </PressableScale>
+                );
+              })}
+            </View>
+          ) : null}
+
+          {context.turns.length > 0 ? (
+            <View style={styles.handoffSection}>
+              <View style={styles.handoffSectionHeader}>
+                <AgentIcon size={12} color={theme.colors.textMuted} />
+                <Text variant="caption" weight="semibold" color={theme.colors.textMuted}>
+                  {`${t`Conversation context`} (${context.turns.length})`}
+                </Text>
+              </View>
+              {context.turns.map((turn, idx) => {
+                const isUser = turn.role === 'user';
+                return (
+                  <View
+                    key={`${turn.role}:${idx}`}
+                    style={[
+                      styles.handoffTurnRow,
+                      {
+                        borderRadius: profile.chrome.control,
+                        backgroundColor: surfaceBackground(theme.colors.surface),
+                      },
+                    ]}>
+                    <View
+                      style={[
+                        styles.handoffTurnBar,
+                        {
+                          backgroundColor: isUser ? theme.colors.primary : theme.colors.border,
+                        },
+                      ]}
+                    />
+                    <View style={styles.handoffTurnBody}>
+                      <Text
+                        variant="caption"
+                        weight="semibold"
+                        color={isUser ? theme.colors.primary : theme.colors.textMuted}>
+                        {isUser ? t`You` : t`Assistant`}
+                      </Text>
+                      <Text
+                        selectable
+                        variant="caption"
+                        color={theme.colors.text}
+                        numberOfLines={6}>
+                        {turn.text}
+                      </Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
   );
 });
 
@@ -2231,6 +2688,12 @@ const styles = StyleSheet.create({
     gap: TRANSCRIPT_GRID.markerGap,
     paddingVertical: 2,
   },
+  handoffActionRow: {
+    marginLeft: TRANSCRIPT_HANG,
+    marginTop: 4,
+    paddingVertical: 3,
+    alignSelf: 'flex-start',
+  },
   noticeText: {
     flexShrink: 1,
     fontSize: AGENT_TYPE.micro.size,
@@ -2301,5 +2764,117 @@ const styles = StyleSheet.create({
   },
   diffChevron: {
     padding: 2,
+  },
+  handoffCard: {
+    alignSelf: 'stretch',
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+    marginTop: 2,
+  },
+  handoffHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+  },
+  handoffLeadBadge: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  handoffHeaderBody: {
+    flex: 1,
+    minWidth: 0,
+    gap: 5,
+  },
+  handoffTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  handoffSourceTitle: {
+    flexShrink: 1,
+  },
+  handoffChipsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 5,
+  },
+  handoffChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  handoffBody: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 11,
+    paddingTop: 9,
+    paddingBottom: 11,
+    gap: 10,
+  },
+  handoffSourceBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 7,
+  },
+  handoffSourceMeta: {
+    flex: 1,
+    minWidth: 0,
+    gap: 1,
+  },
+  handoffOpenBtn: {
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+  },
+  handoffSection: {
+    gap: 5,
+  },
+  handoffSectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  handoffFileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  handoffFileCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 1,
+  },
+  handoffDiffStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    flexShrink: 0,
+  },
+  handoffTurnRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  handoffTurnBar: {
+    width: 2,
+    borderRadius: 1,
+  },
+  handoffTurnBody: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
 });

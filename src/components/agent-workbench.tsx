@@ -34,7 +34,16 @@ import { useStore } from 'zustand';
 import { createAgentTranscriptStore } from '@/stores/agent-transcript';
 import { GuideCommand } from '@/components/guide-command';
 import { useFleetPeers } from '@/stores/fleet-peers';
-import type { MentionComputer } from '@/lib/composer-mentions';
+import {
+  buildSessionMentionToken,
+  resolveComposerHandoff,
+  summarizeMentionAgentQuota,
+  type MentionAgent,
+  type MentionComputer,
+  type MentionSession,
+} from '@/lib/composer-mentions';
+import { canReadAgentAccountLimits, type AgentAccountLimits } from '@/lib/agent-account-limits';
+import { readAgentAccountLimits } from '@/lib/agent-account-limits-client';
 import { useToolCallDetailStore } from '@/stores/tool-call-detail';
 import { AgentTranscriptList } from '@/components/agent-transcript-list';
 import { useBackToClose } from '@/hooks/use-back-to-close';
@@ -125,6 +134,7 @@ import {
   getAgentContext,
   listAgentSessionChildrenObserved,
   listAgentSessionDescendantsObserved,
+  listAgentSessionsObserved,
   listAgentShells,
   listAgentInbox,
   markAgentSessionViewed,
@@ -138,6 +148,7 @@ import {
   revertAgentSession,
   stageAgentRevert,
   exportAgentSession,
+  handoffAgentSession,
   sendAgentCommand,
   orderKeyAfter,
   catalogModelInfo,
@@ -200,6 +211,7 @@ import {
   type OneStepRevertRequest,
 } from '@/lib/agent-revert';
 import {
+  SESSION_HANDOFF_CAPABILITY,
   agentFeaturesFor,
   canLoadEarlierAgentTimeline,
   findAgent,
@@ -906,7 +918,144 @@ export const AgentWorkbench = memo(function AgentWorkbench({
   useLayoutEffect(() => {
     transcriptStore.getState().setGrouping(groupToolCalls);
   }, [transcriptStore, groupToolCalls]);
-  // `@` offers this computer's linked peers: the computers it can hand part of
+  const supportsSessionHandoff = useServerCapabilities(
+    (state) => state.byServer[serverId]?.includes(SESSION_HANDOFF_CAPABILITY) === true
+  );
+  const currentSessionAgent = (sessionInfo?.agent_id ?? activeAgentId).toLowerCase();
+  const currentSessionDir = sessionInfo?.directory;
+  const readyAgentChoices = agentChoice.ready;
+  const [mentionLimitsByAgent, setMentionLimitsByAgent] = useState<
+    Record<string, AgentAccountLimits>
+  >({});
+  useEffect(() => {
+    if (!supportsSessionHandoff || !activeAsid || !serverId) return;
+    const targets = readyAgentChoices.filter(
+      (agent) =>
+        agent.visibility !== 'hidden' &&
+        canReadAgentAccountLimits(historyCapabilities, agent.features)
+    );
+    if (targets.length === 0) return;
+    const controller = new AbortController();
+    let active = true;
+    for (const agent of targets) {
+      void readAgentAccountLimits(serverId, agent.id, controller.signal)
+        .then((limits) => {
+          if (!active) return;
+          setMentionLimitsByAgent((prev) =>
+            prev[agent.id] === limits ? prev : { ...prev, [agent.id]: limits }
+          );
+        })
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [supportsSessionHandoff, activeAsid, serverId, readyAgentChoices, historyCapabilities]);
+
+  const [allRootSessions, setAllRootSessions] = useState<AgentSessionInfo[]>([]);
+  useEffect(() => {
+    if (!supportsSessionHandoff || !activeAsid || !serverId) return;
+    const controller = new AbortController();
+    let active = true;
+    void listAgentSessionsObserved(
+      sessionId,
+      { roots: true, order: 'desc', limit: 200 },
+      controller.signal
+    )
+      .then((result) => {
+        if (!active) return;
+        setAllRootSessions(result.sessions);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [supportsSessionHandoff, activeAsid, serverId, sessionId]);
+
+  const mentionCandidateSessions = useMemo<AgentSessionInfo[]>(() => {
+    if (allRootSessions.length === 0) return sessions;
+    const seen = new Set<string>();
+    const merged: AgentSessionInfo[] = [];
+    for (const s of sessions) {
+      if (seen.has(s.asid)) continue;
+      seen.add(s.asid);
+      merged.push(s);
+    }
+    for (const s of allRootSessions) {
+      if (seen.has(s.asid)) continue;
+      seen.add(s.asid);
+      merged.push(s);
+    }
+    return merged;
+  }, [sessions, allRootSessions]);
+
+  const mentionAgents = useMemo<MentionAgent[]>(() => {
+    if (!supportsSessionHandoff || !activeAsid) return [];
+    const counts = new Map<string, number>();
+    for (const s of mentionCandidateSessions) {
+      counts.set(s.agent_id, (counts.get(s.agent_id) ?? 0) + 1);
+    }
+    const visible = readyAgentChoices.filter((agent) => {
+      if (agent.visibility === 'hidden') return false;
+      const quota = summarizeMentionAgentQuota(mentionLimitsByAgent[agent.id]);
+      return quota.usable;
+    });
+    return [...visible]
+      .sort(
+        (a, b) =>
+          Number(a.id.toLowerCase() === currentSessionAgent) -
+            Number(b.id.toLowerCase() === currentSessionAgent) ||
+          (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0)
+      )
+      .map((agent) => {
+        const quota = summarizeMentionAgentQuota(mentionLimitsByAgent[agent.id]);
+        return {
+          id: agent.id,
+          name: agent.name,
+          current: agent.id.toLowerCase() === currentSessionAgent,
+          remainingPercent: quota.remainingPercent,
+          creditsLabel: quota.creditsLabel,
+        };
+      });
+  }, [
+    supportsSessionHandoff,
+    activeAsid,
+    currentSessionAgent,
+    readyAgentChoices,
+    mentionLimitsByAgent,
+    mentionCandidateSessions,
+  ]);
+
+  const mentionSessions = useMemo<MentionSession[]>(() => {
+    if (!supportsSessionHandoff || !activeAsid) return [];
+    const taken = new Set<string>();
+    const out: MentionSession[] = [];
+    for (const candidate of mentionCandidateSessions) {
+      if (candidate.asid === activeAsid || candidate.parent_id) continue;
+      const realTitle = hasRealSessionTitle(candidate);
+      const title = realTitle
+        ? candidate.title
+        : `${candidate.agent_id} · ${candidate.asid.slice(0, 8)}`;
+      const token = buildSessionMentionToken(
+        realTitle ? candidate.title : undefined,
+        candidate.asid,
+        taken
+      );
+      taken.add(token.toLowerCase());
+      out.push({
+        asid: candidate.asid,
+        token,
+        title,
+        agentId: candidate.agent_id,
+        ...(candidate.directory ? { directory: candidate.directory } : {}),
+        sameDirectory: Boolean(currentSessionDir && candidate.directory === currentSessionDir),
+        updatedMs: candidate.updated_ms,
+      });
+    }
+    return out;
+  }, [supportsSessionHandoff, activeAsid, mentionCandidateSessions, currentSessionDir]);
   // the work to. The prompt goes to the session as typed; the session's own
   // instructions already name them.
   const linkedPeers = useFleetPeers((state) => state.byServer[serverId]?.peers);
@@ -3743,6 +3892,55 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     // inside the create above, so closures below read this narrowed copy.
     const promptAsid = currentAsid;
 
+    const resolvedHandoff = supportsSessionHandoff
+      ? resolveComposerHandoff(text, mentionAgents, mentionSessions)
+      : null;
+    if (resolvedHandoff) {
+      return recoverWith(
+        async () => {
+          if (!ownsRoute() || activeAsidRef.current !== promptAsid) return false;
+          const receipt = await handoffAgentSession(sessionId, promptAsid, {
+            text: resolvedHandoff.text,
+            ...(resolvedHandoff.kind === 'session'
+              ? { targetAsid: resolvedHandoff.asid }
+              : {
+                  targetAgentId: resolvedHandoff.agentId,
+                  ...(directory ? { directory } : {}),
+                }),
+            attachments,
+            delivery: promptDelivery,
+          });
+          if (!ownsRoute() || activeAsidRef.current !== promptAsid) return false;
+          if (receipt.target_agent_id) markAgentUsed(serverId, receipt.target_agent_id);
+          if (receipt.target_session) {
+            const targetSession = receipt.target_session;
+            setSessions((previous) => [
+              targetSession,
+              ...previous.filter((item) => item.asid !== targetSession.asid),
+            ]);
+          } else {
+            void refreshSessions().catch(() => {});
+          }
+          if (receipt.target_asid) {
+            selectAsid(receipt.target_asid);
+          }
+          return true;
+        },
+        (err) => {
+          console.warn('Failed to hand off session:', err);
+          if (ownsRoute() && activeAsidRef.current === promptAsid) {
+            showToast({
+              variant: 'danger',
+              title: t`Handoff failed`,
+              message: agentErrorRef.current(err),
+              durationMs: 6000,
+            });
+          }
+          return false;
+        }
+      );
+    }
+
     const nativeQueuesWhileRunning = running && agentFeatures.extra.promptSteering !== true;
     const isQueued =
       promptDelivery === 'queue' || (promptDelivery === undefined && nativeQueuesWhileRunning);
@@ -5118,6 +5316,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       sessionId,
       audioSessionId: activeAsid ?? undefined,
       onOpenChildSession: openSubagentDetail,
+      onOpenHandoffSession: selectAsid,
       ...(canRunInBackground ? { onRunInBackground: handleRunInBackground } : {}),
       onPreviewImage: previewImage,
       onOpenFile: handleOpenToolFile,
@@ -5139,6 +5338,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       openToolDetail,
       childSessions,
       openSubagentDetail,
+      selectAsid,
       previewImage,
     ]
   );
@@ -6597,6 +6797,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         commandServerId={serverId}
         voiceContext={visible ? JSON.stringify([serverId, sessionId, activeAsid ?? 'new']) : ''}
         mentionComputers={mentionComputers}
+        mentionAgents={mentionAgents}
+        mentionSessions={mentionSessions}
         disabled={isOffline}
         agentName={agentName}
         agentKind={activeAgentEntry?.kind}

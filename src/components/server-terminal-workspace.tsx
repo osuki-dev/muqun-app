@@ -6579,7 +6579,7 @@ export function ServerTerminalWorkspace({
                         styles.composerFloatingContent,
                         isPadLayout
                           ? styles.padComposerFloatingContent
-                          : sideInsetPadding(sideInsets),
+                          : sideInsetPadding(sideInsets, COMPOSER_GUTTER),
                       ]}>
                       <FileMentionPanel
                         hits={mentionHits}

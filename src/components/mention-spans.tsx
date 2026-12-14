@@ -29,7 +29,14 @@ export function MentionSpans({ text, ranges }: { text: string; ranges: readonly 
     pieces.push(
       <SpanText
         key={range.start}
-        style={{ color: range.kind === 'computer' ? theme.colors.primary : theme.colors.info }}>
+        style={{
+          color:
+            range.kind === 'computer' || range.kind === 'agent'
+              ? theme.colors.primary
+              : range.kind === 'session'
+                ? theme.colors.success
+                : theme.colors.info,
+        }}>
         {text.slice(range.start, range.end)}
       </SpanText>
     );

@@ -773,6 +773,7 @@ msgstr "エージェント作業中"
 
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/new-task-action.tsx
 #: src/components/settings-server-capabilities.tsx
 #: src/components/settings-servers.tsx
@@ -1045,6 +1046,10 @@ msgstr "アシスタントに任せる"
 #: src/components/agent-assignment-bar.tsx
 msgid "Assigning a task is unavailable"
 msgstr "タスクの割り当ては利用できません"
+
+#: src/components/agent-message-block.tsx
+msgid "Assistant"
+msgstr "アシスタント"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Assistant started"
@@ -1577,6 +1582,10 @@ msgstr "コンテキストを消して最初から始める"
 #: src/i18n/labels.ts
 msgid "Clear line"
 msgstr "行をクリア"
+
+#: src/components/file-mention-panel.tsx
+msgid "Clear search"
+msgstr "検索をクリア"
 
 #: src/components/home-recent-sessions.tsx
 msgid "Clear session search"
@@ -2149,6 +2158,10 @@ msgstr "操作"
 #: src/components/home-reply-drawer.tsx
 msgid "Conversation"
 msgstr "会話"
+
+#: src/components/agent-message-block.tsx
+msgid "Conversation context"
+msgstr "会話コンテキスト"
 
 #: src/components/agent-mode-sheet.tsx
 msgid "Conversational help and open-ended project questions."
@@ -3272,6 +3285,10 @@ msgstr "ウェブページを取得する"
 msgid "Fetched updates"
 msgstr "更新をフェッチしました"
 
+#: src/components/agent-message-block.tsx
+msgid "File changes"
+msgstr "変更ファイル"
+
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
 msgid "File too large ({0} MB max)"
@@ -3285,18 +3302,11 @@ msgstr "ファイルが大きすぎます（最大{mb} MB）"
 msgid "File type not allowed"
 msgstr "このファイル形式は許可されていません"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 #: src/components/settings-storage.tsx
 msgid "Files"
 msgstr "ファイル"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this project"
-msgstr "このプロジェクトのファイル"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this workspace"
-msgstr "このワークスペースのファイル"
 
 #: src/components/settings-storage.tsx
 msgid "Files in use and managed caches are kept."
@@ -3601,6 +3611,14 @@ msgstr "AGENTS.md のガイド付きセットアップ"
 #: src/app/settings-about.tsx
 msgid "Guides for pairing, the terminal, agents and themes"
 msgstr "ペアリング、ターミナル、エージェント、テーマのガイド"
+
+#: src/components/agent-message-block.tsx
+msgid "Handoff context"
+msgstr "引き継ぎコンテキスト"
+
+#: src/components/agent-workbench.tsx
+msgid "Handoff failed"
+msgstr "セッションの引き継ぎに失敗しました"
 
 #: src/components/settings-alerts.tsx
 msgid "Haptic feedback"
@@ -4265,6 +4283,7 @@ msgstr "確認済みにする"
 msgid "Mascot"
 msgstr "マスコット"
 
+#. placeholder {0}: agent.name
 #. placeholder {0}: computer.name
 #. placeholder {0}: hit.path
 #: src/components/file-mention-panel.tsx
@@ -4335,6 +4354,7 @@ msgstr "モデル（任意）"
 msgid "Modes of {agentName}"
 msgstr "{agentName} のモード"
 
+#: src/components/agent-message-block.tsx
 #: src/components/asset-viewer.tsx
 msgid "Modified"
 msgstr "更新日時"
@@ -4576,6 +4596,10 @@ msgstr "次の画像"
 msgid "Next notification"
 msgstr "次の通知"
 
+#: src/components/file-mention-panel.tsx
+msgid "Next page"
+msgstr "次のページ"
+
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "次のセッション"
@@ -4666,6 +4690,11 @@ msgstr "{computer} とのリンクは解除されました"
 msgid "No matching commands. Try another word."
 msgstr "一致するコマンドがありません。別の語句で検索してください"
 
+#: src/components/file-mention-panel.tsx
+msgid "No matching files"
+msgstr "一致するファイルはありません"
+
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "No matching sessions"
 msgstr "一致するセッションはありません"
@@ -5176,6 +5205,7 @@ msgstr "ポート {recent} を開く"
 msgid "Open quick actions"
 msgstr "クイックアクションを開く"
 
+#: src/components/agent-message-block.tsx
 #: src/components/agent-tool-card.tsx
 msgid "Open session"
 msgstr "セッションを開く"
@@ -5187,6 +5217,10 @@ msgstr "セッションツリーを開く"
 #: src/components/agent-composer.tsx
 msgid "Open simulator"
 msgstr "シミュレーターを開く"
+
+#: src/components/agent-message-block.tsx
+msgid "Open source session"
+msgstr "元のセッションを開く"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-host-row.tsx
@@ -5612,6 +5646,10 @@ msgstr "前のコンピュータ"
 msgid "Previous image"
 msgstr "前の画像"
 
+#: src/components/file-mention-panel.tsx
+msgid "Previous page"
+msgstr "前のページ"
+
 #: src/components/agent-title-pill.tsx
 msgid "Previous session"
 msgstr "前のセッション"
@@ -5903,6 +5941,10 @@ msgstr "録音に失敗しました"
 #: src/components/computer-map/screen.tsx
 msgid "Reduced motion: list view."
 msgstr "視差効果を減らす：リスト表示"
+
+#: src/components/agent-message-block.tsx
+msgid "Referenced files"
+msgstr "参照ファイル"
 
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -6521,6 +6563,7 @@ msgstr "操作とコマンドを検索"
 msgid "Search by name or tag"
 msgstr "名前やタグで検索"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 msgid "Search files"
 msgstr "ファイルを検索"
@@ -6546,6 +6589,7 @@ msgid "Search models or providers"
 msgstr "モデルやプロバイダーを検索"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "Search sessions"
 msgstr "セッションを検索"
@@ -6672,6 +6716,10 @@ msgstr "送信済み · まだ返答なし"
 msgid "Sent · waiting for {computer}"
 msgstr "送信済み · {computer} の応答待ち"
 
+#: src/components/agent-message-block.tsx
+msgid "Session handoff"
+msgstr "セッション引き継ぎ"
+
 #: src/components/agent-sessions-sheet.tsx
 msgid "Session name"
 msgstr "セッション名"
@@ -6691,6 +6739,7 @@ msgid "Session unavailable"
 msgstr "セッションを利用できません"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/session-map.tsx
