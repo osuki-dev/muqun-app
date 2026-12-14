@@ -48,6 +48,9 @@ export const MULTI_AGENT_CAPABILITY = 'multi_agent';
 /** The capability that says sessions may publish predicted next-step user prompts. */
 export const PROMPT_SUGGESTIONS_CAPABILITY = 'agent_prompt_suggestions_v1';
 
+/** The capability that says `POST /api/agent-sessions/{asid}/handoff` is available. */
+export const SESSION_HANDOFF_CAPABILITY = 'agent_session_handoff_v1';
+
 /** Whether a health answer's capability list says discovery is worth asking for. */
 export function hasMultiAgent(capabilities: readonly string[] | undefined | null): boolean {
   return Boolean(capabilities?.includes(MULTI_AGENT_CAPABILITY));

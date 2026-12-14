@@ -773,6 +773,7 @@ msgstr "เอเจนต์กำลังทำงาน"
 
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/new-task-action.tsx
 #: src/components/settings-server-capabilities.tsx
 #: src/components/settings-servers.tsx
@@ -1045,6 +1046,10 @@ msgstr "มอบหมายงานนี้ให้ผู้ช่วย"
 #: src/components/agent-assignment-bar.tsx
 msgid "Assigning a task is unavailable"
 msgstr "ยังไม่สามารถมอบหมายงานได้"
+
+#: src/components/agent-message-block.tsx
+msgid "Assistant"
+msgstr "ผู้ช่วย"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Assistant started"
@@ -1577,6 +1582,10 @@ msgstr "ล้างบริบทแล้วเริ่มใหม่"
 #: src/i18n/labels.ts
 msgid "Clear line"
 msgstr "ล้างบรรทัด"
+
+#: src/components/file-mention-panel.tsx
+msgid "Clear search"
+msgstr "ล้างการค้นหา"
 
 #: src/components/home-recent-sessions.tsx
 msgid "Clear session search"
@@ -2149,6 +2158,10 @@ msgstr "การควบคุม"
 #: src/components/home-reply-drawer.tsx
 msgid "Conversation"
 msgstr "บทสนทนา"
+
+#: src/components/agent-message-block.tsx
+msgid "Conversation context"
+msgstr "บริบทการสนทนา"
 
 #: src/components/agent-mode-sheet.tsx
 msgid "Conversational help and open-ended project questions."
@@ -3272,6 +3285,10 @@ msgstr "ดึงหน้าเว็บ"
 msgid "Fetched updates"
 msgstr "ดึงข้อมูลอัปเดตแล้ว"
 
+#: src/components/agent-message-block.tsx
+msgid "File changes"
+msgstr "ไฟล์ที่เปลี่ยนแปลง"
+
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
 msgid "File too large ({0} MB max)"
@@ -3285,18 +3302,11 @@ msgstr "ไฟล์ใหญ่เกินไป (สูงสุด {mb} MB)"
 msgid "File type not allowed"
 msgstr "ไม่อนุญาตไฟล์ประเภทนี้"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 #: src/components/settings-storage.tsx
 msgid "Files"
 msgstr "ไฟล์"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this project"
-msgstr "ไฟล์ในโปรเจกต์นี้"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this workspace"
-msgstr "ไฟล์ในพื้นที่ทำงานนี้"
 
 #: src/components/settings-storage.tsx
 msgid "Files in use and managed caches are kept."
@@ -3601,6 +3611,14 @@ msgstr "ตั้งค่า AGENTS.md แบบมีคำแนะนำ"
 #: src/app/settings-about.tsx
 msgid "Guides for pairing, the terminal, agents and themes"
 msgstr "คู่มือการจับคู่ เทอร์มินัล เอเจนต์ และธีม"
+
+#: src/components/agent-message-block.tsx
+msgid "Handoff context"
+msgstr "บริบทการส่งต่อ"
+
+#: src/components/agent-workbench.tsx
+msgid "Handoff failed"
+msgstr "ส่งต่อเซสชันไม่สำเร็จ"
 
 #: src/components/settings-alerts.tsx
 msgid "Haptic feedback"
@@ -4265,6 +4283,7 @@ msgstr "ทำเครื่องหมายว่าตรวจแล้ว
 msgid "Mascot"
 msgstr "มาสคอต"
 
+#. placeholder {0}: agent.name
 #. placeholder {0}: computer.name
 #. placeholder {0}: hit.path
 #: src/components/file-mention-panel.tsx
@@ -4335,6 +4354,7 @@ msgstr "โมเดล (ไม่บังคับ)"
 msgid "Modes of {agentName}"
 msgstr "โหมดของ {agentName}"
 
+#: src/components/agent-message-block.tsx
 #: src/components/asset-viewer.tsx
 msgid "Modified"
 msgstr "แก้ไขแล้ว"
@@ -4576,6 +4596,10 @@ msgstr "รูปภาพถัดไป"
 msgid "Next notification"
 msgstr "การแจ้งเตือนถัดไป"
 
+#: src/components/file-mention-panel.tsx
+msgid "Next page"
+msgstr "หน้าถัดไป"
+
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "เซสชันถัดไป"
@@ -4666,6 +4690,11 @@ msgstr "ไม่ได้เชื่อมโยงกับ {computer} แล
 msgid "No matching commands. Try another word."
 msgstr "ไม่มีคำสั่งที่ตรงกัน ลองใช้คำอื่น"
 
+#: src/components/file-mention-panel.tsx
+msgid "No matching files"
+msgstr "ไม่พบไฟล์ที่ตรงกัน"
+
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "No matching sessions"
 msgstr "ไม่มีเซสชันที่ตรงกัน"
@@ -5176,6 +5205,7 @@ msgstr "เปิดพอร์ต {recent}"
 msgid "Open quick actions"
 msgstr "เปิดการทำงานด่วน"
 
+#: src/components/agent-message-block.tsx
 #: src/components/agent-tool-card.tsx
 msgid "Open session"
 msgstr "เปิดเซสชัน"
@@ -5187,6 +5217,10 @@ msgstr "เปิดแผนผังเซสชัน"
 #: src/components/agent-composer.tsx
 msgid "Open simulator"
 msgstr "เปิดโปรแกรมจำลอง"
+
+#: src/components/agent-message-block.tsx
+msgid "Open source session"
+msgstr "เปิดเซสชันต้นทาง"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-host-row.tsx
@@ -5612,6 +5646,10 @@ msgstr "คอมพิวเตอร์ก่อนหน้า"
 msgid "Previous image"
 msgstr "รูปภาพก่อนหน้า"
 
+#: src/components/file-mention-panel.tsx
+msgid "Previous page"
+msgstr "หน้าก่อนหน้า"
+
 #: src/components/agent-title-pill.tsx
 msgid "Previous session"
 msgstr "เซสชันก่อนหน้า"
@@ -5903,6 +5941,10 @@ msgstr "บันทึกเสียงไม่สำเร็จ"
 #: src/components/computer-map/screen.tsx
 msgid "Reduced motion: list view."
 msgstr "ลดการเคลื่อนไหว: มุมมองรายการ"
+
+#: src/components/agent-message-block.tsx
+msgid "Referenced files"
+msgstr "ไฟล์อ้างอิง"
 
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -6521,6 +6563,7 @@ msgstr "ค้นหาการทำงานและคำสั่ง"
 msgid "Search by name or tag"
 msgstr "ค้นหาตามชื่อหรือแท็ก"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 msgid "Search files"
 msgstr "ค้นหาไฟล์"
@@ -6546,6 +6589,7 @@ msgid "Search models or providers"
 msgstr "ค้นหาโมเดลหรือผู้ให้บริการ"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "Search sessions"
 msgstr "ค้นหาเซสชัน"
@@ -6672,6 +6716,10 @@ msgstr "ส่งแล้ว · ยังไม่มีการตอบก�
 msgid "Sent · waiting for {computer}"
 msgstr "ส่งแล้ว · รอ {computer}"
 
+#: src/components/agent-message-block.tsx
+msgid "Session handoff"
+msgstr "ส่งต่อเซสชัน"
+
 #: src/components/agent-sessions-sheet.tsx
 msgid "Session name"
 msgstr "ชื่อเซสชัน"
@@ -6691,6 +6739,7 @@ msgid "Session unavailable"
 msgstr "เซสชันไม่พร้อมใช้งาน"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/session-map.tsx

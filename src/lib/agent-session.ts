@@ -890,6 +890,60 @@ export async function sendAgentPrompt(
   await writeJson(sessionRoute(asid, '/prompt', sessionId, true), 'Failed to send prompt', body);
 }
 
+export interface AgentHandoffReceipt {
+  created: boolean;
+  source_asid: string;
+  target_asid: string;
+  target_agent_id: string;
+  target_session?: AgentSessionInfo;
+}
+
+export async function handoffAgentSession(
+  sessionId: string | undefined,
+  sourceAsid: string,
+  params: {
+    text: string;
+    targetAsid?: string;
+    targetAgentId?: string;
+    directory?: string;
+    attachments?: string[];
+    computerIds?: string[];
+    clientRef?: string;
+    delivery?: AgentDelivery;
+  }
+): Promise<AgentHandoffReceipt> {
+  const body: Record<string, unknown> = { text: params.text };
+  if (params.targetAsid) body.target_asid = params.targetAsid;
+  if (params.targetAgentId) body.target_agent_id = params.targetAgentId;
+  if (params.directory) body.directory = params.directory;
+  if (params.clientRef !== undefined) body.client_ref = params.clientRef;
+  if (params.attachments && params.attachments.length > 0) body.attachments = params.attachments;
+  if (params.computerIds?.length) body.computer_ids = params.computerIds;
+  if (params.delivery) body.delivery = params.delivery;
+  const raw = asRecord(
+    await writeJson(
+      sessionRoute(sourceAsid, '/handoff', sessionId, true),
+      'Failed to hand off session',
+      body
+    )
+  );
+  const data = asRecord(raw?.data) ?? raw ?? {};
+  const parsedTarget = data.target_session ? parseAgentSessionInfo(data.target_session) : null;
+  return {
+    created: data.created === true,
+    source_asid: typeof data.source_asid === 'string' ? data.source_asid : sourceAsid,
+    target_asid:
+      typeof data.target_asid === 'string' ? data.target_asid : (parsedTarget?.asid ?? ''),
+    target_agent_id:
+      typeof data.target_agent_id === 'string'
+        ? data.target_agent_id
+        : (parsedTarget?.agent_id ?? params.targetAgentId ?? ''),
+    ...(parsedTarget ? { target_session: parsedTarget } : {}),
+  };
+}
+
+export { parseSessionHandoffLink } from './composer-mentions';
+
 /** A slash command from the catalog's `commands`. */
 export async function sendAgentCommand(
   asid: string,
@@ -1299,12 +1353,16 @@ export async function listAgentFiles(
   sessionId?: string,
   asid?: string,
   query?: string,
-  limit = 20
+  limit = 20,
+  offset = 0
 ): Promise<FileMentionHit[]> {
-  if (usesOfflineDemo() && asid === DEMO_COMPACTION_ASID)
-    return demoAgentComposerFiles(query, limit);
+  if (usesOfflineDemo() && asid === DEMO_COMPACTION_ASID) {
+    const all = demoAgentComposerFiles(query, offset + limit);
+    return all.slice(offset, offset + limit);
+  }
   const params = new URLSearchParams();
   if (query) params.set('query', query);
+  if (offset > 0) params.set('offset', String(offset));
   params.set('limit', String(limit));
   const q = `?${params.toString()}`;
   const path = asid

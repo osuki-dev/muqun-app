@@ -773,6 +773,7 @@ msgstr "Tác tử đang chạy"
 
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/new-task-action.tsx
 #: src/components/settings-server-capabilities.tsx
 #: src/components/settings-servers.tsx
@@ -1045,6 +1046,10 @@ msgstr "Giao việc này cho một trợ lý"
 #: src/components/agent-assignment-bar.tsx
 msgid "Assigning a task is unavailable"
 msgstr "Không thể giao việc"
+
+#: src/components/agent-message-block.tsx
+msgid "Assistant"
+msgstr "Trợ lý"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Assistant started"
@@ -1577,6 +1582,10 @@ msgstr "Xoá ngữ cảnh và bắt đầu lại"
 #: src/i18n/labels.ts
 msgid "Clear line"
 msgstr "Xóa dòng"
+
+#: src/components/file-mention-panel.tsx
+msgid "Clear search"
+msgstr "Xóa tìm kiếm"
 
 #: src/components/home-recent-sessions.tsx
 msgid "Clear session search"
@@ -2149,6 +2158,10 @@ msgstr "Điều khiển"
 #: src/components/home-reply-drawer.tsx
 msgid "Conversation"
 msgstr "Cuộc trò chuyện"
+
+#: src/components/agent-message-block.tsx
+msgid "Conversation context"
+msgstr "Ngữ cảnh hội thoại"
 
 #: src/components/agent-mode-sheet.tsx
 msgid "Conversational help and open-ended project questions."
@@ -3272,6 +3285,10 @@ msgstr "Tải một trang web"
 msgid "Fetched updates"
 msgstr "Đã tải cập nhật từ remote"
 
+#: src/components/agent-message-block.tsx
+msgid "File changes"
+msgstr "Tệp thay đổi"
+
 #. placeholder {0}: uploadLimitMb(error.limitBytes)
 #: src/lib/attachments.ts
 msgid "File too large ({0} MB max)"
@@ -3285,18 +3302,11 @@ msgstr "Tệp quá lớn (tối đa {mb} MB)"
 msgid "File type not allowed"
 msgstr "Loại tệp không được phép"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 #: src/components/settings-storage.tsx
 msgid "Files"
 msgstr "Tệp"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this project"
-msgstr "Tệp trong dự án này"
-
-#: src/components/file-mention-panel.tsx
-msgid "Files in this workspace"
-msgstr "Tệp trong không gian làm việc này"
 
 #: src/components/settings-storage.tsx
 msgid "Files in use and managed caches are kept."
@@ -3601,6 +3611,14 @@ msgstr "Thiết lập AGENTS.md có hướng dẫn"
 #: src/app/settings-about.tsx
 msgid "Guides for pairing, the terminal, agents and themes"
 msgstr "Hướng dẫn về ghép nối, terminal, tác nhân và giao diện"
+
+#: src/components/agent-message-block.tsx
+msgid "Handoff context"
+msgstr "Ngữ cảnh bàn giao"
+
+#: src/components/agent-workbench.tsx
+msgid "Handoff failed"
+msgstr "Chuyển tiếp phiên thất bại"
 
 #: src/components/settings-alerts.tsx
 msgid "Haptic feedback"
@@ -4265,6 +4283,7 @@ msgstr "Đánh dấu đã xem"
 msgid "Mascot"
 msgstr "Linh vật"
 
+#. placeholder {0}: agent.name
 #. placeholder {0}: computer.name
 #. placeholder {0}: hit.path
 #: src/components/file-mention-panel.tsx
@@ -4335,6 +4354,7 @@ msgstr "Mô hình (không bắt buộc)"
 msgid "Modes of {agentName}"
 msgstr "Chế độ của {agentName}"
 
+#: src/components/agent-message-block.tsx
 #: src/components/asset-viewer.tsx
 msgid "Modified"
 msgstr "Đã sửa đổi"
@@ -4576,6 +4596,10 @@ msgstr "Ảnh tiếp theo"
 msgid "Next notification"
 msgstr "Thông báo tiếp theo"
 
+#: src/components/file-mention-panel.tsx
+msgid "Next page"
+msgstr "Trang tiếp"
+
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "Phiên tiếp theo"
@@ -4666,6 +4690,11 @@ msgstr "Không còn liên kết với {computer}"
 msgid "No matching commands. Try another word."
 msgstr "Không tìm thấy lệnh phù hợp. Thử từ khác"
 
+#: src/components/file-mention-panel.tsx
+msgid "No matching files"
+msgstr "Không có tệp phù hợp"
+
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "No matching sessions"
 msgstr "Không có phiên phù hợp"
@@ -5176,6 +5205,7 @@ msgstr "Mở cổng {recent}"
 msgid "Open quick actions"
 msgstr "Mở thao tác nhanh"
 
+#: src/components/agent-message-block.tsx
 #: src/components/agent-tool-card.tsx
 msgid "Open session"
 msgstr "Mở phiên"
@@ -5187,6 +5217,10 @@ msgstr "Mở cây phiên"
 #: src/components/agent-composer.tsx
 msgid "Open simulator"
 msgstr "Mở trình mô phỏng"
+
+#: src/components/agent-message-block.tsx
+msgid "Open source session"
+msgstr "Mở phiên nguồn"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-host-row.tsx
@@ -5612,6 +5646,10 @@ msgstr "Máy tính trước"
 msgid "Previous image"
 msgstr "Ảnh trước"
 
+#: src/components/file-mention-panel.tsx
+msgid "Previous page"
+msgstr "Trang trước"
+
 #: src/components/agent-title-pill.tsx
 msgid "Previous session"
 msgstr "Phiên trước"
@@ -5903,6 +5941,10 @@ msgstr "Ghi âm thất bại"
 #: src/components/computer-map/screen.tsx
 msgid "Reduced motion: list view."
 msgstr "Giảm chuyển động: chế độ danh sách"
+
+#: src/components/agent-message-block.tsx
+msgid "Referenced files"
+msgstr "Tệp tham chiếu"
 
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -6521,6 +6563,7 @@ msgstr "Tìm thao tác và lệnh"
 msgid "Search by name or tag"
 msgstr "Tìm kiếm theo tên hoặc thẻ"
 
+#: src/components/file-mention-panel.tsx
 #: src/components/session-artifacts.tsx
 msgid "Search files"
 msgstr "Tìm tệp"
@@ -6546,6 +6589,7 @@ msgid "Search models or providers"
 msgstr "Tìm mô hình hoặc nhà cung cấp"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-recent-sessions.tsx
 msgid "Search sessions"
 msgstr "Tìm kiếm phiên"
@@ -6672,6 +6716,10 @@ msgstr "Đã gửi · chưa có phản hồi"
 msgid "Sent · waiting for {computer}"
 msgstr "Đã gửi · đang chờ {computer}"
 
+#: src/components/agent-message-block.tsx
+msgid "Session handoff"
+msgstr "Chuyển tiếp phiên"
+
 #: src/components/agent-sessions-sheet.tsx
 msgid "Session name"
 msgstr "Tên phiên"
@@ -6691,6 +6739,7 @@ msgid "Session unavailable"
 msgstr "Phiên không khả dụng"
 
 #: src/components/agent-sessions-sheet.tsx
+#: src/components/file-mention-panel.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-stage/home-stage-layout.tsx
 #: src/components/session-map.tsx

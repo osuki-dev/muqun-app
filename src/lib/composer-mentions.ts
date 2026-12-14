@@ -5,7 +5,7 @@
  * deleted and what is sent all agree with what the reader sees.
  */
 
-export type MentionKind = 'computer' | 'file';
+export type MentionKind = 'agent' | 'session' | 'computer' | 'file';
 
 /** Text the draft may hold as one mention: `@name` for a computer, the inserted path for a file. */
 export interface MentionToken {
@@ -148,4 +148,457 @@ export function mentionedComputers(text: string, names: readonly string[]): stri
     names.map((name) => ({ text: `@${name}`, kind: 'computer' as const }))
   );
   return [...new Set(ranges.map((range) => text.slice(range.start + 1, range.end)))];
+}
+
+export interface MentionAgent {
+  id: string;
+  name: string;
+  current?: boolean;
+  remainingPercent?: number | null;
+  creditsLabel?: string | null;
+}
+
+export interface MentionQuotaWindowLike {
+  unit: string;
+  remaining: number | null;
+  used: number | null;
+}
+
+export interface MentionQuotaBucketLike {
+  windows: readonly MentionQuotaWindowLike[];
+  individual_limit?: {
+    remaining_percent: number | null;
+  } | null;
+  credits?: {
+    unlimited: boolean | null;
+    balance?: string | null;
+    currency?: string;
+  } | null;
+}
+
+export interface MentionAccountLimitsLike {
+  status: 'available' | 'unavailable';
+  ordinary_usage_allowed: boolean | null;
+  limits: readonly MentionQuotaBucketLike[];
+}
+
+export function summarizeMentionAgentQuota(limits: MentionAccountLimitsLike | null | undefined): {
+  usable: boolean;
+  remainingPercent: number | null;
+  creditsLabel: string | null;
+} {
+  if (!limits) {
+    return { usable: true, remainingPercent: null, creditsLabel: null };
+  }
+  if (limits.status !== 'available') {
+    return { usable: false, remainingPercent: null, creditsLabel: null };
+  }
+  if (limits.ordinary_usage_allowed === false) {
+    return { usable: false, remainingPercent: 0, creditsLabel: null };
+  }
+  let minPct: number | null = null;
+  const observe = (pct: number) => {
+    if (!Number.isFinite(pct)) return;
+    const clamped = Math.max(0, Math.min(100, pct));
+    minPct = minPct === null ? clamped : Math.min(minPct, clamped);
+  };
+  let creditsLabel: string | null = null;
+  for (const bucket of limits.limits) {
+    if (bucket.individual_limit?.remaining_percent != null) {
+      observe(bucket.individual_limit.remaining_percent);
+    }
+    for (const win of bucket.windows) {
+      if (win.unit.toLowerCase() === 'percent') {
+        if (win.remaining != null) {
+          observe(win.remaining);
+        } else if (win.used != null) {
+          observe(100 - win.used);
+        }
+      }
+    }
+    if (!creditsLabel && bucket.credits) {
+      if (bucket.credits.unlimited === true) {
+        creditsLabel = '∞';
+      } else if (bucket.credits.balance) {
+        const cur = (bucket.credits.currency ?? '').toUpperCase();
+        creditsLabel =
+          cur === 'CNY'
+            ? `¥${bucket.credits.balance}`
+            : cur === 'USD'
+              ? `$${bucket.credits.balance}`
+              : cur
+                ? `${bucket.credits.balance} ${cur}`
+                : bucket.credits.balance;
+      }
+    }
+  }
+  if (minPct !== null && minPct <= 0) {
+    return { usable: false, remainingPercent: 0, creditsLabel };
+  }
+  return {
+    usable: true,
+    remainingPercent: minPct !== null ? Math.round(minPct) : null,
+    creditsLabel,
+  };
+}
+
+export interface MentionSession {
+  asid: string;
+  /** Whitespace-free token inserted after `@` (e.g. `Fix-auth-flow`). */
+  token: string;
+  title: string;
+  agentId: string;
+  directory?: string;
+  sameDirectory?: boolean;
+  updatedMs?: number;
+}
+
+export function buildSessionMentionToken(
+  title: string | undefined,
+  asid: string,
+  taken: ReadonlySet<string>
+): string {
+  const normalized = (title ?? '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[@/\\]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 24);
+  const shortId = asid.replace(/[^A-Za-z0-9]/g, '').slice(0, 6) || 'ses';
+  const base = normalized && normalized !== asid ? normalized : `session-${shortId}`;
+  if (!taken.has(base.toLowerCase())) return base;
+  return `${base}-${shortId}`;
+}
+
+export function orderMentionAgents(agents: readonly MentionAgent[], query: string): MentionAgent[] {
+  const wanted = query.trim().toLowerCase();
+  return agents.filter((agent) => {
+    if (agent.current && !wanted) return false;
+    return (
+      !wanted ||
+      agent.id.toLowerCase().includes(wanted) ||
+      agent.name.toLowerCase().includes(wanted)
+    );
+  });
+}
+
+export function orderMentionSessions(
+  sessions: readonly MentionSession[],
+  query: string
+): MentionSession[] {
+  const wanted = query.trim().toLowerCase();
+  return [...sessions]
+    .filter((session) => {
+      if (!wanted) return true;
+      return (
+        session.title.toLowerCase().includes(wanted) ||
+        session.token.toLowerCase().includes(wanted) ||
+        session.agentId.toLowerCase().includes(wanted) ||
+        (session.directory?.toLowerCase().includes(wanted) ?? false) ||
+        session.asid.toLowerCase().startsWith(wanted)
+      );
+    })
+    .sort(
+      (a, b) =>
+        Number(Boolean(b.sameDirectory)) - Number(Boolean(a.sameDirectory)) ||
+        (b.updatedMs ?? 0) - (a.updatedMs ?? 0)
+    );
+}
+
+export type ResolvedComposerHandoff =
+  | { kind: 'agent'; agentId: string; text: string }
+  | { kind: 'session'; asid: string; text: string };
+
+const DEFAULT_HANDOFF_TEXT = 'Continue working from the previous session context.';
+
+function stripRangeClean(text: string, start: number, end: number): string {
+  const before = text.slice(0, start).trimEnd();
+  const after = text.slice(end).trimStart();
+  if (!before && !after) return '';
+  if (!before) return after;
+  if (!after) return before;
+  return `${before} ${after}`;
+}
+
+/**
+ * Inspect a submitted draft for an `@session` or `@agent` handoff mention.
+ */
+export function resolveComposerHandoff(
+  text: string,
+  agents: readonly MentionAgent[],
+  sessions: readonly MentionSession[]
+): ResolvedComposerHandoff | null {
+  if (!text.includes('@')) return null;
+  const sessionByToken = new Map<string, MentionSession>();
+  const tokens: MentionToken[] = [];
+  for (const session of sessions) {
+    const word = `@${session.token}`;
+    sessionByToken.set(word, session);
+    tokens.push({ text: word, kind: 'session' });
+  }
+  const agentByToken = new Map<string, MentionAgent>();
+  for (const agent of agents) {
+    if (agent.current) continue;
+    const word = `@${agent.id}`;
+    agentByToken.set(word, agent);
+    tokens.push({ text: word, kind: 'agent' });
+  }
+  const ranges = mentionRanges(text, tokens);
+  for (const range of ranges) {
+    const matched = text.slice(range.start, range.end);
+    if (range.kind === 'session') {
+      const target = sessionByToken.get(matched);
+      if (target) {
+        const cleaned = stripRangeClean(text, range.start, range.end);
+        return {
+          kind: 'session',
+          asid: target.asid,
+          text: cleaned || DEFAULT_HANDOFF_TEXT,
+        };
+      }
+    } else if (range.kind === 'agent') {
+      const target = agentByToken.get(matched);
+      if (target) {
+        const cleaned = stripRangeClean(text, range.start, range.end);
+        return {
+          kind: 'agent',
+          agentId: target.id,
+          text: cleaned || DEFAULT_HANDOFF_TEXT,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+const SESSION_HANDOFF_LINK_PREFIX = 'muqun-session://';
+
+export function parseSessionHandoffLink(
+  description: string | undefined,
+  text: string | undefined
+): { summary: string; targetAsid: string } | null {
+  if (!text) return null;
+  if (description !== 'Session handoff' && !text.includes(SESSION_HANDOFF_LINK_PREFIX)) {
+    return null;
+  }
+  const idx = text.indexOf(SESSION_HANDOFF_LINK_PREFIX);
+  if (idx < 0) return null;
+  const after = text.slice(idx + SESSION_HANDOFF_LINK_PREFIX.length);
+  const match = after.match(/^[^\s)]+/);
+  const targetAsid = match?.[0]?.trim() ?? '';
+  if (!targetAsid) return null;
+  const summary = text
+    .slice(0, idx)
+    .replace(/\[Open session\]\($/, '')
+    .replace(/\s*·\s*$/, '')
+    .trim();
+  return { summary, targetAsid };
+}
+
+export interface HandoffFileChange {
+  path: string;
+  additions?: number;
+  deletions?: number;
+}
+
+export interface HandoffTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface ParsedHandoffContext {
+  sourceTitle: string;
+  sourceAsid?: string;
+  sourceAgentId?: string;
+  workingDirectory?: string;
+  gitBranch?: string;
+  changedFiles: HandoffFileChange[];
+  referencedFiles: string[];
+  turns: HandoffTurn[];
+}
+
+export interface SplitHandoffMessage {
+  userText: string;
+  context: ParsedHandoffContext;
+}
+
+const HANDOFF_OPEN_TAG = '<handoff_context>';
+const HANDOFF_CLOSE_TAG = '</handoff_context>';
+
+function parseSourceSessionHeader(raw: string): {
+  title: string;
+  asid?: string;
+  agentId?: string;
+} {
+  let rest = raw.trim();
+  let agentId: string | undefined;
+  const agentAt = rest.lastIndexOf('(agent:');
+  if (agentAt >= 0) {
+    const after = rest.slice(agentAt + '(agent:'.length);
+    const close = after.indexOf(')');
+    if (close >= 0) {
+      const parsedAgent = after.slice(0, close).trim();
+      if (parsedAgent && parsedAgent !== 'unknown') agentId = parsedAgent;
+      rest = rest.slice(0, agentAt).trim();
+    }
+  }
+  const openBracket = rest.lastIndexOf('[');
+  if (openBracket >= 0) {
+    const closeRel = rest.slice(openBracket + 1).indexOf(']');
+    if (closeRel >= 0) {
+      const asid = rest.slice(openBracket + 1, openBracket + 1 + closeRel).trim();
+      const title = rest.slice(0, openBracket).trim();
+      if (asid) {
+        return {
+          title: title || asid,
+          asid,
+          ...(agentId ? { agentId } : {}),
+        };
+      }
+    }
+  }
+  const fallback = rest.trim();
+  return {
+    title: fallback,
+    ...(fallback && !fallback.includes(' ') ? { asid: fallback } : {}),
+    ...(agentId ? { agentId } : {}),
+  };
+}
+
+function parseChangedFileBullet(raw: string): HandoffFileChange | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.endsWith('(modified)')) {
+    const path = trimmed.slice(0, -'(modified)'.length).trim();
+    return path ? { path } : null;
+  }
+  const statMatch = /^(.*?)\s+\(\+(\d+)\s+-(\d+)\)$/.exec(trimmed);
+  if (statMatch) {
+    const path = statMatch[1]?.trim() ?? '';
+    if (path) {
+      return {
+        path,
+        additions: Number(statMatch[2]),
+        deletions: Number(statMatch[3]),
+      };
+    }
+  }
+  return { path: trimmed };
+}
+
+/**
+ * Split a delivered user prompt into the user's typed text and structured
+ * `<handoff_context>` metadata (source session, workspace/branch, file changes
+ * with `+add / -del` stats, referenced files, and recent conversation turns).
+ * Handles both multi-line bullet lists and legacy inline `Referenced files: a, b`.
+ */
+export function splitHandoffContext(text: string): SplitHandoffMessage | null {
+  const start = text.indexOf(HANDOFF_OPEN_TAG);
+  if (start < 0) return null;
+  const closeRel = text.slice(start).indexOf(HANDOFF_CLOSE_TAG);
+  if (closeRel < 0) return null;
+  const inner = text.slice(start + HANDOFF_OPEN_TAG.length, start + closeRel);
+  const before = text.slice(0, start).trim();
+  const after = text.slice(start + closeRel + HANDOFF_CLOSE_TAG.length).trim();
+  const userText = before && after ? `${before}\n\n${after}` : before || after;
+
+  const context: ParsedHandoffContext = {
+    sourceTitle: '',
+    changedFiles: [],
+    referencedFiles: [],
+    turns: [],
+  };
+  let section: 'header' | 'changed' | 'referenced' | 'conversation' = 'header';
+
+  for (const rawLine of inner.split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith('Source session:')) {
+      const parsed = parseSourceSessionHeader(trimmed.slice('Source session:'.length));
+      context.sourceTitle = parsed.title;
+      if (parsed.asid) context.sourceAsid = parsed.asid;
+      if (parsed.agentId) context.sourceAgentId = parsed.agentId;
+      section = 'header';
+      continue;
+    }
+    if (trimmed.startsWith('Working directory:')) {
+      const wd = trimmed.slice('Working directory:'.length).trim();
+      if (wd) context.workingDirectory = wd;
+      section = 'header';
+      continue;
+    }
+    if (trimmed.startsWith('Git branch:')) {
+      const branch = trimmed.slice('Git branch:'.length).trim();
+      if (branch) context.gitBranch = branch;
+      section = 'header';
+      continue;
+    }
+    if (trimmed.startsWith('Changed files:')) {
+      section = 'changed';
+      const inline = trimmed.slice('Changed files:'.length).trim();
+      if (inline) {
+        for (const item of inline.split(',')) {
+          const parsed = parseChangedFileBullet(item);
+          if (parsed) context.changedFiles.push(parsed);
+        }
+      }
+      continue;
+    }
+    if (trimmed.startsWith('Referenced files:')) {
+      section = 'referenced';
+      const inline = trimmed.slice('Referenced files:'.length).trim();
+      if (inline) {
+        for (const item of inline.split(',')) {
+          const p = item.trim();
+          if (p && !context.referencedFiles.includes(p)) context.referencedFiles.push(p);
+        }
+      }
+      continue;
+    }
+    if (trimmed === 'Recent conversation:') {
+      section = 'conversation';
+      continue;
+    }
+
+    if (section === 'changed' && trimmed.startsWith('- ')) {
+      const parsed = parseChangedFileBullet(trimmed.slice(2));
+      if (parsed) context.changedFiles.push(parsed);
+    } else if (section === 'referenced' && trimmed.startsWith('- ')) {
+      const p = trimmed.slice(2).trim();
+      if (p && !context.referencedFiles.includes(p)) context.referencedFiles.push(p);
+    } else if (section === 'conversation') {
+      if (trimmed.startsWith('- User:')) {
+        context.turns.push({ role: 'user', text: trimmed.slice('- User:'.length).trim() });
+      } else if (trimmed.startsWith('- Assistant:')) {
+        context.turns.push({
+          role: 'assistant',
+          text: trimmed.slice('- Assistant:'.length).trim(),
+        });
+      } else if (rawLine.startsWith('  ') && context.turns.length > 0) {
+        const last = context.turns[context.turns.length - 1]!;
+        last.text = last.text ? `${last.text}\n${trimmed}` : trimmed;
+      }
+    }
+  }
+
+  return { userText, context };
+}
+
+export function shortenHandoffPath(
+  path: string,
+  workingDirectory?: string
+): { basename: string; dir?: string } {
+  let rel = path.trim();
+  const wd = workingDirectory?.trim().replace(/[/\\]+$/, '');
+  if (wd && rel.startsWith(wd)) {
+    rel = rel.slice(wd.length).replace(/^[/\\]+/, '');
+  }
+  if (rel.startsWith('.git/fizzyx/worktrees/')) {
+    rel = rel.slice('.git/fizzyx/worktrees/'.length);
+  }
+  const parts = rel.split(/[/\\]/).filter(Boolean);
+  const basename = parts[parts.length - 1] ?? rel;
+  const dir = parts.length > 1 ? parts.slice(0, -1).join('/') : undefined;
+  return { basename, ...(dir ? { dir } : {}) };
 }

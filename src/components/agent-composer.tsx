@@ -76,7 +76,7 @@ import { GlassChrome } from '@/components/glass-chrome';
 import { TextSegment, useSegmentHitSlop, useSegmentRowLead } from '@/components/text-segment';
 import type { DockAutoHide } from '@/hooks/use-dock-auto-hide';
 import { EdgeFade } from '@/components/edge-fade';
-import { FileMentionPanel } from '@/components/file-mention-panel';
+import { FileMentionPanel, MENTION_PAGE_SIZE } from '@/components/file-mention-panel';
 import { ComposerPopup } from '@/components/composer-popup';
 import { useComposerPopup } from '@/hooks/use-composer-popup';
 import { useBackToClose } from '@/hooks/use-back-to-close';
@@ -88,15 +88,18 @@ import { slashCommandTrigger, type PaneSlashCommand } from '@/lib/pane-composer'
 import {
   findFileMentionTrigger,
   insertFileMention,
-  FILE_MENTION_LIMIT,
   type FileMentionHit,
   type FileMentionTrigger,
 } from '@/lib/file-mentions';
 import {
   deleteMentionAtomically,
   mentionRanges,
+  orderMentionAgents,
   orderMentionComputers,
+  orderMentionSessions,
+  type MentionAgent,
   type MentionComputer,
+  type MentionSession,
   type MentionToken,
 } from '@/lib/composer-mentions';
 import { MentionSpans } from '@/components/mention-spans';
@@ -496,6 +499,8 @@ export interface AgentComposerProps {
    * (`orderMentionComputers` ranks them). Absent or empty: no Computers group.
    */
   mentionComputers?: readonly MentionComputer[];
+  mentionAgents?: readonly MentionAgent[];
+  mentionSessions?: readonly MentionSession[];
   skills?: SkillInfo[];
   sessionId?: string;
   activeAsid?: string;
@@ -770,6 +775,8 @@ export const AgentComposer = memo(function AgentComposer({
   parentSession,
   availableAgents: availableAgentsProp,
   mentionComputers,
+  mentionAgents,
+  mentionSessions,
   skills = [],
   sessionId,
   activeAsid,
@@ -985,6 +992,12 @@ export const AgentComposer = memo(function AgentComposer({
   const inputRef = useRef<TextInputInstance>(null);
   const [caret, setCaret] = useState<number | undefined>(undefined);
   const [mentionHits, setMentionHits] = useState<FileMentionHit[]>([]);
+  const [fileMentionFilter, setFileMentionFilter] = useState<{
+    scopeKey: string;
+    triggerStart: number;
+    search: string;
+    page: number;
+  }>({ scopeKey: '', triggerStart: -1, search: '', page: 0 });
 
   const chromeText = theme.colors.text;
   const chromeGlass = withAlpha(theme.colors.text, appChrome.opacity.chromeControl);
@@ -1179,16 +1192,29 @@ export const AgentComposer = memo(function AgentComposer({
     [effectiveCaret, text]
   );
   const mentionQuery = mentionTrigger?.query ?? null;
+  const mentionScopeKey = `${sessionId ?? ''}:${activeAsid ?? ''}`;
+  const activeFileFilter =
+    mentionTrigger !== null &&
+    fileMentionFilter.scopeKey === mentionScopeKey &&
+    fileMentionFilter.triggerStart === mentionTrigger.start
+      ? fileMentionFilter
+      : null;
+  const mentionFileSearch = activeFileFilter?.search ?? '';
+  const mentionFilePage = activeFileFilter?.page ?? 0;
+  const effectiveFileQuery =
+    mentionQuery === null ? null : mentionFileSearch.trim() || mentionQuery;
 
   useEffect(() => {
-    if (mentionQuery === null || !canMentionFiles) {
+    if (effectiveFileQuery === null || !canMentionFiles) {
       setMentionHits([]);
       return;
     }
+    const offset = mentionFilePage * MENTION_PAGE_SIZE;
+    const limit = MENTION_PAGE_SIZE + 1;
     let active = true;
     (searchFiles
-      ? searchFiles(mentionQuery)
-      : listAgentFiles(sessionId, activeAsid, mentionQuery, FILE_MENTION_LIMIT)
+      ? searchFiles(effectiveFileQuery).then((all) => all.slice(offset, offset + limit))
+      : listAgentFiles(sessionId, activeAsid, effectiveFileQuery, limit, offset)
     )
       .then((hits) => {
         if (active) setMentionHits(hits);
@@ -1199,7 +1225,7 @@ export const AgentComposer = memo(function AgentComposer({
     return () => {
       active = false;
     };
-  }, [mentionQuery, sessionId, activeAsid, canMentionFiles, searchFiles]);
+  }, [effectiveFileQuery, mentionFilePage, sessionId, activeAsid, canMentionFiles, searchFiles]);
   // Another session or pane searches another workspace: its file hits never
   // stay on screen while this one's are read.
   useEffect(() => {
@@ -1212,16 +1238,28 @@ export const AgentComposer = memo(function AgentComposer({
   useEffect(() => {
     if (!text) setFileTokens((current) => (current.length ? [] : current));
   }, [text]);
-  const mentionTokens = useMemo<MentionToken[]>(
-    () => [
+  const mentionTokens = useMemo<MentionToken[]>(() => {
+    const computerSet = new Set(
+      (mentionComputers ?? []).map((computer) => `@${computer.name.toLowerCase()}`)
+    );
+    return [
       ...(mentionComputers ?? []).map((computer) => ({
         text: `@${computer.name}`,
         kind: 'computer' as const,
       })),
+      ...(mentionAgents ?? [])
+        .filter((agent) => !computerSet.has(`@${agent.id.toLowerCase()}`))
+        .map((agent) => ({
+          text: `@${agent.id}`,
+          kind: 'agent' as const,
+        })),
+      ...(mentionSessions ?? []).map((session) => ({
+        text: `@${session.token}`,
+        kind: 'session' as const,
+      })),
       ...fileTokens.map((path) => ({ text: path, kind: 'file' as const })),
-    ],
-    [mentionComputers, fileTokens]
-  );
+    ];
+  }, [mentionComputers, mentionAgents, mentionSessions, fileTokens]);
   const ranges = useMemo(() => mentionRanges(text, mentionTokens), [text, mentionTokens]);
   // The caret after a pick or an atomic delete, held for exactly the render
   // that shows it (the `useComposerPopup` rule: a permanently controlled
@@ -1295,6 +1333,20 @@ export const AgentComposer = memo(function AgentComposer({
         : [],
     [mentionComputers, mentionTrigger]
   );
+  const offeredAgents = useMemo(
+    () =>
+      mentionTrigger && mentionAgents?.length
+        ? orderMentionAgents(mentionAgents, mentionTrigger.query)
+        : [],
+    [mentionAgents, mentionTrigger]
+  );
+  const offeredSessions = useMemo(
+    () =>
+      mentionTrigger && mentionSessions?.length
+        ? orderMentionSessions(mentionSessions, mentionTrigger.query)
+        : [],
+    [mentionSessions, mentionTrigger]
+  );
 
   const chooseMention = useCallback(
     (hit: FileMentionHit) => {
@@ -1311,6 +1363,20 @@ export const AgentComposer = memo(function AgentComposer({
   const chooseComputer = (computer: MentionComputer) => {
     if (!mentionTrigger || !computer.reachable) return;
     const next = insertFileMention(text, mentionTrigger, `@${computer.name}`);
+    setText(next.text);
+    setCaret(next.caret);
+    setHeldCaret({ draft: next.text, caret: next.caret });
+  };
+  const chooseAgent = (agent: MentionAgent) => {
+    if (!mentionTrigger) return;
+    const next = insertFileMention(text, mentionTrigger, `@${agent.id}`);
+    setText(next.text);
+    setCaret(next.caret);
+    setHeldCaret({ draft: next.text, caret: next.caret });
+  };
+  const chooseSession = (session: MentionSession) => {
+    if (!mentionTrigger) return;
+    const next = insertFileMention(text, mentionTrigger, `@${session.token}`);
     setText(next.text);
     setCaret(next.caret);
     setHeldCaret({ draft: next.text, caret: next.caret });
@@ -2062,10 +2128,44 @@ export const AgentComposer = memo(function AgentComposer({
 
         {/* File mention (@) floating list */}
         {mentionTrigger &&
-        (offeredComputers.length > 0 || (canMentionFiles && mentionHits.length > 0)) ? (
-          <View style={styles.composerFloatingContent}>
+        (offeredAgents.length > 0 ||
+          offeredSessions.length > 0 ||
+          offeredComputers.length > 0 ||
+          (canMentionFiles &&
+            (mentionHits.length > 0 ||
+              mentionFileSearch.trim().length > 0 ||
+              mentionFilePage > 0))) ? (
+          <View
+            style={[
+              styles.composerFloatingContent,
+              (bar || flushField) && { paddingHorizontal: 0 },
+            ]}>
             <FileMentionPanel
-              hits={canMentionFiles ? mentionHits : []}
+              hits={canMentionFiles ? mentionHits.slice(0, MENTION_PAGE_SIZE) : []}
+              hasMoreFiles={canMentionFiles && mentionHits.length > MENTION_PAGE_SIZE}
+              canSearchFiles={canMentionFiles}
+              fileSearchQuery={mentionFileSearch}
+              onChangeFileSearchQuery={(nextQuery) => {
+                setFileMentionFilter({
+                  scopeKey: mentionScopeKey,
+                  triggerStart: mentionTrigger.start,
+                  search: nextQuery,
+                  page: 0,
+                });
+              }}
+              filePage={mentionFilePage}
+              onChangeFilePage={(nextPage) => {
+                setFileMentionFilter({
+                  scopeKey: mentionScopeKey,
+                  triggerStart: mentionTrigger.start,
+                  search: mentionFileSearch,
+                  page: Math.max(0, nextPage),
+                });
+              }}
+              agents={offeredAgents}
+              onSelectAgent={chooseAgent}
+              sessions={offeredSessions}
+              onSelectSession={chooseSession}
               computers={offeredComputers}
               onSelectComputer={chooseComputer}
               query={mentionTrigger.query}
