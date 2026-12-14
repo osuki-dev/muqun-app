@@ -432,6 +432,8 @@ export type HomeThreadLive = {
   interaction?: AgentSessionRuntime['interaction'];
   title?: string;
   titleUpdatedMs?: number;
+  /** Predicted next-step user prompt (`agent_prompt_suggestions_v1`), when offered. */
+  promptSuggestion?: string;
   /** The session reported itself deleted. */
   deleted?: boolean;
   permissions: readonly PermissionRequest[];
@@ -487,6 +489,7 @@ export function homeThreadLiveFromSnapshot(snapshot: AgentSessionSnapshot): Home
           title: info.title,
           titleUpdatedMs: info.updated_ms,
           configuration: sessionConfiguration(info),
+          ...(info.prompt_suggestion ? { promptSuggestion: info.prompt_suggestion } : {}),
         }
       : {}),
     ...(info?.runtime ? { interaction: info.runtime.interaction } : {}),
@@ -521,7 +524,7 @@ export function applyHomeThreadEvent(
   switch (event.type) {
     case 'agent.session.updated': {
       const { info } = event;
-      return {
+      const next: HomeThreadLive = {
         ...live,
         status: info.status,
         configuration: sessionConfiguration(info),
@@ -530,6 +533,12 @@ export function applyHomeThreadEvent(
         ...(info.runtime ? { interaction: info.runtime.interaction } : {}),
         ...(info.deleted ? { deleted: true } : {}),
       };
+      if (info.prompt_suggestion) {
+        next.promptSuggestion = info.prompt_suggestion;
+      } else {
+        delete next.promptSuggestion;
+      }
+      return next;
     }
     case 'agent.status.changed':
       return { ...live, status: event.status };

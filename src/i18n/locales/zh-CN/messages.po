@@ -640,6 +640,10 @@ msgstr "已创建终端。请打开查看启动情况；再次启动可能产生
 msgid "About"
 msgstr "关于"
 
+#: src/components/agent-composer.tsx
+msgid "Accept suggestion"
+msgstr "采纳建议"
+
 #: src/components/settings-fleet-peers.tsx
 #: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"

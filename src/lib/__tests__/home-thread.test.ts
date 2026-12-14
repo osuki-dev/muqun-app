@@ -80,6 +80,21 @@ test('reply configuration follows snapshots and session updates, including clear
   expect(updated.configuration?.model).toBeNull();
   expect(updated.configuration?.mode).toBeUndefined();
   expect(updated.configuration?.directory).toBe('/workspace/other');
+  const suggested = applyHomeThreadEvent(updated, {
+    type: 'agent.session.updated',
+    asid: SESSION.asid,
+    seq: 3,
+    info: { ...info, prompt_suggestion: 'Verify tests pass', updated_ms: 3 },
+  });
+  expect(suggested.promptSuggestion).toBe('Verify tests pass');
+  const clearedSuggestion = applyHomeThreadEvent(suggested, {
+    type: 'agent.session.updated',
+    asid: SESSION.asid,
+    seq: 4,
+    info: { ...info, updated_ms: 4 },
+  });
+  expect(clearedSuggestion.promptSuggestion).toBeUndefined();
+  expect('promptSuggestion' in clearedSuggestion).toBe(false);
   expect(
     homeThreadLiveFromSnapshot({
       info: null,
@@ -87,7 +102,7 @@ test('reply configuration follows snapshots and session updates, including clear
       permissions: [],
       forms: [],
       inbox: [],
-      seq: 3,
+      seq: 5,
     }).configuration
   ).toBeUndefined();
 });

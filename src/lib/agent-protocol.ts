@@ -303,6 +303,8 @@ export interface AgentSessionInfo {
   fork?: AgentSessionFork;
   time_idle?: number;
   time_viewed?: number;
+  /** Predicted next-step user prompt (`agent_prompt_suggestions_v1`), cleared on send. */
+  prompt_suggestion?: string;
   deleted?: boolean;
   updated_ms: number;
 }
@@ -380,9 +382,27 @@ export function parseAgentSessionInfo(value: unknown): AgentSessionInfo | null {
   if (timeIdle !== undefined) info.time_idle = timeIdle;
   const timeViewed = asFiniteNumber(rec.time_viewed);
   if (timeViewed !== undefined) info.time_viewed = timeViewed;
+  const promptSuggestion = pickString(rec, ['prompt_suggestion', 'promptSuggestion'])?.trim();
+  if (promptSuggestion) info.prompt_suggestion = promptSuggestion;
   if (rec.deleted === true) info.deleted = true;
 
   return info;
+}
+
+/**
+ * Fold an authoritative `AgentSessionInfo` (`agent.session.updated` or snapshot)
+ * into a retained session record, clearing `prompt_suggestion` when omitted on
+ * the wire while preserving `revert` (cleared only by `agent.revert.changed`).
+ */
+export function mergeAgentSessionUpdate(
+  previous: AgentSessionInfo,
+  incoming: AgentSessionInfo
+): AgentSessionInfo {
+  const merged: AgentSessionInfo = { ...previous, ...incoming };
+  if (incoming.prompt_suggestion === undefined && 'prompt_suggestion' in merged) {
+    delete merged.prompt_suggestion;
+  }
+  return merged;
 }
 
 export function parseAgentSessionList(value: unknown): AgentSessionInfo[] {
@@ -2369,6 +2389,8 @@ export interface AgentFeatures {
   timelineEarlier: boolean;
   /** Optional account quota inspection; requires explicit provider opt-in. */
   accountLimits: boolean;
+  /** Concise predicted next-step user prompts (`agent_prompt_suggestions_v1`). */
+  promptSuggestions: boolean;
   /** Every other key the gateway sent, untouched, for a reader that knows one. */
   extra: Record<string, unknown>;
 }
@@ -2391,6 +2413,7 @@ const AGENT_FEATURE_KEYS = [
   'attachments',
   'timelineEarlier',
   'accountLimits',
+  'promptSuggestions',
 ] as const;
 
 /**
@@ -2415,6 +2438,7 @@ export const LEGACY_AGENT_FEATURES: Readonly<AgentFeatures> = Object.freeze({
   attachments: true,
   timelineEarlier: false,
   accountLimits: false,
+  promptSuggestions: false,
   extra: Object.freeze({}) as Record<string, unknown>,
 });
 
@@ -2476,6 +2500,7 @@ export function parseAgentFeatures(value: unknown): AgentFeatures {
     attachments: flag('attachments'),
     timelineEarlier: flag('timelineEarlier'),
     accountLimits: flag('accountLimits'),
+    promptSuggestions: flag('promptSuggestions'),
     extra,
   };
 }

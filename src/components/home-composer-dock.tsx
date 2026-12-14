@@ -487,6 +487,9 @@ export function HomeComposerDock({
   const threadConfiguration = useHomeThreadLive((state) =>
     threadKey && state.key === threadKey ? state.live.configuration : undefined
   );
+  const threadPromptSuggestion = useHomeThreadLive((state) =>
+    threadKey && state.key === threadKey ? state.live.promptSuggestion : undefined
+  );
   const threadAgentId = thread?.kind === 'session' ? thread.agentId : undefined;
   const threadFeatures = useAgentFeatures(targetId, threadAgentId ?? null);
   // What the field offers on `/`, `$` and `@` follows the conversation the
@@ -2378,6 +2381,7 @@ export function HomeComposerDock({
             : undefined
       }
       placeholder={replyContext ? '' : t`New conversation with ${agentLabel}`}
+      promptSuggestion={threadSession ? threadPromptSuggestion : undefined}
       inputAccessibilityLabel={replyContext}
       fieldHeader={
         replyContext ? (

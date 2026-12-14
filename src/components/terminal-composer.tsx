@@ -6,7 +6,7 @@ import { useSurfaceBackground } from '@/hooks/use-surface-background';
 import { Spinner, useThemeTokens, type TextFieldProps } from '@osuki-dev/ui';
 import { ComposerTextInput } from '@/components/composer-text-input';
 import { PressableScale } from '@/components/pressable-scale';
-import { MicrophoneIcon, MessageSendIcon } from '@/icons';
+import { LastPageIcon, MicrophoneIcon, MessageSendIcon } from '@/icons';
 import { Canvas, Group, Path, Skia } from 'react-native-skia';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useEffect, useState, type ComponentProps, type ReactNode, type Ref } from 'react';
@@ -67,6 +67,8 @@ const voiceHoldRing = Skia.PathBuilder.Make()
 
 export interface TerminalComposerSend {
   accessibilityLabel: string;
+  /** `'acceptSuggestion'` swaps the arrow for a Tab-insert glyph when empty with a prompt suggestion. */
+  mode?: 'send' | 'acceptSuggestion';
   /** There is something to send, and somewhere to send it. */
   armed: boolean;
   sending: boolean;
@@ -269,6 +271,7 @@ export function TerminalComposer({
     <>
       <ComposerSendButton
         accessibilityLabel={send.accessibilityLabel}
+        mode={send.mode}
         armed={send.armed}
         sending={send.sending}
         disabled={send.disabled}
@@ -430,6 +433,7 @@ export function TerminalComposer({
  */
 export function ComposerSendButton({
   accessibilityLabel,
+  mode = 'send',
   armed,
   sending,
   disabled,
@@ -441,6 +445,7 @@ export function ComposerSendButton({
   testID = 'composer-send',
 }: {
   accessibilityLabel: string;
+  mode?: 'send' | 'acceptSuggestion';
   /** There is something to send, and somewhere to send it. */
   armed: boolean;
   sending: boolean;
@@ -526,10 +531,18 @@ export function ComposerSendButton({
         disabled && !onLongPress && !sending && composerStyles.disabledButton,
       ]}>
       <Animated.View style={[StyleSheet.absoluteFill, composerStyles.buttonGlyph, restGlyphStyle]}>
-        <ThemeIcon name="chrome.send" fallback={MessageSendIcon} size={18} color={restText} />
+        {mode === 'acceptSuggestion' ? (
+          <LastPageIcon size={18} color={restText} />
+        ) : (
+          <ThemeIcon name="chrome.send" fallback={MessageSendIcon} size={18} color={restText} />
+        )}
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, composerStyles.buttonGlyph, armedGlyphStyle]}>
-        <ThemeIcon name="chrome.send" fallback={MessageSendIcon} size={18} color={activeText} />
+        {mode === 'acceptSuggestion' ? (
+          <LastPageIcon size={18} color={activeText} />
+        ) : (
+          <ThemeIcon name="chrome.send" fallback={MessageSendIcon} size={18} color={activeText} />
+        )}
       </Animated.View>
       {onLongPress && (
         <>

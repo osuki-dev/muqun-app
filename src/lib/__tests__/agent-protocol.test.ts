@@ -26,6 +26,7 @@ import {
   parseAgentPart,
   parseAgentSessionInfo,
   parseAgentSessionList,
+  mergeAgentSessionUpdate,
   parseAgentSessionSnapshot,
   parseAgentTimelineGroup,
   parseFileDiffItems,
@@ -194,6 +195,28 @@ describe('parseAgentSessionInfo', () => {
   test('a list drops what it cannot read and keeps the rest', () => {
     const list = parseAgentSessionList([full, null, 3, { nope: true }, { ...full, asid: 'ses_9' }]);
     expect(list.map((s) => s.asid)).toEqual(['ses_1', 'ses_9']);
+  });
+
+  test('prompt_suggestion parses trimmed text and mergeAgentSessionUpdate clears it when omitted', () => {
+    const withSuggestion = parseAgentSessionInfo({
+      ...full,
+      prompt_suggestion: '  Run bun test src  ',
+      revert: { message_id: 'msg_1' },
+    })!;
+    expect(withSuggestion.prompt_suggestion).toBe('Run bun test src');
+
+    const clearedUpdate = parseAgentSessionInfo({
+      ...full,
+      updated_ms: full.updated_ms + 10,
+    })!;
+    expect(clearedUpdate.prompt_suggestion).toBeUndefined();
+
+    const merged = mergeAgentSessionUpdate(withSuggestion, clearedUpdate);
+    expect(merged.prompt_suggestion).toBeUndefined();
+    expect('prompt_suggestion' in merged).toBe(false);
+    expect(merged.revert).toEqual({ message_id: 'msg_1' });
+    expect(parseAgentFeatures({ promptSuggestions: true }).promptSuggestions).toBe(true);
+    expect(parseAgentFeatures({}).promptSuggestions).toBe(false);
   });
 });
 

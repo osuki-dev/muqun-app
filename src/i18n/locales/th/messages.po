@@ -640,6 +640,10 @@ msgstr "สร้างเทอร์มินัลแล้ว เปิด�
 msgid "About"
 msgstr "เกี่ยวกับ"
 
+#: src/components/agent-composer.tsx
+msgid "Accept suggestion"
+msgstr "ใช้คำแนะนำ"
+
 #: src/components/settings-fleet-peers.tsx
 #: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"
