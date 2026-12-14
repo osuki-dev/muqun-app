@@ -640,6 +640,10 @@ msgstr "A terminal was created. Open it to inspect startup; launching again coul
 msgid "About"
 msgstr "About"
 
+#: src/components/agent-composer.tsx
+msgid "Accept suggestion"
+msgstr "Accept suggestion"
+
 #: src/components/settings-fleet-peers.tsx
 #: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"

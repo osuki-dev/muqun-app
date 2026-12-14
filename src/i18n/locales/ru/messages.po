@@ -640,6 +640,10 @@ msgstr "Терминал создан. Откройте его, чтобы пр�
 msgid "About"
 msgstr "О приложении"
 
+#: src/components/agent-composer.tsx
+msgid "Accept suggestion"
+msgstr "Принять подсказку"
+
 #: src/components/settings-fleet-peers.tsx
 #: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"

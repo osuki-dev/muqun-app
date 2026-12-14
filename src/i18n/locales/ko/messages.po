@@ -640,6 +640,10 @@ msgstr "터미널이 생성되었습니다. 열어서 시작 상태를 확인하
 msgid "About"
 msgstr "정보"
 
+#: src/components/agent-composer.tsx
+msgid "Accept suggestion"
+msgstr "제안 채우기"
+
 #: src/components/settings-fleet-peers.tsx
 #: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"

@@ -640,6 +640,10 @@ msgstr "Đã tạo một terminal. Mở để kiểm tra việc khởi động; 
 msgid "About"
 msgstr "Giới thiệu"
 
+#: src/components/agent-composer.tsx
+msgid "Accept suggestion"
+msgstr "Chấp nhận gợi ý"
+
 #: src/components/settings-fleet-peers.tsx
 #: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"

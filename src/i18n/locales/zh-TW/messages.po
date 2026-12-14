@@ -640,6 +640,10 @@ msgstr "已建立終端機。請開啟查看啟動情況；再次啟動可能產
 msgid "About"
 msgstr "關於"
 
+#: src/components/agent-composer.tsx
+msgid "Accept suggestion"
+msgstr "採納建議"
+
 #: src/components/settings-fleet-peers.tsx
 #: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"

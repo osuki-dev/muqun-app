@@ -640,6 +640,10 @@ msgstr "ターミナルを作成しました。開いて起動状態を確認し
 msgid "About"
 msgstr "アプリについて"
 
+#: src/components/agent-composer.tsx
+msgid "Accept suggestion"
+msgstr "提案を入力"
+
 #: src/components/settings-fleet-peers.tsx
 #: src/components/settings-server-admin.tsx
 msgid "Accept work from other computers"

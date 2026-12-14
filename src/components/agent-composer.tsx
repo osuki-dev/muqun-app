@@ -746,12 +746,13 @@ export interface AgentComposerProps {
   onFieldFocus?: (focused: boolean) => void;
   /** Home measures the mounted dock before revealing it after its computers. */
   revealed?: boolean;
-  /**
-   * The field's and Send's test ids. Home hosts this same dock beside a Pad
+  /** The field's and Send's test ids. Home hosts this same dock beside a Pad
    * workspace whose own composers keep the defaults, so it names its own.
    */
   inputTestID?: string;
   sendTestID?: string;
+  /** Predicted next-step user prompt (`agent_prompt_suggestions_v1`), shown when empty. */
+  promptSuggestion?: string;
 }
 
 export const AgentComposer = memo(function AgentComposer({
@@ -857,6 +858,7 @@ export const AgentComposer = memo(function AgentComposer({
   revealed = true,
   inputTestID = 'agent-composer-input',
   sendTestID,
+  promptSuggestion,
 }: AgentComposerProps) {
   const { t } = useLingui();
   const { _ } = useLinguiRuntime();
@@ -916,6 +918,7 @@ export const AgentComposer = memo(function AgentComposer({
   const promptAllowed = !interactionBlocked && canSendAgentPrompt(running, canSendWhileRunning);
   const fieldBlockedReason =
     blockedReasonInField && !promptAllowed ? interactionBlockedReason : undefined;
+  const trimmedPromptSuggestion = promptSuggestion?.trim();
   const [attachmentMenuOpen, setAttachmentMenuOpen] = useState(false);
   const [commandMenuServer, setCommandMenuServer] = useState<string | null>(null);
   const commandMenuOpen = Boolean(commandServerId && commandMenuServer === commandServerId);
@@ -1240,6 +1243,23 @@ export const AgentComposer = memo(function AgentComposer({
       return;
     }
     setText(next);
+  };
+  const activePromptSuggestion =
+    !disabled &&
+    !sending &&
+    !interactionBlocked &&
+    !fieldBlockedReason &&
+    text.length === 0 &&
+    attachmentUploads.attachments.length === 0 &&
+    trimmedPromptSuggestion
+      ? trimmedPromptSuggestion
+      : undefined;
+  const acceptPromptSuggestion = () => {
+    if (!activePromptSuggestion) return;
+    setText(activePromptSuggestion);
+    setCaret(activePromptSuggestion.length);
+    setHeldCaret({ draft: activePromptSuggestion, caret: activePromptSuggestion.length });
+    inputRef.current?.focus();
   };
   // Android can apply the new text after the `selection` prop of the same
   // render and leave its own caret; place it once more after the commit.
@@ -2683,18 +2703,32 @@ export const AgentComposer = memo(function AgentComposer({
                         ? t`${agentName} is offline`
                         : t`The agent is offline`
                       : (fieldBlockedReason ??
+                        activePromptSuggestion ??
                         placeholder ??
                         (slashCatalog.length
                           ? t`Send a message, type / for commands, $ for skills, @ for files`
                           : t`Send a message`)),
                     shortPlaceholder:
-                      fieldBlockedReason ?? (placeholder === '' ? '' : t`Send a message`),
+                      fieldBlockedReason ??
+                      activePromptSuggestion ??
+                      (placeholder === '' ? '' : t`Send a message`),
                     accessibilityLabel: inputAccessibilityLabel,
                     editable: !disabled,
                     testID: inputTestID,
                     selection,
                     onSelectionChange: handleSelectionChange,
                     onKeyPress: (event) => {
+                      if (
+                        !slashPopup.open &&
+                        !skillPopup.open &&
+                        !mentionTrigger &&
+                        activePromptSuggestion &&
+                        event.nativeEvent.key === 'Tab'
+                      ) {
+                        event.preventDefault?.();
+                        acceptPromptSuggestion();
+                        return;
+                      }
                       slashPopup.inputProps.onKeyPress(event);
                       skillPopup.inputProps.onKeyPress(event);
                     },
@@ -2703,26 +2737,38 @@ export const AgentComposer = memo(function AgentComposer({
                     onBlur: () => setFocused(false),
                     style: { fontFamily: interfaceFontFamily },
                   }}
-                  send={{
-                    accessibilityLabel: interactionBlocked
-                      ? (interactionBlockedReason ?? t`Send message`)
-                      : !promptAllowed
-                        ? t`Waiting for the current turn to end`
-                        : t`Send message`,
-                    armed:
-                      (Boolean(text.trim()) || attachmentUploads.attachments.length > 0) &&
-                      !sending &&
-                      !disabled &&
-                      promptAllowed,
-                    sending,
-                    disabled:
-                      sending ||
-                      disabled ||
-                      !promptAllowed ||
-                      (!text.trim() && attachmentUploads.attachments.length === 0),
-                    onPress: handleSend,
-                    ...(sendTestID ? { testID: sendTestID } : {}),
-                  }}
+                  send={
+                    activePromptSuggestion
+                      ? {
+                          mode: 'acceptSuggestion',
+                          accessibilityLabel: t`Accept suggestion`,
+                          armed: true,
+                          sending: false,
+                          disabled: false,
+                          onPress: acceptPromptSuggestion,
+                          ...(sendTestID ? { testID: sendTestID } : {}),
+                        }
+                      : {
+                          accessibilityLabel: interactionBlocked
+                            ? (interactionBlockedReason ?? t`Send message`)
+                            : !promptAllowed
+                              ? t`Waiting for the current turn to end`
+                              : t`Send message`,
+                          armed:
+                            (Boolean(text.trim()) || attachmentUploads.attachments.length > 0) &&
+                            !sending &&
+                            !disabled &&
+                            promptAllowed,
+                          sending,
+                          disabled:
+                            sending ||
+                            disabled ||
+                            !promptAllowed ||
+                            (!text.trim() && attachmentUploads.attachments.length === 0),
+                          onPress: handleSend,
+                          ...(sendTestID ? { testID: sendTestID } : {}),
+                        }
+                  }
                 />
               </View>
             </View>

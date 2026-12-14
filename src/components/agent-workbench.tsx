@@ -190,6 +190,7 @@ import {
   samePermissionReplyOwner,
   type PermissionReplyOwner,
 } from '@/lib/agent-permission-replies';
+import { mergeAgentSessionUpdate } from '@/lib/agent-protocol';
 import {
   agentRevertPath,
   oneStepRevertTarget,
@@ -2871,7 +2872,11 @@ export const AgentWorkbench = memo(function AgentWorkbench({
           if (forActiveSession) {
             observedRuntimeRef.current = { serverId, asid: info.asid, runtime: info.runtime };
             setSessionInfo((prev) =>
-              prev && prev.asid !== info.asid ? prev : prev ? { ...prev, ...info } : info
+              prev && prev.asid !== info.asid
+                ? prev
+                : prev
+                  ? mergeAgentSessionUpdate(prev, info)
+                  : info
             );
             // Some engines announce completion only in session metadata.
             // A reply delivered to the foreground conversation has been read.
@@ -2896,7 +2901,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
             prev.some((s) => s.asid === info.asid)
               ? reuseUnchangedSessions(
                   prev,
-                  prev.map((s) => (s.asid === info.asid ? { ...s, ...info } : s))
+                  prev.map((s) => (s.asid === info.asid ? mergeAgentSessionUpdate(s, info) : s))
                 )
               : info.parent_id
                 ? prev
@@ -3812,6 +3817,22 @@ export const AgentWorkbench = memo(function AgentWorkbench({
             return next;
           });
         }
+        setSessionInfo((prev) => {
+          if (!prev || prev.asid !== promptAsid || !prev.prompt_suggestion) return prev;
+          const cleared = { ...prev };
+          delete cleared.prompt_suggestion;
+          return cleared;
+        });
+        setSessions((prev) =>
+          prev.some((s) => s.asid === promptAsid && s.prompt_suggestion !== undefined)
+            ? prev.map((s) => {
+                if (s.asid !== promptAsid || s.prompt_suggestion === undefined) return s;
+                const cleared = { ...s };
+                delete cleared.prompt_suggestion;
+                return cleared;
+              })
+            : prev
+        );
         return true;
       },
       (err) => {
@@ -6620,6 +6641,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         onDismissCompaction={dismissCompaction}
         cost={sessionInfo?.cost}
         sessionTitle={sessionInfo?.title}
+        promptSuggestion={sessionInfo?.prompt_suggestion}
         onSend={sendFromComposer}
         captureAttachmentSend={captureAttachmentSend}
         onAbort={handleAbort}
@@ -6755,7 +6777,7 @@ function applyChildInfo(previous: ChildrenByParent, info: AgentSessionInfo): Chi
   for (const [parent, children] of Object.entries(previous)) {
     next[parent] = children.map((child) => {
       if (child.asid !== info.asid) return child;
-      const merged = { ...child, ...info };
+      const merged = mergeAgentSessionUpdate(child, info);
       // Every inventory read re-applies each child: unchanged is not news.
       if (sameData(merged, child)) return child;
       changed = true;
