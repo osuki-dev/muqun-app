@@ -1,3 +1,4 @@
+import { withTaskAncestors } from '@/lib/agent-task-sessions';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import { useLingui } from '@lingui/react/macro';
@@ -96,6 +97,11 @@ export type ServerTasks = {
 /** A list read this recently is what a socket subscribing now would read again. */
 const TASK_LIST_FRESH_MS = 2_000;
 
+async function fetchTasksWithAncestors(endpoint?: TaskEndpoint): Promise<TaskView[] | null> {
+  const recent = await fetchTaskList({ limit: 100, ...(endpoint ? { endpoint } : {}) });
+  return recent ? withTaskAncestors(recent, (id) => fetchTaskView(id, endpoint)) : recent;
+}
+
 export function useServerTasks(serverId: string | null): ServerTasks {
   const tasks = useServerTasksStore((state) =>
     serverId ? (state.index[serverId]?.tasks ?? NO_TASKS) : NO_TASKS
@@ -141,7 +147,6 @@ export function useServerTasks(serverId: string | null): ServerTasks {
     const requestedAtMs = Date.now();
     setLoading(true);
     const endpoint = route.kind === 'endpoint' ? route.endpoint : undefined;
-    const query = { limit: 100, ...(endpoint ? { endpoint } : {}) };
     // The default folder too: only a task-only socket hears `defaults`
     // frames, and the selected computer's socket may carry its sessions as
     // well. A failed read leaves what was last said.
@@ -151,7 +156,7 @@ export function useServerTasks(serverId: string | null): ServerTasks {
       });
     }
     try {
-      const list = await fetchTaskList(query);
+      const list = await fetchTasksWithAncestors(endpoint);
       if (request !== requestRef.current) return;
       readAtRef.current = Date.now();
       // A failed read keeps the list already held and says so.
@@ -192,7 +197,12 @@ export function useServerTasks(serverId: string | null): ServerTasks {
       {
         // Task state does not resolve forms: async questions can remain open
         // while the agent works. Only the form's own resolution clears it.
-        onTaskUpdated: (task) => upsert(serverId, task),
+        onTaskUpdated: (task) => {
+          upsert(serverId, task);
+          void withTaskAncestors([task], (id) => resolveTask(serverId, id)).then((tasks) => {
+            for (const parent of tasks.slice(1)) upsert(serverId, parent);
+          });
+        },
         // Deleted here or on another device: the row goes.
         onTaskDeleted: (taskId) => remove(serverId, taskId),
         // After every (re)connect: whatever changed while it was down. Not
@@ -270,10 +280,17 @@ export function useTaskAction(
           // The gateway no longer knows the task: read the list again.
           // If that read fails too, the guess is taken back.
           const requestedAtMs = Date.now();
-          void fetchTaskList({ limit: 100, ...(endpoint ? { endpoint } : {}) }).then((list) => {
-            if (list) replace(serverId, list, requestedAtMs);
-            else upsert(serverId, task);
-          });
+          void fetchTaskList({ limit: 100, ...(endpoint ? { endpoint } : {}) }).then(
+            async (list) => {
+              if (list)
+                replace(
+                  serverId,
+                  await withTaskAncestors(list, (id) => fetchTaskView(id, endpoint)),
+                  requestedAtMs
+                );
+              else upsert(serverId, task);
+            }
+          );
         },
         (failure: unknown) => {
           upsert(serverId, task);

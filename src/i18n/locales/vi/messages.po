@@ -524,12 +524,8 @@ msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}: chưa tải, giới hạn {cap} px"
 
 #: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
-msgstr "{stagedCount, plural, other {Đã stage # tệp}}"
-
-#: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
-msgstr "{stagedCount, plural, other {Đã stage # tệp}} · chỉ commit tệp đã stage"
+msgid "{stagedCount, plural, one {# staged} other {# staged}}"
+msgstr "{stagedCount, plural, other {# mục đã đưa vào vùng chờ}}"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -802,10 +798,6 @@ msgstr "Căn mã QR vào trong khung"
 msgid "All"
 msgstr "Tất cả"
 
-#: src/components/changes-git-actions.tsx
-msgid "All changes will be committed"
-msgstr "Mọi thay đổi sẽ được commit"
-
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "Tất cả lệnh"
@@ -922,6 +914,10 @@ msgstr "và {rest} nữa"
 #: src/components/task-row.tsx
 msgid "another computer"
 msgstr "một máy tính khác"
+
+#: src/components/session-draft-notice.tsx
+msgid "Another device changed this draft. Both versions are kept until you choose."
+msgstr "Thiết bị khác đã sửa bản nháp. Cả hai phiên bản được giữ lại cho đến khi bạn chọn"
 
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
@@ -1304,6 +1300,7 @@ msgstr "Cần quyền truy cập camera"
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/file-computer-picker.tsx
@@ -1748,12 +1745,12 @@ msgid "Commit & Push"
 msgstr "Commit và push"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message"
-msgstr "Thông điệp commit"
+msgid "Commit all changes"
+msgstr "Commit mọi thay đổi"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message (leave blank for AI)"
-msgstr "Thông điệp commit (để trống cho AI tạo)"
+msgid "Commit message"
+msgstr "Thông điệp commit"
 
 #: src/components/changes-git-actions.tsx
 msgid "Committed and pushed"
@@ -1792,10 +1789,6 @@ msgstr "Nén thất bại"
 #: src/components/agent-compaction-pill.tsx
 msgid "Compaction failed — tap to dismiss"
 msgstr "Nén thất bại — chạm để bỏ qua"
-
-#: src/components/changes-sheet.tsx
-msgid "Compared with {base}"
-msgstr "So với {base}"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Complete task"
@@ -2949,6 +2942,14 @@ msgstr "Thư mục"
 msgid "Discard"
 msgstr "Hủy bỏ"
 
+#: src/components/changes-git-actions.tsx
+msgid "Discard all"
+msgstr "Hủy tất cả"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard all changes?"
+msgstr "Hủy mọi thay đổi?"
+
 #: src/components/change-tree-rows.tsx
 msgid "Discard changes"
 msgstr "Hủy thay đổi"
@@ -2960,6 +2961,10 @@ msgstr "Hủy thay đổi của {discardName}?"
 #: src/components/voice-input-button.tsx
 msgid "Discard recording"
 msgstr "Hủy bản ghi âm"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard staged and unstaged changes and delete untracked files. This cannot be undone."
+msgstr "Hủy cả thay đổi đã và chưa đưa vào vùng chờ, đồng thời xóa tệp chưa được theo dõi. Không thể hoàn tác"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-terminal-workspace.tsx
@@ -3062,6 +3067,14 @@ msgstr "Đang tải chủ đề"
 #: src/components/update-status-banner.tsx
 msgid "Downloading…"
 msgstr "Đang tải xuống…"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. It will sync when connected."
+msgstr "Bản nháp đã lưu trên thiết bị này. Sẽ đồng bộ khi kết nối"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. Update Gateway to sync across devices."
+msgstr "Bản nháp đã lưu trên thiết bị này. Cập nhật Gateway để đồng bộ giữa các thiết bị"
 
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
@@ -3273,17 +3286,9 @@ msgstr "Các thẻ máy tính quen thuộc và thao tác nhanh"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "Agent nhanh chuyên khám phá mã nguồn"
 
-#: src/components/changes-git-actions.tsx
-msgid "Fetch"
-msgstr "Fetch"
-
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "Tải một trang web"
-
-#: src/components/changes-git-actions.tsx
-msgid "Fetched updates"
-msgstr "Đã tải cập nhật từ remote"
 
 #: src/components/agent-message-block.tsx
 msgid "File changes"
@@ -3972,6 +3977,10 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Giữ mọi thứ và bỏ thao tác hoàn tác đã chuẩn bị"
 
+#: src/components/session-draft-notice.tsx
+msgid "Keep my draft"
+msgstr "Giữ bản nháp của tôi"
+
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Giữ lại giao diện đã lưu"
@@ -4293,6 +4302,10 @@ msgstr "Nhắc đến {0}"
 #: src/components/file-mention-panel.tsx
 msgid "Mentions"
 msgstr "Đề cập"
+
+#: src/components/changes-git-actions.tsx
+msgid "Message (optional · AI)"
+msgstr "Lời nhắn (tùy chọn · AI)"
 
 #: src/components/agent-message-block.tsx
 msgid "Message copied to clipboard"
@@ -4968,10 +4981,6 @@ msgstr "Không có gì đang chạy nền. Tách một lệnh dài khỏi thẻ 
 #: src/components/agent-workbench.tsx
 msgid "Nothing staged"
 msgstr "Chưa chuẩn bị gì"
-
-#: src/components/changes-git-actions.tsx
-msgid "Nothing staged · will stage all"
-msgstr "Chưa stage tệp nào · sẽ stage tất cả"
 
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
@@ -7514,6 +7523,10 @@ msgstr "Tác vụ cho một {0} mới"
 msgid "Task options"
 msgstr "Tùy chọn tác vụ"
 
+#: src/components/agent-message-block.tsx
+msgid "Task update"
+msgstr "Cập nhật tác vụ"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
@@ -7784,6 +7797,10 @@ msgstr "Tác tử được liên kết không còn ở terminal đó"
 #: src/components/session-map.tsx
 msgid "The new terminal was created, but could not open it."
 msgstr "Terminal mới đã được tạo nhưng không thể mở"
+
+#: src/components/session-draft-notice.tsx
+msgid "The other device cleared the draft"
+msgstr "Thiết bị khác đã xóa nội dung bản nháp"
 
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
@@ -8398,10 +8415,6 @@ msgstr "Gõ trên trình giả lập"
 msgid "Unavailable"
 msgstr "Không khả dụng"
 
-#: src/components/changes-sheet.tsx
-msgid "Uncommitted changes"
-msgstr "Thay đổi chưa commit"
-
 #: src/components/agent-revert-plate.tsx
 #: src/components/agent-workbench.tsx
 #: src/i18n/labels.ts
@@ -8683,6 +8696,10 @@ msgstr "Dùng mật mã thiết bị"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Thông qua một máy"
+
+#: src/components/session-draft-notice.tsx
+msgid "Use other draft"
+msgstr "Dùng bản nháp khác"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

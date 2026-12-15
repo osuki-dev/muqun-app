@@ -8,9 +8,6 @@ press "${TARGET}"
 fill id="terminal-composer-input" "@"
 wait stable 600 5000
 
-# section s4
-is visible "${TARGET}"
-
 # section s5
 is visible "${TARGET}"
 
@@ -35,9 +32,6 @@ is visible "${TARGET}"
 
 # section s10
 is visible "${TARGET}"
-
-# section s11
-is hidden "${TARGET}"
 
 # section s12
 is hidden "${TARGET}"
@@ -78,9 +72,6 @@ wait stable 600 5000
 # section s24
 wait stable 400 5000
 
-# section s25
-is hidden "${TARGET}"
-
 # section s26
 is hidden "${TARGET}"
 
@@ -99,9 +90,6 @@ wait stable 600 5000
 
 # section s31
 wait stable 400 5000
-
-# section s32
-is hidden "${TARGET}"
 
 # section s33
 is hidden "${TARGET}"

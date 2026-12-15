@@ -524,12 +524,8 @@ msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}：未載入，上限 {cap} px"
 
 #: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
-msgstr "{stagedCount, plural, other {已暫存 # 個檔案}}"
-
-#: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
-msgstr "{stagedCount, plural, other {已暫存 # 個檔案}} · 僅提交已暫存變更"
+msgid "{stagedCount, plural, one {# staged} other {# staged}}"
+msgstr "{stagedCount, plural, other {已暫存 # 項}}"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -802,10 +798,6 @@ msgstr "將 QR code 對準框內"
 msgid "All"
 msgstr "全部"
 
-#: src/components/changes-git-actions.tsx
-msgid "All changes will be committed"
-msgstr "將提交所有變更"
-
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "全部指令"
@@ -922,6 +914,10 @@ msgstr "還有 {rest} 個"
 #: src/components/task-row.tsx
 msgid "another computer"
 msgstr "另一台電腦"
+
+#: src/components/session-draft-notice.tsx
+msgid "Another device changed this draft. Both versions are kept until you choose."
+msgstr "另一台裝置修改了草稿。選擇前會保留兩個版本"
 
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
@@ -1304,6 +1300,7 @@ msgstr "需要相機存取權"
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/file-computer-picker.tsx
@@ -1748,12 +1745,12 @@ msgid "Commit & Push"
 msgstr "提交並推送"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message"
-msgstr "提交訊息"
+msgid "Commit all changes"
+msgstr "提交全部修改"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message (leave blank for AI)"
-msgstr "提交訊息（留空由 AI 產生）"
+msgid "Commit message"
+msgstr "提交訊息"
 
 #: src/components/changes-git-actions.tsx
 msgid "Committed and pushed"
@@ -1792,10 +1789,6 @@ msgstr "壓縮失敗"
 #: src/components/agent-compaction-pill.tsx
 msgid "Compaction failed — tap to dismiss"
 msgstr "壓縮失敗 — 點按關閉"
-
-#: src/components/changes-sheet.tsx
-msgid "Compared with {base}"
-msgstr "與 {base} 比較"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Complete task"
@@ -2949,6 +2942,14 @@ msgstr "目錄"
 msgid "Discard"
 msgstr "捨棄"
 
+#: src/components/changes-git-actions.tsx
+msgid "Discard all"
+msgstr "全部捨棄"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard all changes?"
+msgstr "捨棄全部修改？"
+
 #: src/components/change-tree-rows.tsx
 msgid "Discard changes"
 msgstr "捨棄變更"
@@ -2960,6 +2961,10 @@ msgstr "捨棄對 {discardName} 的變更？"
 #: src/components/voice-input-button.tsx
 msgid "Discard recording"
 msgstr "放棄錄音"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard staged and unstaged changes and delete untracked files. This cannot be undone."
+msgstr "捨棄已暫存和未暫存的修改，並刪除未追蹤檔案。此操作無法復原"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-terminal-workspace.tsx
@@ -3062,6 +3067,14 @@ msgstr "正在下載主題"
 #: src/components/update-status-banner.tsx
 msgid "Downloading…"
 msgstr "正在下載…"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. It will sync when connected."
+msgstr "草稿已儲存在本機，連線後會同步"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. Update Gateway to sync across devices."
+msgstr "草稿已儲存在本機，升級 Gateway 後可跨裝置同步"
 
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
@@ -3273,17 +3286,9 @@ msgstr "熟悉的電腦卡片與快速操作"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "專用於探索程式碼庫的高速智慧體"
 
-#: src/components/changes-git-actions.tsx
-msgid "Fetch"
-msgstr "擷取"
-
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "擷取網頁"
-
-#: src/components/changes-git-actions.tsx
-msgid "Fetched updates"
-msgstr "已擷取遠端更新"
 
 #: src/components/agent-message-block.tsx
 msgid "File changes"
@@ -3972,6 +3977,10 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "保留全部內容，放棄已準備的回溯"
 
+#: src/components/session-draft-notice.tsx
+msgid "Keep my draft"
+msgstr "保留我的草稿"
+
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "保留已安裝的主題"
@@ -4293,6 +4302,10 @@ msgstr "提及 {0}"
 #: src/components/file-mention-panel.tsx
 msgid "Mentions"
 msgstr "提及"
+
+#: src/components/changes-git-actions.tsx
+msgid "Message (optional · AI)"
+msgstr "提交說明（選填 · AI）"
 
 #: src/components/agent-message-block.tsx
 msgid "Message copied to clipboard"
@@ -4968,10 +4981,6 @@ msgstr "背景沒有任何工作。從工具卡片把長命令轉入背景，它
 #: src/components/agent-workbench.tsx
 msgid "Nothing staged"
 msgstr "沒有待處理的回溯"
-
-#: src/components/changes-git-actions.tsx
-msgid "Nothing staged · will stage all"
-msgstr "尚無暫存 · 將自動暫存全部"
 
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
@@ -7514,6 +7523,10 @@ msgstr "給新的 {0} 的任務"
 msgid "Task options"
 msgstr "任務參數"
 
+#: src/components/agent-message-block.tsx
+msgid "Task update"
+msgstr "任務更新"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
@@ -7784,6 +7797,10 @@ msgstr "連結的代理已不在該終端機中"
 #: src/components/session-map.tsx
 msgid "The new terminal was created, but could not open it."
 msgstr "已建立新的終端機，但無法開啟"
+
+#: src/components/session-draft-notice.tsx
+msgid "The other device cleared the draft"
+msgstr "另一台裝置清空了草稿"
 
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
@@ -8398,10 +8415,6 @@ msgstr "在模擬器上輸入"
 msgid "Unavailable"
 msgstr "無法使用"
 
-#: src/components/changes-sheet.tsx
-msgid "Uncommitted changes"
-msgstr "未提交的變更"
-
 #: src/components/agent-revert-plate.tsx
 #: src/components/agent-workbench.tsx
 #: src/i18n/labels.ts
@@ -8683,6 +8696,10 @@ msgstr "使用裝置密碼"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "透過一台電腦彙整"
+
+#: src/components/session-draft-notice.tsx
+msgid "Use other draft"
+msgstr "使用另一份草稿"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

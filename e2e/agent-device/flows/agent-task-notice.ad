@@ -1,0 +1,14 @@
+# Task results use the shared system disclosure, never the person's bubble.
+
+# section inspect
+open "muqun://agent-subagent-detail?asid=demo-tree-leaf-7"
+wait "id=task-notice-toggle" 10000
+is hidden "id=task-notice-body"
+press "id=task-notice-toggle"
+wait "id=task-notice-body" 10000
+is visible "text=\"QA_NOTICE_RESULT\""
+snapshot
+screenshot "shots/task-notice-expanded.png"
+press "id=task-notice-toggle"
+is hidden "id=task-notice-body"
+back --system

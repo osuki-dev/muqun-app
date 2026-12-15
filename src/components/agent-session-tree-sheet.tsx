@@ -1,3 +1,6 @@
+import { withTaskSessionNodes, type TaskSessionNode } from '@/lib/agent-task-sessions';
+import type { TaskView } from '@/lib/task-ledger';
+import { taskStateWord } from '@/i18n/labels';
 import { LegendList } from '@legendapp/list/react-native';
 import { useLingui } from '@lingui/react/macro';
 import { useThemeTokens } from '@osuki-dev/ui';
@@ -12,11 +15,7 @@ import {
   sheetSceneStyles,
 } from '@/components/sheet-scene';
 import { isSessionUnread, sessionTitleOr } from '@/lib/agent-session';
-import {
-  flattenSessionTree,
-  type ChildrenByParent,
-  type SessionNode,
-} from '@/lib/agent-session-tree';
+import { flattenSessionTree, type ChildrenByParent } from '@/lib/agent-session-tree';
 import type { AgentSessionInfo } from '@/lib/agent-protocol';
 import { useAgentSheetBridge } from '@/stores/agent-sheet-bridge';
 
@@ -25,10 +24,10 @@ function SessionTreeRow({
   node,
   onPress,
 }: {
-  node: SessionNode;
-  onPress: (node: SessionNode) => void;
+  node: TaskSessionNode;
+  onPress: (node: TaskSessionNode) => void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { colors } = useThemeTokens();
   const { session, depth } = node;
   const selected = useAgentSheetBridge((state) => state.activeAsid === session.asid);
@@ -42,13 +41,19 @@ function SessionTreeRow({
     retry: t`Retrying…`,
     unknown: t`Status unknown`,
   }[session.status];
-  const status =
-    session.runtime?.status === 'blocked'
+  const status = node.task
+    ? i18n._(taskStateWord[node.task.state])
+    : session.runtime?.status === 'blocked'
       ? t`Needs input`
       : session.runtime?.status === 'completed'
         ? t`Completed`
         : nativeStatus;
-  const caption = [session.agent_name, session.agent_role ?? session.mode, status]
+  const caption = [
+    session.agent_name ?? session.agent_id,
+    session.agent_role ?? session.mode,
+    status,
+    node.task?.progress,
+  ]
     .filter(Boolean)
     .join(' · ');
 
@@ -62,7 +67,11 @@ function SessionTreeRow({
         title={title}
         caption={caption}
         selected={selected}
-        busy={session.status === 'busy' || session.status === 'retry'}
+        busy={
+          node.task
+            ? node.task.state === 'working'
+            : session.status === 'busy' || session.status === 'retry'
+        }
         accessibilityLabel={
           // react-doctor-disable-next-line react-hooks-js/todo -- Lingui expands this macro before React Compiler runs.
           unread ? t`${title} — finished while you were away` : title
@@ -79,20 +88,26 @@ function SessionTreeRow({
   );
 }
 
-const sessionTreeKey = (node: SessionNode) => node.session.asid;
+const sessionTreeKey = (node: TaskSessionNode) => node.session.asid;
 
 export function AgentSessionTreeSheet({
   root,
   childrenByParent,
   onPressNode,
+  tasks,
 }: {
   root?: AgentSessionInfo;
+  tasks?: readonly TaskView[];
   childrenByParent: ChildrenByParent;
-  onPressNode: (node: SessionNode) => void;
+  onPressNode: (node: TaskSessionNode) => void;
 }) {
   const { t } = useLingui();
   const insets = useSafeAreaInsets();
-  const nodes = flattenSessionTree(root, childrenByParent, root?.agent_id ?? undefined);
+  const nodes = withTaskSessionNodes(
+    flattenSessionTree(root, childrenByParent, root?.agent_id ?? undefined),
+    root,
+    tasks
+  );
 
   return (
     <SheetScene

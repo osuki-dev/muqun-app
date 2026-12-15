@@ -450,7 +450,11 @@ const SessionChip = memo(function SessionChip({
 });
 
 /** See `AgentComposerProps.draftMemory`. */
-export type ComposerDraftMemory = { read: () => string; write: (text: string) => void };
+export type ComposerDraftMemory = {
+  read: () => string;
+  write: (text: string) => void;
+  subscribe?: (receive: (text: string) => void) => () => void;
+};
 
 /** See `AgentComposerProps.injectDraftRef`. */
 export type DraftInjector = (
@@ -901,9 +905,20 @@ export const AgentComposer = memo(function AgentComposer({
     draftOwnerKey ?? 'shared',
     draftMemory?.read
   );
+  const persistedText = useRef<string | null>(null);
   useEffect(() => {
+    persistedText.current = text;
     draftMemory?.write(text);
   }, [draftMemory, text]);
+  useEffect(
+    () =>
+      draftMemory?.subscribe?.((remote) => {
+        const before = persistedText.current;
+        // A network response must not replace a keystroke awaiting its save effect.
+        setText((current) => (before === null || current === before ? remote : current));
+      }),
+    [draftMemory, setText]
+  );
   /**
    * One answer to "what is this mode called", for the chip strip and the
    * action row alike: the catalog's name when the host publishes one, else
@@ -1462,6 +1477,16 @@ export const AgentComposer = memo(function AgentComposer({
     }
   }, [injectDraftRef, readText, draftOwnerKey, appendAnswer, setText, attachmentUploads]);
 
+  const clearAcceptedDraft = useCallback(
+    (sent: string) => {
+      // Acceptance can arrive after navigation unmounted this composer. Persist the
+      // clear against the captured session even when React can no longer update it.
+      if (draftMemory?.read().trim() === sent) draftMemory.write('');
+      setText((current) => (current.trim() === sent ? '' : current));
+    },
+    [draftMemory, setText]
+  );
+
   const handleSend = useCallback(async () => {
     const trimmed = text.trim();
     const hasAttachments = attachmentUploads.attachments.length > 0;
@@ -1490,7 +1515,7 @@ export const AgentComposer = memo(function AgentComposer({
           async () => {
             const accepted = await onInvokeSkill(skillCall.name, skillCall.args);
             if (accepted === false) return;
-            setText((current) => (current.trim() === trimmed ? '' : current));
+            clearAcceptedDraft(trimmed);
           },
           () => {
             setSending(false);
@@ -1518,7 +1543,7 @@ export const AgentComposer = memo(function AgentComposer({
             trimmed,
             attachmentUploads.awaitUploads,
             () => {
-              setText((current) => (current.trim() === trimmed ? '' : current));
+              clearAcceptedDraft(trimmed);
               attachmentUploads.clearAttachments();
             }
           );
@@ -1575,7 +1600,7 @@ export const AgentComposer = memo(function AgentComposer({
         // `void` from a caller that does not report is taken as accepted, which
         // is the behaviour every other composer in this app has.
         if (accepted === false) return;
-        setText((current) => (current.trim() === trimmed ? '' : current));
+        clearAcceptedDraft(trimmed);
         attachmentUploads.clearAttachments();
       },
       () => {
@@ -1585,6 +1610,7 @@ export const AgentComposer = memo(function AgentComposer({
   }, [
     text,
     setText,
+    clearAcceptedDraft,
     attachmentUploads,
     attachmentTargetId,
     record,

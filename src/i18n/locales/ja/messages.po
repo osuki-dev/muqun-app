@@ -524,12 +524,8 @@ msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}: 未読み込み、上限 {cap} px"
 
 #: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
+msgid "{stagedCount, plural, one {# staged} other {# staged}}"
 msgstr "{stagedCount, plural, other {# 件ステージ済み}}"
-
-#: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
-msgstr "{stagedCount, plural, other {# 件ステージ済み}} · ステージ済みのみコミット"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -802,10 +798,6 @@ msgstr "QR コードを枠に合わせてください"
 msgid "All"
 msgstr "すべて"
 
-#: src/components/changes-git-actions.tsx
-msgid "All changes will be committed"
-msgstr "すべての変更をコミットします"
-
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "すべてのコマンド"
@@ -922,6 +914,10 @@ msgstr "ほか {rest} 件"
 #: src/components/task-row.tsx
 msgid "another computer"
 msgstr "別のコンピュータ"
+
+#: src/components/session-draft-notice.tsx
+msgid "Another device changed this draft. Both versions are kept until you choose."
+msgstr "別の端末で下書きが変更されました。選択するまで両方を保持します"
 
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
@@ -1304,6 +1300,7 @@ msgstr "カメラへのアクセスが必要です"
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/file-computer-picker.tsx
@@ -1748,12 +1745,12 @@ msgid "Commit & Push"
 msgstr "コミットしてプッシュ"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message"
-msgstr "コミットメッセージ"
+msgid "Commit all changes"
+msgstr "すべての変更をコミット"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message (leave blank for AI)"
-msgstr "コミットメッセージ（空欄で AI 生成）"
+msgid "Commit message"
+msgstr "コミットメッセージ"
 
 #: src/components/changes-git-actions.tsx
 msgid "Committed and pushed"
@@ -1792,10 +1789,6 @@ msgstr "圧縮に失敗しました"
 #: src/components/agent-compaction-pill.tsx
 msgid "Compaction failed — tap to dismiss"
 msgstr "圧縮に失敗しました — タップで閉じる"
-
-#: src/components/changes-sheet.tsx
-msgid "Compared with {base}"
-msgstr "{base} と比較"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Complete task"
@@ -2949,6 +2942,14 @@ msgstr "ディレクトリ"
 msgid "Discard"
 msgstr "破棄"
 
+#: src/components/changes-git-actions.tsx
+msgid "Discard all"
+msgstr "すべて破棄"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard all changes?"
+msgstr "すべての変更を破棄しますか？"
+
 #: src/components/change-tree-rows.tsx
 msgid "Discard changes"
 msgstr "変更を破棄"
@@ -2960,6 +2961,10 @@ msgstr "{discardName} の変更を破棄しますか？"
 #: src/components/voice-input-button.tsx
 msgid "Discard recording"
 msgstr "録音を破棄"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard staged and unstaged changes and delete untracked files. This cannot be undone."
+msgstr "ステージ済み・未ステージの変更を破棄し、未追跡ファイルを削除します。この操作は取り消せません"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-terminal-workspace.tsx
@@ -3062,6 +3067,14 @@ msgstr "テーマをダウンロード中"
 #: src/components/update-status-banner.tsx
 msgid "Downloading…"
 msgstr "ダウンロードしています…"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. It will sync when connected."
+msgstr "下書きはこの端末に保存済みです。接続すると同期します"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. Update Gateway to sync across devices."
+msgstr "下書きはこの端末に保存済みです。端末間の同期には Gateway を更新してください"
 
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
@@ -3273,17 +3286,9 @@ msgstr "おなじみのコンピュータカードとクイックアクション
 msgid "Fast agent specialized for exploring codebases."
 msgstr "コードベースの探索に特化した高速エージェント"
 
-#: src/components/changes-git-actions.tsx
-msgid "Fetch"
-msgstr "フェッチ"
-
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "ウェブページを取得する"
-
-#: src/components/changes-git-actions.tsx
-msgid "Fetched updates"
-msgstr "更新をフェッチしました"
 
 #: src/components/agent-message-block.tsx
 msgid "File changes"
@@ -3972,6 +3977,10 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "すべて残して、準備中のロールバックを破棄"
 
+#: src/components/session-draft-notice.tsx
+msgid "Keep my draft"
+msgstr "自分の下書きを保持"
+
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "テーマを残す"
@@ -4293,6 +4302,10 @@ msgstr "{0} をメンション"
 #: src/components/file-mention-panel.tsx
 msgid "Mentions"
 msgstr "メンション"
+
+#: src/components/changes-git-actions.tsx
+msgid "Message (optional · AI)"
+msgstr "メッセージ（任意 · AI）"
 
 #: src/components/agent-message-block.tsx
 msgid "Message copied to clipboard"
@@ -4968,10 +4981,6 @@ msgstr "バックグラウンドでは何も動いていません。長いコマ
 #: src/components/agent-workbench.tsx
 msgid "Nothing staged"
 msgstr "準備中のものはありません"
-
-#: src/components/changes-git-actions.tsx
-msgid "Nothing staged · will stage all"
-msgstr "未ステージ · すべてステージしてコミット"
 
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
@@ -7514,6 +7523,10 @@ msgstr "新しい {0} へのタスク"
 msgid "Task options"
 msgstr "タスク設定"
 
+#: src/components/agent-message-block.tsx
+msgid "Task update"
+msgstr "タスク更新"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
@@ -7784,6 +7797,10 @@ msgstr "リンクされたエージェントはそのターミナルにいませ
 #: src/components/session-map.tsx
 msgid "The new terminal was created, but could not open it."
 msgstr "新しいターミナルは作成されましたが、開けませんでした"
+
+#: src/components/session-draft-notice.tsx
+msgid "The other device cleared the draft"
+msgstr "別の端末で下書きが消去されました"
 
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
@@ -8398,10 +8415,6 @@ msgstr "シミュレータに入力する"
 msgid "Unavailable"
 msgstr "利用不可"
 
-#: src/components/changes-sheet.tsx
-msgid "Uncommitted changes"
-msgstr "未コミットの変更"
-
 #: src/components/agent-revert-plate.tsx
 #: src/components/agent-workbench.tsx
 #: src/i18n/labels.ts
@@ -8683,6 +8696,10 @@ msgstr "デバイスのパスコードを使用"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "1台にまとめる"
+
+#: src/components/session-draft-notice.tsx
+msgid "Use other draft"
+msgstr "別の下書きを使用"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

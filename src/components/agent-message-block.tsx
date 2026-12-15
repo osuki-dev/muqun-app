@@ -300,6 +300,9 @@ const MessageAttachments = memo(function MessageAttachments({
  * prints them as one dim line between the turns they separate, and anything
  * louder here reads as content the model produced -- which none of it is.
  */
+// A presentation marker, not a trusted instruction or a permission boundary.
+const TASK_NOTICE_PREFIX = '[Muqun task update]\n\n';
+
 const AgentNoticeRow = memo(function AgentNoticeRow({
   part,
   onOpenHandoffSession,
@@ -313,6 +316,9 @@ const AgentNoticeRow = memo(function AgentNoticeRow({
   const markdownStyle = useCompactMarkdownStyle('muted');
 
   const [expanded, setExpanded] = useState(false);
+  const isTaskNotice =
+    (part.type === 'system' || part.type === 'synthetic') &&
+    part.text?.startsWith(TASK_NOTICE_PREFIX) === true;
   const handoffLink = useMemo(
     () =>
       part.type === 'system' || part.type === 'synthetic'
@@ -348,6 +354,13 @@ const AgentNoticeRow = memo(function AgentNoticeRow({
         return { Icon: SuggestedIcon, text: t`Skill loaded · ${part.name ?? part.skill}` };
       case 'synthetic':
       case 'system': {
+        if (part.text?.startsWith(TASK_NOTICE_PREFIX)) {
+          return {
+            Icon: AgentIcon,
+            label: t`Task update`,
+            text: part.text.slice(TASK_NOTICE_PREFIX.length),
+          };
+        }
         if (handoffLink) {
           return {
             Icon: AgentIcon,
@@ -386,6 +399,7 @@ const AgentNoticeRow = memo(function AgentNoticeRow({
     // lands in it belongs to the selection, not to the fold.
     <View style={[styles.noticeBlock, plate, expanded ? styles.noticeOpen : null]}>
       <Pressable
+        testID={isTaskNotice ? 'task-notice-toggle' : undefined}
         accessibilityRole={foldable ? 'button' : undefined}
         accessibilityState={foldable ? { expanded } : undefined}
         onPress={foldable ? () => setExpanded((v) => !v) : undefined}
@@ -426,7 +440,10 @@ const AgentNoticeRow = memo(function AgentNoticeRow({
       {/* Opened, it is the note itself: the same markdown the answer reads,
           in the muted ink a notice is set in. */}
       {expanded ? (
-        <Animated.View entering={fadeIn('micro')} style={styles.noticeBody}>
+        <Animated.View
+          testID={isTaskNotice ? 'task-notice-body' : undefined}
+          entering={fadeIn('micro')}
+          style={styles.noticeBody}>
           <BoundedMarkdown
             markdown={text}
             markdownStyle={markdownStyle}
@@ -1572,6 +1589,15 @@ export const AgentUserMessage = memo(function AgentUserMessage({
 
   // A disclosure owns its touch responder. A second Pressable around a large
   // selectable native markdown body can retain the row's responder after it grows.
+  if (
+    !queued &&
+    attachments.length === 0 &&
+    group.items.every((item) => item.part.type === 'text') &&
+    text.startsWith(TASK_NOTICE_PREFIX)
+  ) {
+    return <AgentNoticeRow part={{ type: 'synthetic', text }} />;
+  }
+
   const hasDisclosure = Boolean(goalSummary || handoff);
   const MessageContainer = hasDisclosure ? View : Pressable;
   const openMessageMenu = () => {

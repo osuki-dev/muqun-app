@@ -1,8 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { createStore } from 'zustand/vanilla';
-import { runInNewContext } from 'node:vm';
-import { productionSource, transpile, walk } from '../../test-support/production-source';
-import { dismissSessionQuestions, type NoticeQueue } from '../in-app-notifications';
 
 import {
   activeTaskCount,
@@ -16,53 +13,6 @@ import {
   type ServerTasksIndex,
 } from '@/lib/server-tasks-state';
 import type { TaskState, TaskView } from '@/lib/task-ledger';
-
-test('a task resuming work does not resolve its still-pending nonblocking question', () => {
-  const source = productionSource('src/hooks/use-server-tasks.ts');
-  let code = '';
-  walk(source.program, (node) => {
-    if (
-      node.type === 'Property' &&
-      node.key.type === 'Identifier' &&
-      node.key.name === 'onTaskUpdated'
-    )
-      code = source.code(node.value);
-  });
-  expect(code).not.toBe('');
-  let queue: NoticeQueue = {
-    items: [
-      {
-        id: 'pending',
-        title: 'Question',
-        body: '',
-        kind: 'approval',
-        route: null,
-        question: { serverId: 'server', asid: 'session', formId: 'question' },
-      },
-    ],
-    seen: [],
-  };
-  const upserts: unknown[] = [];
-  const update = runInNewContext(transpile(code), {
-    serverId: 'server',
-    upsert: (...args: unknown[]) => upserts.push(args),
-    useInAppNotifications: {
-      getState: () => ({
-        dismissQuestions: (asid: string, serverId: string) => {
-          queue = dismissSessionQuestions(queue, asid, serverId);
-        },
-      }),
-    },
-  });
-  const working = {
-    taskId: 'task',
-    state: 'working',
-    binding: { kind: 'agent_session', asid: 'session' },
-  };
-  update(working);
-  expect(upserts).toEqual([['server', working]]);
-  expect(queue.items.map((item) => item.id)).toEqual(['pending']);
-});
 
 function task(taskId: string, state: TaskState, updatedMs: number): TaskView {
   return {

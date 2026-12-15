@@ -8,8 +8,8 @@ wait stable 400 5000
 is visible "${TARGET}"
 
 # section root-and-child
-# The manifest checks the actual mode/status captions before retaining pixels.
-# Its regex matcher handles Android's combined label and iOS's separate value.
+# Verify the root, child and grandchild are reachable before opening their detail.
+# Status is checked on the selected session's detail below, independent of captions.
 snapshot
 screenshot "shots/session-tree-root-child-caption.png"
 
