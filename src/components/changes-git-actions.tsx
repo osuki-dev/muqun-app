@@ -1,16 +1,24 @@
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { resolveFontStyle, Text, TextField, useThemeTokens, useToast } from '@osuki-dev/ui';
+import { Dialog, resolveFontStyle, Text, TextField, useThemeTokens, useToast } from '@osuki-dev/ui';
 
 import { useAppearanceProfile } from '@/components/appearance-profile-provider';
 import { PressableScale } from '@/components/pressable-scale';
 import { SHEET_LADDER } from '@/components/sheet-scene';
 import { useSurfaceBackground } from '@/hooks/use-surface-background';
 import { useMonoFontFamily } from '@/hooks/use-user-fonts';
-import { BranchIcon, CloseIcon, DisclosureDownIcon, DisclosureUpIcon, DoneIcon } from '@/icons';
+import {
+  BranchIcon,
+  CloseIcon,
+  DisclosureDownIcon,
+  DisclosureUpIcon,
+  DoneIcon,
+  MoveDownIcon,
+  MoveUpIcon,
+} from '@/icons';
 import type { VcsFilesMode, VcsRepoState } from '@/lib/agent-protocol';
 import { agentRequestErrorDetail, isAgentOfflineError } from '@/lib/agent-request-error';
 import {
@@ -55,13 +63,14 @@ export interface ChangesGitActionsProps {
   truncated: boolean;
   refreshToken: number;
   onMutated: () => void;
+  discardAll?: () => Promise<void>;
 }
 
 type BusyAction =
   | 'stage_all'
   | 'unstage_all'
   | 'checkout'
-  | 'fetch'
+  | 'discard_all'
   | 'pull'
   | 'push'
   | 'commit'
@@ -79,7 +88,7 @@ function formatOpsError(err: unknown, offlineText: string, fallbackText: string)
 
 /**
  * Compact Git workbench controls for `ChangesSheet` when the Gateway advertises
- * `vcs_git_ops_v1`: branch switch, Fetch/Pull/Push sync, batch stage/unstage,
+ * `vcs_git_ops_v1`: branch switch, Pull/Push sync, batch stage/unstage,
  * and 1-click Commit / Commit & Push with optional commit message input (auto-
  * generating a convention-matching message in an ephemeral session when blank).
  */
@@ -93,6 +102,7 @@ export const ChangesGitActions = memo(function ChangesGitActions({
   truncated,
   refreshToken,
   onMutated,
+  discardAll,
 }: ChangesGitActionsProps) {
   const { t } = useLingui();
   const theme = useThemeTokens();
@@ -106,6 +116,7 @@ export const ChangesGitActions = memo(function ChangesGitActions({
   const [commitMessage, setCommitMessage] = useState('');
   const [busyAction, setBusyAction] = useState<BusyAction>(null);
   const [commitPhase, setCommitPhase] = useState<VcsCommitPhase | null>(null);
+  const [confirmDiscardAll, setConfirmDiscardAll] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const commitAbortRef = useRef<AbortController | null>(null);
@@ -176,15 +187,10 @@ export const ChangesGitActions = memo(function ChangesGitActions({
   );
 
   const handleSync = useCallback(
-    (action: VcsSyncAction) => {
+    (action: 'pull' | 'push') => {
       runAction(action, async () => {
         const summary = await ops.sync(action);
-        const title =
-          action === 'fetch'
-            ? t`Fetched updates`
-            : action === 'pull'
-              ? t`Pulled changes`
-              : t`Pushed changes`;
+        const title = action === 'pull' ? t`Pulled changes` : t`Pushed changes`;
         showToast({ variant: 'success', title, message: summary });
         onMutated();
       });
@@ -302,13 +308,10 @@ export const ChangesGitActions = memo(function ChangesGitActions({
           : t`Committing…`
       : t`Commit & Push`;
 
-  const stageSummary = !indexed
-    ? t`All changes will be committed`
-    : stagedCount > 0 && (stagedCount < changes.length || unstagedCount > 0)
-      ? t`${plural(stagedCount, { one: '# file staged', other: '# files staged' })} · commits staged only`
-      : stagedCount > 0
-        ? t`${plural(stagedCount, { one: '# file staged', other: '# files staged' })}`
-        : t`Nothing staged · will stage all`;
+  const stageSummary =
+    indexed && stagedCount > 0
+      ? t`${plural(stagedCount, { one: '# staged', other: '# staged' })}`
+      : t`Commit all changes`;
 
   return (
     <Animated.View
@@ -316,22 +319,20 @@ export const ChangesGitActions = memo(function ChangesGitActions({
       entering={fadeIn('short')}
       exiting={fadeOut('micro')}
       style={styles.root}>
-      {/* Row 1: Branch switcher + Fetch / Pull / Push */}
-      <ScrollView
-        horizontal
-        bounces={false}
-        showsHorizontalScrollIndicator={false}
-        style={styles.toolbarViewport}
-        contentContainerStyle={styles.toolbarRow}>
-        {canPickBranch ? (
+      <View style={styles.toolbarRow}>
+        {
           <PressableScale
             testID="changes-branch-picker-toggle"
             accessibilityRole="button"
             accessibilityLabel={t`Switch branch: ${branchLabel}`}
-            accessibilityState={{ expanded: branchPickerOpen, disabled: busy }}
-            disabled={busy}
+            accessibilityState={{ expanded: branchPickerOpen, disabled: busy || !canPickBranch }}
+            disabled={busy || !canPickBranch}
             onPress={toggleBranchPicker}
-            style={[styles.chip, { borderRadius: chipRadius, backgroundColor: neutralFill }]}>
+            style={[
+              styles.chip,
+              styles.branchChip,
+              { borderRadius: chipRadius, backgroundColor: neutralFill },
+            ]}>
             {busyAction === 'checkout' ? (
               <ActivityIndicator size="small" color={theme.colors.primary} />
             ) : (
@@ -352,36 +353,52 @@ export const ChangesGitActions = memo(function ChangesGitActions({
               <DisclosureDownIcon size={13} color={theme.colors.textMuted} />
             )}
           </PressableScale>
-        ) : null}
+        }
 
-        <SyncChip
-          testID="changes-sync-fetch"
-          label={t`Fetch`}
-          busy={busyAction === 'fetch'}
-          disabled={busy}
-          fill={neutralFill}
-          radius={chipRadius}
-          onPress={() => handleSync('fetch')}
-        />
-        <SyncChip
+        <IconAction
           testID="changes-sync-pull"
           label={behind > 0 ? t`Pull ↓${behind}` : t`Pull`}
           busy={busyAction === 'pull'}
           disabled={busy}
           fill={neutralFill}
           radius={chipRadius}
-          onPress={() => handleSync('pull')}
-        />
-        <SyncChip
+          onPress={() => handleSync('pull')}>
+          <MoveDownIcon size={19} color={theme.colors.text} />
+        </IconAction>
+        <IconAction
           testID="changes-sync-push"
           label={ahead > 0 ? t`Push ↑${ahead}` : t`Push`}
           busy={busyAction === 'push'}
           disabled={busy}
           fill={neutralFill}
           radius={chipRadius}
-          onPress={() => handleSync('push')}
-        />
-      </ScrollView>
+          onPress={() => handleSync('push')}>
+          <MoveUpIcon size={19} color={theme.colors.text} />
+        </IconAction>
+        <IconAction
+          testID="changes-commit-button"
+          label={commitButtonLabel}
+          busy={busyAction === 'commit'}
+          disabled={busy || !showCommitBox}
+          fill={neutralFill}
+          radius={chipRadius}
+          onPress={() => handleCommit(false)}>
+          <DoneIcon size={19} color={theme.colors.text} />
+        </IconAction>
+        <IconAction
+          testID="changes-commit-push-button"
+          label={commitPushButtonLabel}
+          busy={busyAction === 'commit_push'}
+          disabled={busy || !showCommitBox}
+          fill={neutralFill}
+          radius={chipRadius}
+          onPress={() => handleCommit(true)}>
+          <View style={styles.combinedIcon}>
+            <DoneIcon size={14} color={theme.colors.primary} />
+            <MoveUpIcon size={14} color={theme.colors.primary} />
+          </View>
+        </IconAction>
+      </View>
 
       {/* Expandable local branch picker */}
       {branchPickerOpen && canPickBranch ? (
@@ -478,6 +495,23 @@ export const ChangesGitActions = memo(function ChangesGitActions({
                     )}
                   </PressableScale>
                 ) : null}
+                {discardAll ? (
+                  <PressableScale
+                    testID="changes-discard-all"
+                    accessibilityRole="button"
+                    accessibilityLabel={t`Discard all`}
+                    disabled={busy}
+                    onPress={() => setConfirmDiscardAll(true)}
+                    style={styles.stageLink}>
+                    {busyAction === 'discard_all' ? (
+                      <ActivityIndicator size="small" color={theme.colors.danger} />
+                    ) : (
+                      <Text variant="caption" color={theme.colors.danger}>
+                        <Trans>Discard all</Trans>
+                      </Text>
+                    )}
+                  </PressableScale>
+                ) : null}
               </View>
             ) : null}
           </View>
@@ -488,7 +522,7 @@ export const ChangesGitActions = memo(function ChangesGitActions({
               accessibilityLabel={t`Commit message`}
               value={commitMessage}
               onChangeText={setCommitMessage}
-              placeholder={t`Commit message (leave blank for AI)`}
+              placeholder={t`Message (optional · AI)`}
               placeholderTextColor={theme.colors.textSubtle}
               editable={!busy}
               returnKeyType="done"
@@ -506,61 +540,31 @@ export const ChangesGitActions = memo(function ChangesGitActions({
               </PressableScale>
             ) : null}
           </View>
-
-          <View style={styles.commitButtons}>
-            <PressableScale
-              testID="changes-commit-button"
-              accessibilityRole="button"
-              accessibilityLabel={commitButtonLabel}
-              accessibilityState={{ busy: busyAction === 'commit', disabled: busy }}
-              disabled={busy}
-              onPress={() => handleCommit(false)}
-              style={[
-                styles.actionButton,
-                {
-                  borderRadius: chipRadius,
-                  backgroundColor: neutralFill,
-                  opacity: busy && busyAction !== 'commit' ? 0.55 : 1,
-                },
-              ]}>
-              {busyAction === 'commit' ? (
-                <ActivityIndicator size="small" color={theme.colors.primary} />
-              ) : null}
-              <Text variant="caption" weight="semibold" color={theme.colors.text} numberOfLines={1}>
-                {commitButtonLabel}
-              </Text>
-            </PressableScale>
-
-            <PressableScale
-              testID="changes-commit-push-button"
-              accessibilityRole="button"
-              accessibilityLabel={commitPushButtonLabel}
-              accessibilityState={{ busy: busyAction === 'commit_push', disabled: busy }}
-              disabled={busy}
-              onPress={() => handleCommit(true)}
-              style={[
-                styles.actionButton,
-                {
-                  borderRadius: chipRadius,
-                  backgroundColor: theme.colors.primary,
-                  opacity: busy && busyAction !== 'commit_push' ? 0.55 : 1,
-                },
-              ]}>
-              {busyAction === 'commit_push' ? (
-                <ActivityIndicator size="small" color={theme.colors.onPrimary} />
-              ) : null}
-              <Text
-                variant="caption"
-                weight="semibold"
-                color={theme.colors.onPrimary}
-                numberOfLines={1}>
-                {commitPushButtonLabel}
-              </Text>
-            </PressableScale>
-          </View>
         </View>
       ) : null}
 
+      {confirmDiscardAll ? (
+        <Dialog
+          visible
+          tone="danger"
+          title={t`Discard all changes?`}
+          message={t`Discard staged and unstaged changes and delete untracked files. This cannot be undone.`}
+          onClose={() => setConfirmDiscardAll(false)}
+          actionLayout="row"
+          actions={[
+            { id: 'cancel', label: t`Cancel`, onPress: () => setConfirmDiscardAll(false) },
+            {
+              id: 'discard',
+              label: t`Discard all`,
+              tone: 'destructive',
+              onPress: () => {
+                setConfirmDiscardAll(false);
+                if (discardAll) runAction('discard_all', discardAll);
+              },
+            },
+          ]}
+        />
+      ) : null}
       {/* Inline error notice */}
       {actionError ? (
         <Animated.View
@@ -588,7 +592,7 @@ export const ChangesGitActions = memo(function ChangesGitActions({
   );
 });
 
-const SyncChip = memo(function SyncChip({
+const IconAction = memo(function IconAction({
   testID,
   label,
   busy,
@@ -596,6 +600,7 @@ const SyncChip = memo(function SyncChip({
   fill,
   radius,
   onPress,
+  children,
 }: {
   testID: string;
   label: string;
@@ -604,8 +609,10 @@ const SyncChip = memo(function SyncChip({
   fill: string;
   radius: number;
   onPress: () => void;
+  children: ReactNode;
 }) {
   const theme = useThemeTokens();
+  const { showToast } = useToast();
   return (
     <PressableScale
       testID={testID}
@@ -614,29 +621,23 @@ const SyncChip = memo(function SyncChip({
       accessibilityState={{ busy, disabled }}
       disabled={disabled}
       onPress={onPress}
+      onLongPress={() => showToast({ message: label })}
       style={[
-        styles.chip,
+        styles.iconButton,
         {
           borderRadius: radius,
           backgroundColor: fill,
           opacity: disabled && !busy ? 0.55 : 1,
         },
       ]}>
-      {busy ? (
-        <ActivityIndicator size="small" color={theme.colors.primary} />
-      ) : (
-        <Text variant="caption" weight="semibold" color={theme.colors.text} numberOfLines={1}>
-          {label}
-        </Text>
-      )}
+      {busy ? <ActivityIndicator size="small" color={theme.colors.primary} /> : children}
     </PressableScale>
   );
 });
 
 const styles = StyleSheet.create({
   root: { gap: SHEET_LADDER.gap },
-  toolbarViewport: { flexGrow: 0, minWidth: 0, width: '100%' },
-  toolbarRow: { flexDirection: 'row', alignItems: 'center', gap: SHEET_LADDER.gap },
+  toolbarRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   chip: {
     minHeight: 30,
     paddingHorizontal: 10,
@@ -646,7 +647,10 @@ const styles = StyleSheet.create({
     gap: 5,
     borderCurve: 'continuous',
   },
-  branchText: { maxWidth: 150 },
+  branchChip: { flex: 1, minWidth: 0 },
+  branchText: { flex: 1, minWidth: 0 },
+  iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  combinedIcon: { flexDirection: 'row', alignItems: 'center' },
   branchListBox: {
     borderWidth: StyleSheet.hairlineWidth,
     borderCurve: 'continuous',
@@ -674,7 +678,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   stageSummary: { flex: 1, minWidth: 0 },
-  stageActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stageActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
   stageLink: { minHeight: 24, justifyContent: 'center' },
   inputRow: {
     flexDirection: 'row',
@@ -690,21 +694,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   clearButton: { padding: 4 },
-  commitButtons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SHEET_LADDER.gap,
-  },
-  actionButton: {
-    flex: 1,
-    minHeight: 36,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    borderCurve: 'continuous',
-  },
   errorRow: {
     flexDirection: 'row',
     alignItems: 'center',

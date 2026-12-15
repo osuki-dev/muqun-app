@@ -360,6 +360,8 @@ wait stable 300 5000
 open "dev.osuki.muqun" --relaunch
 
 # section s74
+# A cold development launch must finish loading its Metro bundle first.
+wait "id=launch-settled" 60000
 wait "role=button label=\"Settings\"" 15000
 
 # section s75

@@ -1,3 +1,7 @@
+import { SessionDraftNotice } from './session-draft-notice';
+import { useSessionDraft } from '@/hooks/use-session-draft';
+import { hasTaskChildren, isAssignedBot } from '@/lib/agent-task-sessions';
+import { useServerTasks } from '@/hooks/use-server-tasks';
 import { agentEntryPreviews } from '@/lib/agent-entry-preview';
 import { useForegroundAgentSession } from '@/hooks/use-foreground-agent-session';
 import { describeConnectionError } from '@/lib/network-error';
@@ -797,7 +801,21 @@ export const AgentWorkbench = memo(function AgentWorkbench({
    * silence.
    */
   const agentChoice = useSelectedAgent(serverId);
-  const activeAgentId = sessionInfo?.agent_id ?? agentChoice.selected;
+  const sessionAgentId = activeAsid
+    ? (sessionInfo?.agent_id ??
+      foregroundSessionAgent(preparationBindings, preparationSource, activeAsid) ??
+      sessions.find((session) => session.asid === activeAsid)?.agent_id ??
+      (activeAsid === initialAsid ? initialAgentId : undefined))
+    : undefined;
+  const draftIdentityReady = !activeAsid || Boolean(sessionAgentId);
+  const activeAgentId = sessionAgentId ?? agentChoice.selected;
+  const draftAgentId = draftIdentityReady ? (activeAgentId ?? '') : '';
+  const sessionDraft = useSessionDraft(
+    serverId,
+    draftAgentId,
+    activeAsid ?? `new:${sessionId}`,
+    visible && draftIdentityReady
+  );
   const agentFeatures = useAgentFeatures(serverId, activeAgentId);
   // Prompts and Stop also reach a terminal-held conversation that takes input.
   const canSendPrompts = canInteractNatively || terminalPromptInput(runtime, agentFeatures);
@@ -5941,10 +5959,13 @@ export const AgentWorkbench = memo(function AgentWorkbench({
    * chosen yet there is nothing to filter against, so the list stands as it is
    * rather than coming back empty.
    */
+  const { tasks: ledgerTasks } = useServerTasks(serverId);
   const workspaceRoots = useMemo(() => {
     // The agent first: the listing is asked for one agent, but the default
     // agent is never named on the wire, and live updates arrive for every agent.
-    const agentSessions = sessionsOfAgent(sessions, listAgentId);
+    const agentSessions = sessionsOfAgent(sessions, listAgentId).filter(
+      (session) => !isAssignedBot(ledgerTasks, session.asid, session.agent_id)
+    );
     if (!activeDirectory && !activeProject)
       return includeOpenedRoot(agentSessions, sessionInfo, activeAsid);
     const scoped = sessionsInWorkspace(agentSessions, {
@@ -5953,7 +5974,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       ...(activeProject?.canonical ? { canonical: activeProject.canonical } : {}),
     });
     return includeOpenedRoot(scoped, sessionInfo, activeAsid);
-  }, [sessions, listAgentId, activeDirectory, activeProject, sessionInfo, activeAsid]);
+  }, [sessions, listAgentId, activeDirectory, activeProject, sessionInfo, activeAsid, ledgerTasks]);
 
   const sessionIndex = useMemo(
     () =>
@@ -5971,10 +5992,16 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     () => buildSessionStrip(workspaceRoots, childrenByParent, activeAsid),
     [workspaceRoots, childrenByParent, activeAsid]
   );
-  const rootStrip = useMemo(
-    () => buildRootSessionStrip(workspaceRoots, childrenByParent, activeAsid),
-    [workspaceRoots, childrenByParent, activeAsid]
-  );
+  const rootStrip = useMemo(() => {
+    const strip = buildRootSessionStrip(workspaceRoots, childrenByParent, activeAsid);
+    return {
+      ...strip,
+      nodes: strip.nodes.map((node) => ({
+        ...node,
+        hasChildren: node.hasChildren || hasTaskChildren(ledgerTasks, node.session),
+      })),
+    };
+  }, [workspaceRoots, childrenByParent, activeAsid, ledgerTasks]);
   const activeParent = useMemo(
     () => parentOf(activeAsid, sessionIndex),
     [activeAsid, sessionIndex]
@@ -6824,12 +6851,15 @@ export const AgentWorkbench = memo(function AgentWorkbench({
 
       {/* Floating Glass Composer at Bottom */}
       <AgentComposer
+        key={JSON.stringify([serverId, draftAgentId, activeAsid ?? sessionId])}
+        draftMemory={sessionDraft.memory}
+        fieldHeader={<SessionDraftNotice entry={sessionDraft.entry} choose={sessionDraft.choose} />}
         commandServerId={serverId}
         voiceContext={visible ? JSON.stringify([serverId, sessionId, activeAsid ?? 'new']) : ''}
         mentionComputers={mentionComputers}
         mentionAgents={mentionAgents}
         mentionSessions={mentionSessions}
-        disabled={isOffline}
+        disabled={isOffline || !draftIdentityReady}
         agentName={agentName}
         agentKind={activeAgentEntry?.kind}
         running={isRunning && canSendPrompts}

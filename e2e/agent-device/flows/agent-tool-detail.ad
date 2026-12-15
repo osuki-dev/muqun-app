@@ -72,8 +72,12 @@ wait "id=agent-session-tree-row-demo-tree-branch" 10000
 open "muqun://agent-subagent-detail?asid=demo-tree-leaf-20"
 wait "id=agent-subagent-detail-transcript" 10000
 wait stable 400 5000
+# Tool runs start folded. Open the group before inspecting an individual call.
+press "id=agent-tool-group-grp_demo-tool-shell"
+wait "id=agent-tool-toggle" 10000
 
 # section log-collapsed
+# Group summaries may show the command; only the output and detail action fold.
 is hidden "id=agent-tool-open-detail"
 snapshot
 screenshot "shots/tool-${TOOL_NAME}-collapsed.png"

@@ -1,3 +1,4 @@
+import { isAssignedBot } from '@/lib/agent-task-sessions';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import { useThemeTokens, PressableScale, Text, TextField } from '@osuki-dev/ui';
@@ -234,6 +235,7 @@ export function useHomeRecentEntries({
   connectionShortcutsElsewhere?: boolean;
 }) {
   const entries = useHomeRecentsStore((state) => state.entries);
+  const taskIndex = useServerTasksStore((state) => state.index);
   const hydrated = useHomeRecentsStore((state) => state.hydrated);
   const goneSessions = useGoneAgentSessions((state) => state.hidden);
   // The dock's conversations are rows before any read names them.
@@ -395,7 +397,13 @@ export function useHomeRecentEntries({
     threads: Object.values(threads),
     connectionShortcutsElsewhere,
   });
-  return available;
+  return available.filter((entry) => {
+    const target = entry.destination.type !== 'pane' ? entry.destination.target : undefined;
+    return (
+      target?.kind !== 'agent-session' ||
+      !isAssignedBot(taskIndex[target.serverId]?.tasks, target.asid, target.agentId ?? 'opencode')
+    );
+  });
 }
 
 /** Shared Classic pane inventory, ranked by explicit visits without recording synthetic visits. */

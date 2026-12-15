@@ -13,7 +13,6 @@ import { ChangesGitActions, type ChangesGitOpsConfig } from '@/components/change
 import type { ChangeTreeHandlers } from '@/components/change-tree-rows';
 import { DiffRowList } from '@/components/diff-rows';
 import { usePaneChatColors } from '@/components/pane-chat-blocks';
-import { SettingsSegmented } from '@/components/settings-segmented';
 import {
   SheetScene,
   SheetSceneNotice,
@@ -35,7 +34,12 @@ import {
   nextDiffContext,
   type ChangeTreeSection,
 } from '@/lib/change-tree';
-import { repoLine, type ChangeListing, type ChangesApi } from '@/lib/changes-api';
+import {
+  discardListedChanges,
+  repoLine,
+  type ChangeListing,
+  type ChangesApi,
+} from '@/lib/changes-api';
 import type { ChangesWorktreeContext } from '@/lib/changes-worktree-context';
 import {
   applyPatchPage,
@@ -47,6 +51,7 @@ import {
   type GitFilePatchState,
 } from '@/lib/git-diff';
 import { fadeIn } from '@/lib/motion';
+import { settleAfter } from '@/lib/compiler-safe-control-flow';
 import { describeGatewayFailure } from '@/lib/network-error';
 
 /**
@@ -54,9 +59,8 @@ import { describeGatewayFailure } from '@/lib/network-error';
  * for an agent session and for a terminal pane alike.
  *
  * Read top to bottom the way a reader supervising an agent from a phone asks
- * the questions: which branch, in the heading's detail line; whether it is
- * dirty and by how much, in the caption; which comparison, as a segmented
- * control when the gateway offers a base; which checkout, as the caller's
+ * the questions: which branch, in the action row; whether it is
+ * dirty and by how much, in the caption; which checkout, as the caller's
  * switcher; then the files, grouped the way `git status` reports them
  * (conflicts, staged, unstaged, untracked) when the listing carries the
  * index, each row opening its patch in place.
@@ -559,19 +563,6 @@ export const ChangesSheet = memo(function ChangesSheet({
   }, [onRefresh]);
   const retry = useCallback(() => setReload((count) => count + 1), []);
 
-  const changeScope = useCallback(
-    (next: VcsFilesMode) => {
-      if (next === scope) return;
-      // A different comparison is different text; the list starts collapsed
-      // again, which is also the honest reading position.
-      setExpandedOrder([]);
-      setMenuPath(null);
-      setListing(EMPTY_LISTING);
-      setScope(next);
-    },
-    [scope]
-  );
-
   const changesByPath = useMemo(
     () => new Map(listing.changes.map((change) => [change.path, change])),
     [listing.changes]
@@ -774,6 +765,13 @@ export const ChangesSheet = memo(function ChangesSheet({
       });
   };
 
+  const discardAll = useCallback(async () => {
+    if (!canDiscard || !api.discard) return;
+    const discard = api.discard;
+    // A failure may follow successful writes. Always reload actual disk state.
+    await settleAfter(() => discardListedChanges(listing.changes, discard), refresh);
+  }, [api, canDiscard, listing.changes, refresh]);
+
   const treeHandlers = useMemo<ChangeTreeHandlers>(
     () => ({
       onToggleDir: toggleDir,
@@ -953,9 +951,6 @@ export const ChangesSheet = memo(function ChangesSheet({
         ? t`The working tree matches the last commit.`
         : null;
 
-  const workingLabel = t`Uncommitted changes`;
-  const branchLabel = base ? t`Compared with ${base}` : '';
-
   const discardName = discardTarget?.path.split('/').pop() ?? '';
   const discardUntracked = discardTarget?.status === 'untracked';
 
@@ -973,7 +968,7 @@ export const ChangesSheet = memo(function ChangesSheet({
         worktree || repo ? (
           <View style={{ gap: 4 }}>
             {worktree ? <ChangesWorktreeLine worktree={worktree} /> : null}
-            {repo ? <ChangesRepoLine repo={repo} /> : null}
+            {repo && !gitOps ? <ChangesRepoLine repo={repo} /> : null}
           </View>
         ) : undefined
       }
@@ -999,22 +994,6 @@ export const ChangesSheet = memo(function ChangesSheet({
       }
       header={
         <>
-          {base ? (
-            // The comparison is a choice between two named things, so it is
-            // drawn as one: a segmented control, not a menu hanging off the
-            // heading. Only when there is a base to compare with.
-            <Animated.View entering={fadeIn('short')}>
-              <SettingsSegmented
-                testID="agent-changes-scope"
-                options={[
-                  { label: workingLabel, value: 'working' },
-                  { label: branchLabel, value: 'branch' },
-                ]}
-                value={scope}
-                onChange={(next) => changeScope(next === 'branch' ? 'branch' : 'working')}
-              />
-            </Animated.View>
-          ) : null}
           {switcher}
           {gitOps ? (
             <ChangesGitActions
@@ -1029,6 +1008,7 @@ export const ChangesSheet = memo(function ChangesSheet({
               truncated={listing.truncated}
               refreshToken={reload}
               onMutated={refresh}
+              discardAll={canDiscard ? discardAll : undefined}
             />
           ) : null}
           {error && fileCount > 0 ? (

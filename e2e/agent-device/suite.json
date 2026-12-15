@@ -213,6 +213,12 @@
       "program": "flows/simulator",
       "tags": ["full", "workspace", "simulator"],
       "platforms": ["ios", "android"]
+    },
+    {
+      "name": "agent-task-notice",
+      "program": "flows/agent-task-notice",
+      "tags": ["full", "agents"],
+      "platforms": ["ios", "android"]
     }
   ],
   "programs": {
@@ -1962,14 +1968,6 @@
         "run": "flows/file-mentions.ad#s3"
       },
       {
-        "target": {
-          "text": "Files in this workspace"
-        },
-        "mode": "visible",
-        "timeout": 6000,
-        "run": "flows/file-mentions.ad#s4"
-      },
-      {
         "target": { "id": "file-mention-app.json" },
         "mode": "scroll",
         "direction": "down",
@@ -2026,13 +2024,6 @@
         },
         "mode": "visible",
         "run": "flows/file-mentions.ad#s10"
-      },
-      {
-        "target": {
-          "text": "Files in this workspace"
-        },
-        "mode": "hidden",
-        "run": "flows/file-mentions.ad#s11"
       },
       {
         "target": {
@@ -2112,13 +2103,6 @@
       },
       {
         "target": {
-          "text": "Files in this workspace"
-        },
-        "mode": "hidden",
-        "run": "flows/file-mentions.ad#s25"
-      },
-      {
-        "target": {
           "text": "Mention app.json"
         },
         "mode": "hidden",
@@ -2152,13 +2136,6 @@
       },
       {
         "run": "flows/file-mentions.ad#s31"
-      },
-      {
-        "target": {
-          "text": "Files in this workspace"
-        },
-        "mode": "hidden",
-        "run": "flows/file-mentions.ad#s32"
       },
       {
         "target": {
@@ -7189,24 +7166,21 @@
       },
       {
         "target": {
-          "id": "agent-session-tree-row-demo-tree-root",
-          "text": "(Root session, )?build · Idle"
+          "id": "agent-session-tree-row-demo-tree-root"
         },
         "mode": "visible",
         "run": "flows/agent-session-tree.ad#visible"
       },
       {
         "target": {
-          "id": "agent-session-tree-row-demo-tree-branch",
-          "text": "(Research branch, )?build · Idle"
+          "id": "agent-session-tree-row-demo-tree-branch"
         },
         "mode": "visible",
         "run": "flows/agent-session-tree.ad#visible"
       },
       {
         "target": {
-          "id": "agent-session-tree-row-demo-tree-nested",
-          "text": "(Nested investigation, )?Demo researcher · research · Idle"
+          "id": "agent-session-tree-row-demo-tree-nested"
         },
         "mode": "visible",
         "run": "flows/agent-session-tree.ad#visible"
@@ -7581,11 +7555,6 @@
         "run": "flows/agent-tool-detail.ad#transcript-visible"
       },
       {
-        "target": { "text": "${TOOL_TARGET}" },
-        "mode": "hidden",
-        "run": "flows/agent-tool-detail.ad#hidden"
-      },
-      {
         "target": { "text": "${TOOL_OUTPUT}" },
         "mode": "hidden",
         "run": "flows/agent-tool-detail.ad#hidden"
@@ -7709,11 +7678,6 @@
         "run": "flows/agent-tool-detail.ad#open-tool"
       },
       {
-        "target": { "text": "${TOOL_TARGET}" },
-        "mode": "hidden",
-        "run": "flows/agent-tool-detail.ad#hidden"
-      },
-      {
         "target": { "text": "${TOOL_OUTPUT}" },
         "mode": "hidden",
         "run": "flows/agent-tool-detail.ad#hidden"
@@ -7809,6 +7773,10 @@
       {
         "run": "flows/home-summary.ad#home"
       }
+    ],
+    "flows/agent-task-notice": [
+      { "include": "subflows/open-demo" },
+      { "run": "flows/agent-task-notice.ad#inspect" }
     ]
   }
 }

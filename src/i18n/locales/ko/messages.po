@@ -524,12 +524,8 @@ msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}: 로드 안 됨, 최대 {cap}px"
 
 #: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
-msgstr "{stagedCount, plural, other {파일 #개 스테이징됨}}"
-
-#: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
-msgstr "{stagedCount, plural, other {파일 #개 스테이징됨}} · 스테이징된 항목만 커밋"
+msgid "{stagedCount, plural, one {# staged} other {# staged}}"
+msgstr "{stagedCount, plural, other {#개 스테이징됨}}"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -802,10 +798,6 @@ msgstr "QR 코드를 테두리 안에 맞춰 주세요"
 msgid "All"
 msgstr "전체"
 
-#: src/components/changes-git-actions.tsx
-msgid "All changes will be committed"
-msgstr "모든 변경 사항이 커밋됩니다"
-
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "모든 명령"
@@ -922,6 +914,10 @@ msgstr "외 {rest}개"
 #: src/components/task-row.tsx
 msgid "another computer"
 msgstr "다른 컴퓨터"
+
+#: src/components/session-draft-notice.tsx
+msgid "Another device changed this draft. Both versions are kept until you choose."
+msgstr "다른 기기에서 초안을 수정했습니다. 선택할 때까지 두 버전을 모두 보관합니다"
 
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
@@ -1304,6 +1300,7 @@ msgstr "카메라 접근 권한 필요"
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/file-computer-picker.tsx
@@ -1748,12 +1745,12 @@ msgid "Commit & Push"
 msgstr "커밋 후 푸시"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message"
-msgstr "커밋 메시지"
+msgid "Commit all changes"
+msgstr "모든 변경 커밋"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message (leave blank for AI)"
-msgstr "커밋 메시지 (비워 두면 AI가 작성)"
+msgid "Commit message"
+msgstr "커밋 메시지"
 
 #: src/components/changes-git-actions.tsx
 msgid "Committed and pushed"
@@ -1792,10 +1789,6 @@ msgstr "압축에 실패했습니다"
 #: src/components/agent-compaction-pill.tsx
 msgid "Compaction failed — tap to dismiss"
 msgstr "압축에 실패했습니다 — 탭하여 닫기"
-
-#: src/components/changes-sheet.tsx
-msgid "Compared with {base}"
-msgstr "{base}와(과) 비교"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Complete task"
@@ -2949,6 +2942,14 @@ msgstr "디렉터리"
 msgid "Discard"
 msgstr "버리기"
 
+#: src/components/changes-git-actions.tsx
+msgid "Discard all"
+msgstr "모두 버리기"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard all changes?"
+msgstr "모든 변경을 버릴까요?"
+
 #: src/components/change-tree-rows.tsx
 msgid "Discard changes"
 msgstr "변경 사항 버리기"
@@ -2960,6 +2961,10 @@ msgstr "{discardName}의 변경 사항을 버릴까요?"
 #: src/components/voice-input-button.tsx
 msgid "Discard recording"
 msgstr "녹음 삭제"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard staged and unstaged changes and delete untracked files. This cannot be undone."
+msgstr "스테이징 여부와 관계없이 변경을 버리고 추적되지 않는 파일을 삭제합니다. 되돌릴 수 없습니다"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-terminal-workspace.tsx
@@ -3062,6 +3067,14 @@ msgstr "테마 다운로드 중"
 #: src/components/update-status-banner.tsx
 msgid "Downloading…"
 msgstr "다운로드 중…"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. It will sync when connected."
+msgstr "초안을 이 기기에 저장했습니다. 연결되면 동기화합니다"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. Update Gateway to sync across devices."
+msgstr "초안을 이 기기에 저장했습니다. 기기 간 동기화를 위해 Gateway를 업데이트하세요"
 
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
@@ -3273,17 +3286,9 @@ msgstr "익숙한 컴퓨터 카드와 빠른 작업"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "코드베이스 탐색에 특화된 빠른 에이전트"
 
-#: src/components/changes-git-actions.tsx
-msgid "Fetch"
-msgstr "페치"
-
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "웹 페이지 가져오기"
-
-#: src/components/changes-git-actions.tsx
-msgid "Fetched updates"
-msgstr "업데이트를 가져왔습니다"
 
 #: src/components/agent-message-block.tsx
 msgid "File changes"
@@ -3972,6 +3977,10 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "모두 유지하고 준비된 롤백을 버리기"
 
+#: src/components/session-draft-notice.tsx
+msgid "Keep my draft"
+msgstr "내 초안 유지"
+
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "저장된 테마 유지"
@@ -4293,6 +4302,10 @@ msgstr "{0} 멘션"
 #: src/components/file-mention-panel.tsx
 msgid "Mentions"
 msgstr "멘션"
+
+#: src/components/changes-git-actions.tsx
+msgid "Message (optional · AI)"
+msgstr "메시지 (선택 · AI)"
 
 #: src/components/agent-message-block.tsx
 msgid "Message copied to clipboard"
@@ -4968,10 +4981,6 @@ msgstr "백그라운드에서 실행 중인 것이 없습니다. 도구 카드�
 #: src/components/agent-workbench.tsx
 msgid "Nothing staged"
 msgstr "준비된 것이 없습니다"
-
-#: src/components/changes-git-actions.tsx
-msgid "Nothing staged · will stage all"
-msgstr "스테이징 없음 · 모두 스테이징 후 커밋"
 
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
@@ -7514,6 +7523,10 @@ msgstr "새 {0}에게 줄 작업"
 msgid "Task options"
 msgstr "작업 설정"
 
+#: src/components/agent-message-block.tsx
+msgid "Task update"
+msgstr "작업 업데이트"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
@@ -7784,6 +7797,10 @@ msgstr "연결된 에이전트가 더 이상 해당 터미널에 없습니다"
 #: src/components/session-map.tsx
 msgid "The new terminal was created, but could not open it."
 msgstr "새 터미널이 생성되었지만 열 수 없습니다"
+
+#: src/components/session-draft-notice.tsx
+msgid "The other device cleared the draft"
+msgstr "다른 기기에서 초안을 비웠습니다"
 
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
@@ -8398,10 +8415,6 @@ msgstr "시뮬레이터에 입력"
 msgid "Unavailable"
 msgstr "사용할 수 없음"
 
-#: src/components/changes-sheet.tsx
-msgid "Uncommitted changes"
-msgstr "커밋되지 않은 변경 사항"
-
 #: src/components/agent-revert-plate.tsx
 #: src/components/agent-workbench.tsx
 #: src/i18n/labels.ts
@@ -8683,6 +8696,10 @@ msgstr "기기 암호 사용"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "한 컴퓨터로 모으기"
+
+#: src/components/session-draft-notice.tsx
+msgid "Use other draft"
+msgstr "다른 초안 사용"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

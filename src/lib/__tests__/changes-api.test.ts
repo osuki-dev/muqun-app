@@ -14,6 +14,7 @@ import {
   groupedChangeTreeRows,
 } from '../change-tree';
 import {
+  discardListedChanges,
   agentChangesApi,
   listingFromGitStatus,
   paneChangesApi,
@@ -581,4 +582,26 @@ describe('the repository line', () => {
     expect(repoLine(unborn)).toEqual({ kind: 'unborn', branch: null });
     expect(repoLine(undefined)).toBeNull();
   });
+});
+
+test('discard all visits only confirmed paths once and stops after an ambiguous failure', async () => {
+  const calls: string[] = [];
+  const changes = [
+    { path: 'tracked' },
+    { path: 'tracked' },
+    { path: 'new-file' },
+    { path: 'later' },
+  ];
+  await expect(
+    discardListedChanges(changes, async (path) => {
+      calls.push(path);
+      if (path === 'new-file') throw new Error('connection lost');
+    })
+  ).rejects.toThrow('connection lost');
+  expect(calls).toEqual(['tracked', 'new-file']);
+  calls.length = 0;
+  await discardListedChanges(changes, async (path) => {
+    calls.push(path);
+  });
+  expect(calls).toEqual(['tracked', 'new-file', 'later']);
 });

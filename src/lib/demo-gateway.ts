@@ -740,6 +740,29 @@ export function demoAgentSessionSnapshot(asid: string): AgentSessionSnapshot | n
   const sessions = [tree.root, ...Object.values(tree.childrenByParent).flat()];
   const info = sessions.find((session) => session.asid === asid);
   if (!info) return null;
+  if (asid === 'demo-tree-leaf-7') {
+    return {
+      info,
+      permissions: [],
+      forms: [],
+      inbox: [],
+      seq: 1,
+      timeline: [
+        {
+          id: 'demo-task-notice',
+          message_id: 'demo-task-notice',
+          role: 'user',
+          ordinal: 0,
+          seq: 1,
+          updated_ms: 1,
+          part: {
+            type: 'text',
+            text: '[Muqun task update]\n\nThe task "Catalog" finished:\n\n## Verification\n\n- **QA_NOTICE_RESULT**\n- Tests passed\n\n```text\nQA_NOTICE_CODE\n```',
+          },
+        },
+      ],
+    };
+  }
   if (asid === 'demo-tree-leaf-8') {
     return {
       info: { ...info, agent_id: 'claude' },

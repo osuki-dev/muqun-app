@@ -524,12 +524,8 @@ msgid "{slot}: not loaded, capped at {cap} px"
 msgstr "{slot}: não carregado, limitado a {cap} px"
 
 #: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}}"
-msgstr "{stagedCount, plural, one {# arquivo preparado} other {# arquivos preparados}}"
-
-#: src/components/changes-git-actions.tsx
-msgid "{stagedCount, plural, one {# file staged} other {# files staged}} · commits staged only"
-msgstr "{stagedCount, plural, one {# arquivo preparado} other {# arquivos preparados}} · faz commit apenas dos preparados"
+msgid "{stagedCount, plural, one {# staged} other {# staged}}"
+msgstr "{stagedCount, plural, one {# preparado} other {# preparados}}"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -802,10 +798,6 @@ msgstr "Alinhe o código QR dentro da moldura"
 msgid "All"
 msgstr "Todos"
 
-#: src/components/changes-git-actions.tsx
-msgid "All changes will be committed"
-msgstr "Todas as alterações serão incluídas no commit"
-
 #: src/app/commands.tsx
 msgid "All commands"
 msgstr "Todos os comandos"
@@ -922,6 +914,10 @@ msgstr "e mais {rest}"
 #: src/components/task-row.tsx
 msgid "another computer"
 msgstr "outro computador"
+
+#: src/components/session-draft-notice.tsx
+msgid "Another device changed this draft. Both versions are kept until you choose."
+msgstr "Outro dispositivo alterou o rascunho. As duas versões serão mantidas até você escolher"
 
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
@@ -1304,6 +1300,7 @@ msgstr "É preciso acesso à câmara"
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
+#: src/components/changes-git-actions.tsx
 #: src/components/changes-sheet.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/file-computer-picker.tsx
@@ -1748,12 +1745,12 @@ msgid "Commit & Push"
 msgstr "Commit e push"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message"
-msgstr "Mensagem de commit"
+msgid "Commit all changes"
+msgstr "Commitar todas as alterações"
 
 #: src/components/changes-git-actions.tsx
-msgid "Commit message (leave blank for AI)"
-msgstr "Mensagem de commit (deixe em branco para IA)"
+msgid "Commit message"
+msgstr "Mensagem de commit"
 
 #: src/components/changes-git-actions.tsx
 msgid "Committed and pushed"
@@ -1792,10 +1789,6 @@ msgstr "A compactação falhou"
 #: src/components/agent-compaction-pill.tsx
 msgid "Compaction failed — tap to dismiss"
 msgstr "A compactação falhou — toque para dispensar"
-
-#: src/components/changes-sheet.tsx
-msgid "Compared with {base}"
-msgstr "Comparado com {base}"
 
 #: src/components/agent-muqun-tool-body.tsx
 msgid "Complete task"
@@ -2949,6 +2942,14 @@ msgstr "Diretório"
 msgid "Discard"
 msgstr "Descartar"
 
+#: src/components/changes-git-actions.tsx
+msgid "Discard all"
+msgstr "Descartar tudo"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard all changes?"
+msgstr "Descartar todas as alterações?"
+
 #: src/components/change-tree-rows.tsx
 msgid "Discard changes"
 msgstr "Descartar alterações"
@@ -2960,6 +2961,10 @@ msgstr "Descartar as alterações em {discardName}?"
 #: src/components/voice-input-button.tsx
 msgid "Discard recording"
 msgstr "Descartar gravação"
+
+#: src/components/changes-git-actions.tsx
+msgid "Discard staged and unstaged changes and delete untracked files. This cannot be undone."
+msgstr "Descarta as alterações preparadas e não preparadas e exclui arquivos não rastreados. Não é possível desfazer"
 
 #. placeholder {0}: record.label
 #: src/components/ssh-terminal-workspace.tsx
@@ -3062,6 +3067,14 @@ msgstr "Baixando o tema"
 #: src/components/update-status-banner.tsx
 msgid "Downloading…"
 msgstr "Baixando…"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. It will sync when connected."
+msgstr "Rascunho salvo neste dispositivo. Será sincronizado quando houver conexão"
+
+#: src/components/session-draft-notice.tsx
+msgid "Draft saved on this device. Update Gateway to sync across devices."
+msgstr "Rascunho salvo neste dispositivo. Atualize o Gateway para sincronizar entre dispositivos"
 
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
@@ -3273,17 +3286,9 @@ msgstr "Cartões de computador familiares e ações rápidas"
 msgid "Fast agent specialized for exploring codebases."
 msgstr "Agente rápido especializado em explorar código"
 
-#: src/components/changes-git-actions.tsx
-msgid "Fetch"
-msgstr "Fetch"
-
 #: src/i18n/labels.ts
 msgid "Fetch a web page"
 msgstr "Obter uma página web"
-
-#: src/components/changes-git-actions.tsx
-msgid "Fetched updates"
-msgstr "Atualizações obtidas"
 
 #: src/components/agent-message-block.tsx
 msgid "File changes"
@@ -3972,6 +3977,10 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Manter tudo e descartar a reversão preparada"
 
+#: src/components/session-draft-notice.tsx
+msgid "Keep my draft"
+msgstr "Manter meu rascunho"
+
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Manter os temas guardados"
@@ -4293,6 +4302,10 @@ msgstr "Mencionar {0}"
 #: src/components/file-mention-panel.tsx
 msgid "Mentions"
 msgstr "Menções"
+
+#: src/components/changes-git-actions.tsx
+msgid "Message (optional · AI)"
+msgstr "Mensagem (opcional · IA)"
 
 #: src/components/agent-message-block.tsx
 msgid "Message copied to clipboard"
@@ -4968,10 +4981,6 @@ msgstr "Nada em execução em segundo plano. Desanexe um comando longo do cartã
 #: src/components/agent-workbench.tsx
 msgid "Nothing staged"
 msgstr "Nada preparado"
-
-#: src/components/changes-git-actions.tsx
-msgid "Nothing staged · will stage all"
-msgstr "Nada preparado · tudo será preparado"
 
 #: src/components/pane-chat-view.tsx
 msgid "Nothing to show yet."
@@ -7514,6 +7523,10 @@ msgstr "Tarefa para um novo {0}"
 msgid "Task options"
 msgstr "Opções da tarefa"
 
+#: src/components/agent-message-block.tsx
+msgid "Task update"
+msgstr "Atualização da tarefa"
+
 #: src/components/agent-composer.tsx
 #: src/components/agent-tasks-sheet.tsx
 #: src/components/agent-todo-block.tsx
@@ -7784,6 +7797,10 @@ msgstr "O agente associado já não está nesse terminal"
 #: src/components/session-map.tsx
 msgid "The new terminal was created, but could not open it."
 msgstr "O novo terminal foi criado, mas não foi possível abri-lo"
+
+#: src/components/session-draft-notice.tsx
+msgid "The other device cleared the draft"
+msgstr "O outro dispositivo limpou o rascunho"
 
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
@@ -8398,10 +8415,6 @@ msgstr "Escrever no simulador"
 msgid "Unavailable"
 msgstr "Indisponível"
 
-#: src/components/changes-sheet.tsx
-msgid "Uncommitted changes"
-msgstr "Alterações não confirmadas"
-
 #: src/components/agent-revert-plate.tsx
 #: src/components/agent-workbench.tsx
 #: src/i18n/labels.ts
@@ -8683,6 +8696,10 @@ msgstr "Usar o código do dispositivo"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Usar um computador"
+
+#: src/components/session-draft-notice.tsx
+msgid "Use other draft"
+msgstr "Usar outro rascunho"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

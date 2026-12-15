@@ -1,3 +1,4 @@
+import { useHomeTasksStore } from '@/stores/home-tasks';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useRef } from 'react';
 
@@ -11,6 +12,8 @@ export default function AgentSessionTreeScreen() {
   const bridgeRoot = useAgentSheetBridge((state) =>
     state.sessions.find((session) => session.asid === rootAsid)
   );
+  const serverId = useAgentSheetBridge((state) => state.serverId);
+  const tasks = useHomeTasksStore((state) => (serverId ? state.index[serverId]?.tasks : undefined));
   const bridgeChildren = useAgentSheetBridge((state) => state.childrenByParent);
   const bridgeSessionId = useAgentSheetBridge((state) => state.sessionId);
   const demoTree = useMemo(
@@ -31,6 +34,7 @@ export default function AgentSessionTreeScreen() {
   return (
     <AgentSessionTreeSheet
       root={root}
+      tasks={tasks}
       childrenByParent={childrenByParent}
       onPressNode={(node) => {
         if (node.depth === 0) {

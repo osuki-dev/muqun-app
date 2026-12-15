@@ -1,3 +1,5 @@
+import { useSessionDraft } from '@/hooks/use-session-draft';
+import { SessionDraftNotice } from './session-draft-notice';
 import { useHomeThreadTitle } from '@/hooks/use-home-thread-title';
 import type { SideInsets } from '@/hooks/use-side-insets';
 import { useLingui } from '@lingui/react/macro';
@@ -7,11 +9,7 @@ import { ControlsIcon } from '@/icons';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 
-import {
-  AgentComposer,
-  type ComposerDraftMemory,
-  type DraftInjector,
-} from '@/components/agent-composer';
+import { AgentComposer, type DraftInjector } from '@/components/agent-composer';
 import { useAppearanceProfile } from '@/components/appearance-profile-provider';
 import type { HomeLaunchController } from '@/components/home-launch-actions';
 import type { DockAutoHide } from '@/hooks/use-dock-auto-hide';
@@ -186,19 +184,6 @@ const NO_SKILLS: AgentCatalog['skills'] = [];
 const REFUSAL_SESSIONS_READ = 30;
 /** How long Send waits on the target's links before sending without mentions. */
 const MENTIONS_READ_TIMEOUT_MS = 2_000;
-
-/**
- * Home's unsent text, outside the dock. The phone page and the Pad page each
- * mount their own dock, and unfolding iPhone Duo (or resizing a window across
- * the Pad width) swaps one for the other mid-sentence.
- */
-let homeDockDraft = '';
-const HOME_DOCK_DRAFT: ComposerDraftMemory = {
-  read: () => homeDockDraft,
-  write: (text) => {
-    homeDockDraft = text;
-  },
-};
 
 export function HomeComposerDock({
   revealed,
@@ -501,6 +486,13 @@ export function HomeComposerDock({
   const threadSession = thread?.kind === 'session' ? thread : undefined;
   const threadSessionId = threadSession?.sessionId;
   const threadAsid = threadSession?.asid;
+  const draftVisible = useIsFocused();
+  const sharedDraft = useSessionDraft(
+    targetId ?? '',
+    threadAgentId ?? agentId ?? '',
+    threadAsid ?? 'new:home',
+    draftVisible
+  );
   const threadDirectory = threadSession?.directory;
   const threadCatalogAgentId = threadAgentId ? normalizeAgentId(threadAgentId) : undefined;
   const threadCatalogKey = threadSession
@@ -2300,6 +2292,7 @@ export function HomeComposerDock({
 
   return (
     <AgentComposer
+      key={JSON.stringify([targetId, threadAgentId ?? agentId, threadAsid ?? 'new:home'])}
       revealed={revealed}
       accessory={bar}
       dockUnderlay={replyDrawer}
@@ -2384,31 +2377,34 @@ export function HomeComposerDock({
       promptSuggestion={threadSession ? threadPromptSuggestion : undefined}
       inputAccessibilityLabel={replyContext}
       fieldHeader={
-        replyContext ? (
-          <View
-            testID="home-composer-reply-target"
-            accessible
-            accessibilityLabel={replyContext}
-            accessibilityLiveRegion="polite"
-            style={styles.replyContext}>
-            <Text variant="caption" color={theme.colors.textMuted}>{t`Reply to`}</Text>
-            <View style={styles.replyTarget}>
-              <Text
-                variant="caption"
-                weight="semibold"
-                color={theme.colors.primary}
-                numberOfLines={1}
-                ellipsizeMode="tail">
-                {replyTitle}
-              </Text>
+        <>
+          <SessionDraftNotice entry={sharedDraft.entry} choose={sharedDraft.choose} />
+          {replyContext ? (
+            <View
+              testID="home-composer-reply-target"
+              accessible
+              accessibilityLabel={replyContext}
+              accessibilityLiveRegion="polite"
+              style={styles.replyContext}>
+              <Text variant="caption" color={theme.colors.textMuted}>{t`Reply to`}</Text>
+              <View style={styles.replyTarget}>
+                <Text
+                  variant="caption"
+                  weight="semibold"
+                  color={theme.colors.primary}
+                  numberOfLines={1}
+                  ellipsizeMode="tail">
+                  {replyTitle}
+                </Text>
+              </View>
+              {replyAgentName ? (
+                <Text variant="caption" color={theme.colors.textMuted} numberOfLines={1}>
+                  {replyAgentName}
+                </Text>
+              ) : null}
             </View>
-            {replyAgentName ? (
-              <Text variant="caption" color={theme.colors.textMuted} numberOfLines={1}>
-                {replyAgentName}
-              </Text>
-            ) : null}
-          </View>
-        ) : undefined
+          ) : undefined}
+        </>
       }
       sessionId={threadSessionId ?? HOME_AGENT_SESSION_ID}
       {...(threadAsid ? { activeAsid: threadAsid } : {})}
@@ -2481,7 +2477,7 @@ export function HomeComposerDock({
       onInvokeSkill={invokeSkill}
       onClientCommand={clientCommand}
       injectDraftRef={injectDraftRef}
-      draftMemory={HOME_DOCK_DRAFT}
+      draftMemory={sharedDraft.memory}
       clearDraftRef={clearDraftRef}
       holdStagedAttachments={holdStagedFiles}
     />

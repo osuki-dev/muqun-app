@@ -319,3 +319,14 @@ export function paneChangesApi(
       : {}),
   };
 }
+
+/** Discard exactly the confirmed listing, once per path. Stop on any failure;
+ * never retry an ambiguous destructive request or include newly appearing files. */
+export async function discardListedChanges(
+  changes: readonly Pick<GitFileChange, 'path'>[],
+  discard: (path: string) => Promise<unknown>
+): Promise<void> {
+  for (const path of new Set(changes.map((change) => change.path))) {
+    await discard(path);
+  }
+}
