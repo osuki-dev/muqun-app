@@ -451,6 +451,7 @@ const SessionChip = memo(function SessionChip({
 
 /** See `AgentComposerProps.draftMemory`. */
 export type ComposerDraftMemory = {
+  attachments?: import('@/hooks/use-attachment-uploads').AttachmentMemory;
   read: () => string;
   write: (text: string) => void;
   subscribe?: (receive: (text: string) => void) => () => void;
@@ -1023,7 +1024,12 @@ export const AgentComposer = memo(function AgentComposer({
       ? (state.byServer[record.serverId] ?? NO_SERVER_CAPABILITIES)
       : NO_SERVER_CAPABILITIES
   );
-  const attachmentUploads = useAttachmentUploads(record, undefined, holdStagedAttachments);
+  const attachmentUploads = useAttachmentUploads(
+    record,
+    undefined,
+    holdStagedAttachments,
+    draftMemory?.attachments
+  );
   const pickScope = voiceContext ?? `${sessionId}:${activeAsid ?? 'new'}`;
   const addPickedFiles = attachmentUploads.addFiles;
   useEffect(() => {
@@ -1489,6 +1495,7 @@ export const AgentComposer = memo(function AgentComposer({
 
   const handleSend = useCallback(async () => {
     const trimmed = text.trim();
+    const sentAttachmentIds = attachmentUploads.attachments.map((file) => file.id);
     const hasAttachments = attachmentUploads.attachments.length > 0;
     if ((!trimmed && !hasAttachments) || sending || interactionBlocked) return;
 
@@ -1544,7 +1551,7 @@ export const AgentComposer = memo(function AgentComposer({
             attachmentUploads.awaitUploads,
             () => {
               clearAcceptedDraft(trimmed);
-              attachmentUploads.clearAttachments();
+              attachmentUploads.clearAttachments(sentAttachmentIds);
             }
           );
           if (result === 'upload-failed') {
@@ -1556,7 +1563,7 @@ export const AgentComposer = memo(function AgentComposer({
           } else if (result === 'obsolete' && attachmentSendGuard.owns(token)) {
             // A late result can beat the source-change effect. The field is
             // still locked by this request, so discard only its old staged files.
-            attachmentUploads.clearAttachments();
+            attachmentUploads.clearAttachments(sentAttachmentIds);
             setPreviewAttachmentId(null);
           }
         },
@@ -1601,7 +1608,7 @@ export const AgentComposer = memo(function AgentComposer({
         // is the behaviour every other composer in this app has.
         if (accepted === false) return;
         clearAcceptedDraft(trimmed);
-        attachmentUploads.clearAttachments();
+        attachmentUploads.clearAttachments(sentAttachmentIds);
       },
       () => {
         setSending(false);

@@ -1,11 +1,43 @@
 /** Revision-aware reconciliation, independent of storage and transport. */
-export type SharedDraft = { rev: number; text: string; updated_ms: number };
+export type DraftAttachment = { path: string; name: string; mime: string; size: number };
+export type SharedDraft = {
+  rev: number;
+  text: string;
+  updated_ms: number;
+  attachments?: DraftAttachment[];
+};
 export type LocalDraft = {
   text: string;
+  attachments?: DraftAttachment[];
   edited?: boolean;
   base?: SharedDraft;
   conflict?: SharedDraft;
 };
+
+export function parseDraftAttachments(value: unknown): DraftAttachment[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > 32) throw new Error('Unreadable draft attachments');
+  return value.map((file) => {
+    if (
+      !file ||
+      typeof file.path !== 'string' ||
+      typeof file.name !== 'string' ||
+      typeof file.mime !== 'string' ||
+      !Number.isSafeInteger(file.size) ||
+      file.size < 0
+    )
+      throw new Error('Unreadable draft attachment');
+    return { path: file.path, name: file.name, mime: file.mime, size: file.size };
+  });
+}
+export function sameDraft(
+  a: Pick<LocalDraft, 'text' | 'attachments'>,
+  b: Pick<LocalDraft, 'text' | 'attachments'>
+): boolean {
+  return (
+    a.text === b.text && JSON.stringify(a.attachments ?? []) === JSON.stringify(b.attachments ?? [])
+  );
+}
 
 export function parseSharedDraft(value: unknown): SharedDraft {
   const data = value as Partial<SharedDraft> | null;
@@ -18,29 +50,50 @@ export function parseSharedDraft(value: unknown): SharedDraft {
     data.updated_ms! < 0
   )
     throw new Error('Unreadable shared draft');
-  return { rev: data.rev!, text: data.text, updated_ms: data.updated_ms! };
+  return {
+    rev: data.rev!,
+    text: data.text,
+    updated_ms: data.updated_ms!,
+    attachments: parseDraftAttachments(data.attachments),
+  };
 }
 
 export function receiveDraft(local: LocalDraft, remote: SharedDraft): LocalDraft {
   if (local.base && remote.rev < local.base.rev) return local;
-  if (local.text === remote.text || (!local.edited && local.text === (local.base?.text ?? '')))
-    return { text: remote.text, base: remote };
-  if (remote.rev === (local.base?.rev ?? 0) || remote.text === local.base?.text)
-    return { text: local.text, edited: local.edited, base: remote };
+  if (sameDraft(local, remote) || (!local.edited && sameDraft(local, local.base ?? { text: '' })))
+    return { text: remote.text, attachments: remote.attachments, base: remote };
+  if (remote.rev === (local.base?.rev ?? 0) || (local.base && sameDraft(remote, local.base)))
+    return { ...local, base: remote, conflict: undefined };
   return { ...local, conflict: remote };
 }
 
 /** An accepted save updates the baseline, not text typed after it was sent. */
 export function acknowledgeDraft(local: LocalDraft, saved: SharedDraft): LocalDraft {
-  if (local.base && saved.rev < local.base.rev) return local;
-  return { text: local.text, edited: local.text !== saved.text, base: saved };
+  if (
+    (local.base && saved.rev < local.base.rev) ||
+    (local.conflict && saved.rev < local.conflict.rev)
+  )
+    return local;
+  const attachments = local.attachments?.map((file) => {
+    const normalized = saved.attachments?.find((other) => other.path === file.path);
+    return normalized ? { ...file, mime: normalized.mime, size: normalized.size } : file;
+  });
+  const next = { ...local, attachments };
+  return { ...next, edited: !sameDraft(next, saved), base: saved, conflict: undefined };
 }
 
-export function editDraft(local: LocalDraft, text: string): LocalDraft {
-  return { ...local, text, edited: text !== local.text || local.edited };
+export function editDraft(
+  local: LocalDraft,
+  text: string,
+  attachments = local.attachments
+): LocalDraft {
+  const next = { ...local, text, attachments };
+  return { ...next, edited: !sameDraft(next, local) || local.edited };
 }
 
-export function draftWrite(local: LocalDraft): { base_rev: number; text: string } | undefined {
-  if (local.conflict || (!local.edited && local.text === (local.base?.text ?? ''))) return;
-  return { base_rev: local.base?.rev ?? 0, text: local.text };
+export function draftWrite(
+  local: LocalDraft
+): { base_rev: number; text: string; attachments: DraftAttachment[] } | undefined {
+  if (local.conflict || (!local.edited && sameDraft(local, local.base ?? { text: '' }))) return;
+  return { base_rev: local.base?.rev ?? 0, text: local.text, attachments: local.attachments ?? [] };
 }

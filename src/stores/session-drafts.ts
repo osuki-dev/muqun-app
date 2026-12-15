@@ -11,18 +11,22 @@ import {
   draftWrite,
   editDraft,
   parseSharedDraft,
+  parseDraftAttachments,
   receiveDraft,
   type LocalDraft,
 } from '@/lib/session-draft';
+import type { PendingAttachment } from '@/lib/attachment-queue';
 
 export type DraftScope = { serverId: string; agentId: string; asid: string };
 export type DraftEntry = LocalDraft & {
+  uploads?: PendingAttachment[];
   status?: 'saving' | 'saved' | 'offline' | 'local' | 'conflict';
 };
 const entries = new Map<string, DraftEntry>();
 const listeners = new Map<string, Set<() => void>>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const flights = new Map<string, Promise<void>>();
+const localTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const SAVE_DELAY_MS = 1500;
 let storage: ReturnType<typeof createMMKV> | undefined;
 function store() {
@@ -48,6 +52,8 @@ export function readDraft(scope: DraftScope): DraftEntry {
       if (saved && typeof saved.text === 'string')
         entry = {
           text: saved.text,
+          attachments: parseDraftAttachments(saved.attachments),
+          uploads: Array.isArray(saved.uploads) ? saved.uploads : [],
           edited: saved.edited === true,
           base: saved.base ? parseSharedDraft(saved.base) : undefined,
           conflict: saved.conflict ? parseSharedDraft(saved.conflict) : undefined,
@@ -62,16 +68,68 @@ export function readDraft(scope: DraftScope): DraftEntry {
 }
 function put(scope: DraftScope, entry: DraftEntry) {
   const key = draftKey(scope);
+  // Upload work is device-local; a remote baseline never owns its file URIs.
+  entry = { ...entry, uploads: entry.uploads ?? entries.get(key)?.uploads };
   entries.set(key, entry);
+  if (!localTimers.has(key))
+    localTimers.set(
+      key,
+      setTimeout(() => flushLocalDraft(scope), SAVE_DELAY_MS)
+    );
+  for (const notify of listeners.get(key) ?? []) notify();
+}
+export function flushLocalDraft(scope: DraftScope) {
+  const key = draftKey(scope);
+  clearTimeout(localTimers.get(key));
+  localTimers.delete(key);
+  const entry = entries.get(key);
+  if (!entry) return;
   const serialized = JSON.stringify({
     text: entry.text,
+    attachments: entry.attachments,
+    uploads: entry.uploads,
     edited: entry.edited,
     base: entry.base,
     conflict: entry.conflict,
   });
   const storage = store();
   if (storage?.getString(key) !== serialized) storage?.set(key, serialized);
-  for (const notify of listeners.get(key) ?? []) notify();
+}
+export function readDraftUploads(scope: DraftScope): PendingAttachment[] {
+  const entry = readDraft(scope);
+  const local = entry.uploads ?? [];
+  const done = (entry.attachments ?? []).map((file) => {
+    const previous = local.find((item) => item.remotePath === file.path);
+    return {
+      ...previous,
+      id: previous?.id ?? `draft:${file.path}`,
+      localUri: previous?.localUri ?? '',
+      remotePath: file.path,
+      name: file.name,
+      mime: file.mime,
+      size: file.size,
+      status: 'done' as const,
+    };
+  });
+  return [...done, ...local.filter((file) => !file.remotePath)];
+}
+export function writeDraftUploads(scope: DraftScope, uploads: PendingAttachment[]) {
+  const previous = readDraft(scope);
+  const attachments = uploads
+    .filter((file) => file.status === 'done' && file.remotePath)
+    .map((file) => ({
+      path: file.remotePath!,
+      name: file.name,
+      mime: file.mime,
+      size: file.size ?? 0,
+    }));
+  if (
+    JSON.stringify(previous.uploads ?? []) === JSON.stringify(uploads) &&
+    JSON.stringify(previous.attachments ?? []) === JSON.stringify(attachments)
+  )
+    return;
+  put(scope, { ...editDraft(previous, previous.text, attachments), uploads });
+  scheduleSave(scope);
 }
 export function subscribeDraft(scope: DraftScope, listener: () => void) {
   const key = draftKey(scope);
@@ -105,12 +163,16 @@ export function chooseDraft(scope: DraftScope, version: 'local' | 'remote') {
   if (!entry.conflict) return;
   put(scope, {
     text: version === 'remote' ? entry.conflict.text : entry.text,
+    attachments: version === 'remote' ? entry.conflict.attachments : entry.attachments,
+    uploads: version === 'remote' ? [] : entry.uploads,
+    edited: version === 'local',
     base: entry.conflict,
   });
   void syncDraft(scope, true);
 }
 
 export function syncDraft(scope: DraftScope, flush = false): Promise<void> {
+  if (flush) flushLocalDraft(scope);
   const key = draftKey(scope);
   // Background reads must not bypass the typing debounce.
   if (timers.has(key)) {
@@ -125,7 +187,7 @@ export function syncDraft(scope: DraftScope, flush = false): Promise<void> {
     .records.find((r) => r.serverId === scope.serverId);
   const supported = useServerCapabilities
     .getState()
-    .byServer[scope.serverId]?.includes('agent_session_drafts_v1');
+    .byServer[scope.serverId]?.includes('agent_session_draft_attachments_v1');
   if (!record || !supported || !scope.asid || scope.asid.startsWith('new:')) {
     put(scope, {
       ...readDraft(scope),
