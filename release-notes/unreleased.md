@@ -5,10 +5,11 @@
 
 - Show marked Gateway task results as folded system notices, with Markdown details on expansion. The Lead receives the result immediately, independently of whether the notice is expanded.
 
-- Keep unsent session text when navigating or restarting the App. Compatible
-  Gateways synchronize drafts with Desktop through `agent_session_drafts_v1`.
+- Keep unsent session text and attachments when navigating or restarting the App.
+  Compatible Gateways synchronize uploaded attachments and text with Desktop
+  through `agent_session_draft_attachments_v1`.
   Offline edits remain local; concurrent changes preserve both versions for a
-  choice. Attachments are not included in draft synchronization.
+  choice. Pending uploads stay on their original device and resume when reopened.
 - Group delegated Bots beneath their Lead in recent sessions. Open the Bot list
   from the existing session chip above the composer, including cross-provider
   task sessions, without an extra top-bar entrance.
