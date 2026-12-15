@@ -7251,6 +7251,10 @@ msgstr "Iniciando…"
 msgid "Starts in a terminal"
 msgstr "Se inicia en una terminal"
 
+#: src/components/agent-account-limits-section.tsx
+msgid "Starts on first use"
+msgstr "Comienza con el primer uso"
+
 #: src/components/collaboration-notice.tsx
 msgid "Status unavailable"
 msgstr "Estado no disponible"

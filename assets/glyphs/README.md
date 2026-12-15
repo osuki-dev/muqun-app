@@ -51,8 +51,10 @@ See [AUDIT.md](./AUDIT.md) for the visual review and its limits.
   plate and with a cropped square viewBox. The source paths are retained.
   Sources and artwork-license limits for these marks are recorded in
   [the agent artwork notes](../agents/README.md).
-- `brand-cursor.svg`: Cursor cube mark from [Simple Icons 16.36.0](https://github.com/simple-icons/simple-icons/blob/16.36.0/icons/cursor.svg),
-  CC0-1.0; path and 24 × 24 viewBox unchanged. Brand reference: [Cursor](https://cursor.com/brand).
+- `brand-grok.svg`: Official Grok Build / xAI Grok orbital-slash mark normalized
+  to a 24 × 24 viewBox (`https://grok.com/images/favicon.svg`), replacing the
+  former `brand-cursor.svg` following the November 30, 2026 Cursor → Grok Build
+  rebrand.
 - `brand-claude.svg`: Claude mark from Simple Icons 16.36.0 (`icons/claude.svg`),
   CC0-1.0; path and 24 × 24 viewBox unchanged.
 - `brand-antigravity.svg`: Google's official Antigravity one-color press icon;

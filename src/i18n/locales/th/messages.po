@@ -7251,6 +7251,10 @@ msgstr "กำลังเริ่ม…"
 msgid "Starts in a terminal"
 msgstr "เริ่มในเทอร์มินัล"
 
+#: src/components/agent-account-limits-section.tsx
+msgid "Starts on first use"
+msgstr "เริ่มนับเมื่อใช้งานครั้งแรก"
+
 #: src/components/collaboration-notice.tsx
 msgid "Status unavailable"
 msgstr "สถานะไม่พร้อมใช้งาน"

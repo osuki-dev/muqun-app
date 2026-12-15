@@ -7251,6 +7251,10 @@ msgstr "시작하는 중…"
 msgid "Starts in a terminal"
 msgstr "터미널에서 시작"
 
+#: src/components/agent-account-limits-section.tsx
+msgid "Starts on first use"
+msgstr "첫 사용 시 타이머 시작"
+
 #: src/components/collaboration-notice.tsx
 msgid "Status unavailable"
 msgstr "상태를 확인할 수 없음"
