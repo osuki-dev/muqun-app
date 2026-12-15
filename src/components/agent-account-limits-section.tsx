@@ -208,10 +208,18 @@ function QuotaWindow({ window }: { window: AccountLimitWindow }) {
     window.remaining === null
       ? null
       : `${window.remaining.toLocaleString()}${window.unit === 'percent' ? '%' : ` ${window.unit}`}`;
+  const untouchedRollingWindow =
+    window.resets_at_ms === null &&
+    minutes !== null &&
+    minutes > 0 &&
+    ((window.unit === 'percent' && window.remaining !== null && window.remaining >= 100) ||
+      (window.used !== null && window.used <= 0));
   const reset =
-    window.resets_at_ms === null
-      ? t`Reset time not reported`
-      : t`Resets at ${new Date(window.resets_at_ms).toLocaleString()}`;
+    window.resets_at_ms !== null
+      ? t`Resets at ${new Date(window.resets_at_ms).toLocaleString()}`
+      : untouchedRollingWindow
+        ? t`Starts on first use`
+        : t`Reset time not reported`;
   return (
     <View style={styles.window}>
       <CompactRow

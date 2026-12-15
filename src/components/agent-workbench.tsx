@@ -1665,11 +1665,24 @@ export const AgentWorkbench = memo(function AgentWorkbench({
    * moment that session is somewhere else.
    */
   const workspaceMissingRef = useRef(new Map<string, WorkspaceMissingState>());
+  const workspaceMissingDismissedRef = useRef(new Map<string, string>());
+  const dismissWorkspaceMissing = useCallback(() => {
+    setWorkspaceMissing((prev) => {
+      if (prev) {
+        workspaceMissingDismissedRef.current.set(prev.asid, prev.directory);
+      }
+      return null;
+    });
+  }, []);
   const noteWorkspaceMissing = useCallback(
     (missing: WorkspaceMissing | undefined, asid: string | undefined) => {
       const next = workspaceMissingState(missing, asid);
       if (!next) return;
       workspaceMissingRef.current.set(next.asid, next);
+      const dismissedDir = workspaceMissingDismissedRef.current.get(next.asid);
+      if (dismissedDir !== undefined && sameDirectory(dismissedDir, next.directory)) {
+        return;
+      }
       setWorkspaceMissing((prev) =>
         prev && prev.asid === next.asid && sameDirectory(prev.directory, next.directory)
           ? prev
@@ -1683,6 +1696,13 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     // standing on a folder that is gone -- and says so without asking again --
     // or whatever was said about it no longer describes where it is.
     const remembered = activeAsid ? workspaceMissingRef.current.get(activeAsid) : undefined;
+    const dismissedDir = activeAsid
+      ? workspaceMissingDismissedRef.current.get(activeAsid)
+      : undefined;
+    const dismissed =
+      remembered !== undefined &&
+      dismissedDir !== undefined &&
+      sameDirectory(dismissedDir, remembered.directory);
     // Nothing is ever dropped from the map: an entry is only *used* when it
     // still describes where the session is, so a session that moved somewhere
     // real simply stops matching. Deleting on a mismatch looked tidier and was
@@ -1691,6 +1711,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     // again.
     const applies =
       remembered !== undefined &&
+      !dismissed &&
       !badgeLoadsAllowed({ asid: activeAsid, directory: activeDirectory, missing: remembered });
     setWorkspaceMissing((prev) => {
       if (applies) {
@@ -1700,6 +1721,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
           ? prev
           : remembered;
       }
+      if (dismissed) return null;
       return prev &&
         badgeLoadsAllowed({ asid: activeAsid, directory: activeDirectory, missing: prev })
         ? null
@@ -6694,7 +6716,10 @@ export const AgentWorkbench = memo(function AgentWorkbench({
           onLayout={(event) => setScreenNoticeHeight(Math.round(event.nativeEvent.layout.height))}
           style={[styles.screenNoticeWrap, { top: topInset + SCREEN_NOTICE_HEADER_GAP }]}>
           {workspaceMissing ? (
-            <Animated.View entering={fadeInDown('short')} exiting={fadeOutUp('short')}>
+            <Animated.View
+              entering={fadeInDown('short')}
+              exiting={fadeOutUp('short')}
+              style={styles.screenNoticeItem}>
               <View
                 testID="agent-workspace-missing-notice"
                 style={[
@@ -6711,11 +6736,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
                     {t`Project folder is missing: ${workspaceMissing.directory}`}
                   </Text>
                 </View>
-                {/*
-                  The one action that changes the fact. Not a dismiss: there is
-                  nothing to dismiss -- the folder is still gone afterwards --
-                  and not a retry either, because nothing failed.
-                */}
                 <PressableScale
                   testID="agent-workspace-missing-choose"
                   accessibilityRole="button"
@@ -6726,6 +6746,15 @@ export const AgentWorkbench = memo(function AgentWorkbench({
                     {t`Choose project`}
                   </Text>
                 </PressableScale>
+                <PressableScale
+                  testID="agent-workspace-missing-dismiss"
+                  accessibilityRole="button"
+                  accessibilityLabel={t`Dismiss`}
+                  hitSlop={8}
+                  onPress={dismissWorkspaceMissing}
+                  style={styles.screenNoticeDismiss}>
+                  <CloseIcon size={14} color={theme.colors.textMuted} />
+                </PressableScale>
               </View>
             </Animated.View>
           ) : null}
@@ -6733,7 +6762,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
             <Animated.View
               key={screenNotice.id}
               entering={fadeInDown('short')}
-              exiting={fadeOutUp('short')}>
+              exiting={fadeOutUp('short')}
+              style={styles.screenNoticeItem}>
               <PressableScale
                 testID="agent-screen-notice"
                 accessibilityRole="button"
@@ -7144,7 +7174,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  screenNoticeItem: {
+    width: '100%',
+    maxWidth: 480,
+  },
   screenNotice: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -7161,8 +7196,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   screenNoticeAction: {
+    flexShrink: 0,
     paddingVertical: 2,
     paddingLeft: 4,
+  },
+  screenNoticeDismiss: {
+    flexShrink: 0,
+    paddingVertical: 2,
+    paddingLeft: 2,
   },
   agentPickerWrap: {
     position: 'absolute',

@@ -1,9 +1,9 @@
 {
-  "inputHash": "a98780a8b87791508d6af332616c6ba04ca6227817f38843c29df5392e8440c5",
+  "inputHash": "b1041a93143ace87b0095743ba22c5b32118f06b9080ce796219f849ec39927e",
   "files": {
-    "assets/glyphs-generated/muqun-a98780a8.ttf": "ea87839a352f34b3e78583eb6db0cca291f79072511d36115ad8355df9612c71",
-    "assets/glyphs-generated/muqun.glyphmap.json": "107d06cf4dc7b6cc58fa628c6cf18d8df4a25fc7b3b4925d51045c9c25c5b146",
-    "src/icons/font.generated.ts": "39656a17ddb0c3872343c850f89d49fdab86b2055ba4485115a15e007aa88ca7",
+    "assets/glyphs-generated/muqun-b1041a93.ttf": "d4175f11766178fb5925193f56631d7391b82c55e38ff669961a7afb96957936",
+    "assets/glyphs-generated/muqun.glyphmap.json": "6b135e55e9aac65d8d447a64bfcc7aaa4226e952248b2b8c9d5ddb34600f67b1",
+    "src/icons/font.generated.ts": "5aa4b1d6467cb755cf7d533c0dc77b67ca2a752c80829ac9d7c8bd7b56cdb0a7",
     "src/icons/index.tsx": "2b5449dfc0aeb394254ea68e28a02c679af40f9e8eb0ee8f3858bb86b3a7124a"
   }
 }

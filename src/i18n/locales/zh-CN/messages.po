@@ -7251,6 +7251,10 @@ msgstr "启动中…"
 msgid "Starts in a terminal"
 msgstr "在终端中启动"
 
+#: src/components/agent-account-limits-section.tsx
+msgid "Starts on first use"
+msgstr "首次使用后开始计时"
+
 #: src/components/collaboration-notice.tsx
 msgid "Status unavailable"
 msgstr "暂时无法获取状态"

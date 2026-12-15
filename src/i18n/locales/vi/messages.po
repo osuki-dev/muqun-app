@@ -7251,6 +7251,10 @@ msgstr "Đang bắt đầu…"
 msgid "Starts in a terminal"
 msgstr "Khởi động trong terminal"
 
+#: src/components/agent-account-limits-section.tsx
+msgid "Starts on first use"
+msgstr "Bắt đầu tính từ lần dùng đầu"
+
 #: src/components/collaboration-notice.tsx
 msgid "Status unavailable"
 msgstr "Không lấy được trạng thái"

@@ -39,6 +39,11 @@ The [official CLI documentation](https://antigravity.google/docs/getting-started
 names the command `agy`. No separate artwork license is asserted; retrieved on
 2026-10-31.
 
+The Grok mark, used for the `grok` (Grok Build) agent, comes from the official
+[Grok website favicon](https://grok.com/images/favicon.svg), omitting its
+background plate and normalized to a 24 × 24 viewBox. No separate artwork
+license is asserted; retrieved on 2026-12-14.
+
 These marks identify their respective agents. Their trademark rights remain with
 their owners, and their inclusion does not imply endorsement. Like the existing
 Codex mark, all three inherit the surrounding entry's theme color and are

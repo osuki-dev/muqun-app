@@ -8,7 +8,7 @@ export type AgentMarkKind =
   | 'pi'
   | 'fx'
   | 'qoder'
-  | 'cursor'
+  | 'grok'
   | 'claude'
   | 'antigravity';
 
@@ -21,7 +21,7 @@ const MARK_KINDS: ReadonlySet<string> = new Set<AgentMarkKind>([
   'pi',
   'fx',
   'qoder',
-  'cursor',
+  'grok',
   'claude',
   'antigravity',
 ]);
@@ -30,5 +30,6 @@ export function agentMarkKind(kind: string): AgentMarkKind | null {
   if (kind === 'qodercli' || kind === 'qoder-cli') return 'qoder';
   if (kind === 'claude-code') return 'claude';
   if (kind === 'agy') return 'antigravity';
+  if (kind === 'grok-build' || kind === 'cursor') return 'grok';
   return MARK_KINDS.has(kind) ? (kind as AgentMarkKind) : null;
 }
