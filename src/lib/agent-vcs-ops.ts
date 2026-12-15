@@ -27,6 +27,7 @@ import {
  */
 
 export const VCS_GIT_OPS_CAPABILITY = 'vcs_git_ops_v1';
+export const VCS_AI_COMMIT_CAPABILITY = 'vcs_ai_commit_v1';
 
 export const VCS_COMMIT_MAX_DIFF_CHARS = 8_000;
 export const VCS_COMMIT_MAX_PATCH_FILES = 6;
@@ -43,6 +44,12 @@ export function gatewaySupportsVcsGitOps(
   capabilities: readonly string[] | undefined | null
 ): boolean {
   return Array.isArray(capabilities) && capabilities.includes(VCS_GIT_OPS_CAPABILITY);
+}
+
+export function gatewaySupportsVcsAiCommit(
+  capabilities: readonly string[] | undefined | null
+): boolean {
+  return Array.isArray(capabilities) && capabilities.includes(VCS_AI_COMMIT_CAPABILITY);
 }
 
 export class VcsGitOpsUnsupportedError extends Error {
@@ -247,6 +254,10 @@ export function vcsCommitPath(asid: string): string {
   return vcsRoute(asid, 'commit');
 }
 
+export function vcsAiCommitPath(asid: string): string {
+  return vcsRoute(asid, 'ai-commit');
+}
+
 export function vcsSyncPath(asid: string): string {
   return vcsRoute(asid, 'sync');
 }
@@ -277,6 +288,10 @@ export interface AgentVcsOpsClient {
   unstage(asid: string, input: { paths?: readonly string[]; all?: boolean }): Promise<void>;
   checkout(asid: string, input: { branch?: string; prNumber?: number }): Promise<string>;
   commit(asid: string, input: { message: string; stageAll: boolean }): Promise<string>;
+  aiCommit?(
+    asid: string,
+    input: { stageAll: boolean; push: boolean; locale?: string }
+  ): Promise<ExecuteAgentVcsCommitResult>;
   sync(asid: string, action: VcsSyncAction): Promise<string>;
   commits(
     asid: string,
@@ -339,6 +354,42 @@ export function createAgentVcsOpsClient(
       });
       return parseVcsSummaryMessage(data, 'Committed changes', ['summary']);
     },
+
+    ...(gatewaySupportsVcsAiCommit(options?.capabilities)
+      ? {
+          async aiCommit(
+            asid: string,
+            input: { stageAll: boolean; push: boolean; locale?: string }
+          ): Promise<ExecuteAgentVcsCommitResult> {
+            ensureSupported('remote git commit');
+            const raw = await transport.writeJson(
+              vcsAiCommitPath(asid),
+              'Failed to generate AI commit',
+              {
+                stage_all: input.stageAll,
+                push: input.push,
+                ...(input.locale ? { locale: input.locale } : {}),
+              }
+            );
+            const data = unwrapData(raw) ?? {};
+            const message = asString(data.message) ?? '';
+            const summary =
+              asString(data.summary) ??
+              parseVcsSummaryMessage(raw, 'Committed changes', ['summary']);
+            const pushError = asString(data.push_error) ?? undefined;
+            const pushed = asBool(data.pushed) ?? (input.push && !pushError);
+            const committed = asBool(data.committed) ?? true;
+            return {
+              committed,
+              pushed,
+              generated: true,
+              message,
+              summary,
+              ...(pushError ? { pushError } : {}),
+            };
+          },
+        }
+      : {}),
 
     async sync(asid, action) {
       ensureSupported('remote git sync');
@@ -756,6 +807,7 @@ export interface EphemeralCommitDriver {
     agentId?: string;
     directory?: string;
     model?: ModelRef;
+    ephemeral?: boolean;
   }): Promise<AgentSessionInfo>;
   switchModel(asid: string, model: ModelRef): Promise<void>;
   sendPrompt(asid: string, text: string): Promise<void>;
@@ -1006,6 +1058,16 @@ export async function executeAgentVcsCommit(
   if (!commitMessage) {
     generated = true;
     params.onPhase?.('generating');
+    if (typeof driver.vcsOps.aiCommit === 'function') {
+      if (params.signal?.aborted) {
+        throw new Error('Commit message generation was cancelled');
+      }
+      return driver.vcsOps.aiCommit(params.asid, {
+        stageAll: params.stageAll,
+        push: params.push,
+        ...(params.locale ? { locale: params.locale } : {}),
+      });
+    }
     commitMessage = await generateCommitMessageInEphemeralSession(params, driver);
   }
 

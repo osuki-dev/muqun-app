@@ -11,6 +11,7 @@ import {
 } from '../agent-protocol';
 import {
   VCS_GIT_OPS_CAPABILITY,
+  VCS_AI_COMMIT_CAPABILITY,
   VcsGitOpsUnsupportedError,
   buildCommitDiffContext,
   buildCommitMessagePrompt,
@@ -951,6 +952,60 @@ describe('ephemeral AI commit message generation and cleanup', () => {
       message: 'fix: bug',
       summary: '[main 9999999] fix: bug',
       pushError: 'non-fast-forward rejected',
+    });
+  });
+
+  test('delegates blank-message AI commit to server vcs/ai-commit without creating a client session when vcs_ai_commit_v1 is advertised', async () => {
+    const base = makeDriver({
+      async createSession() {
+        throw new Error('must not create client-side session when vcs_ai_commit_v1 is advertised');
+      },
+    });
+    const calls: { path: string; body: unknown }[] = [];
+    const vcsOps = createAgentVcsOpsClient(
+      {
+        async readJson() {
+          throw new Error('must not fetch client-side diffs');
+        },
+        async writeJson(path, _what, body) {
+          calls.push({ path, body });
+          return {
+            data: {
+              ok: true,
+              committed: true,
+              pushed: true,
+              message: 'feat(vcs): server-side invisible ai commit',
+              summary: '[main abcdef0] feat(vcs): server-side invisible ai commit',
+            },
+          };
+        },
+      },
+      { capabilities: [VCS_GIT_OPS_CAPABILITY, VCS_AI_COMMIT_CAPABILITY] }
+    );
+
+    const result = await executeAgentVcsCommit(
+      {
+        asid: 'ses_1',
+        message: '   ',
+        stageAll: true,
+        push: true,
+        locale: 'zh-CN',
+      },
+      { ...base.driver, vcsOps }
+    );
+
+    expect(calls).toEqual([
+      {
+        path: '/api/agent-sessions/ses_1/vcs/ai-commit',
+        body: { stage_all: true, push: true, locale: 'zh-CN' },
+      },
+    ]);
+    expect(result).toEqual({
+      committed: true,
+      pushed: true,
+      generated: true,
+      message: 'feat(vcs): server-side invisible ai commit',
+      summary: '[main abcdef0] feat(vcs): server-side invisible ai commit',
     });
   });
 });
