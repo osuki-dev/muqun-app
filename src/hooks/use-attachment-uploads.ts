@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { Directory, File, Paths } from 'expo-file-system';
 import { DeliveryOwnership } from '@/lib/bound-delivery';
 import type { GatewayRecord } from '@/lib/gateway-storage';
 import { useLatestReader } from '@/hooks/use-render-refs';
@@ -31,6 +32,12 @@ import {
 } from '@/lib/attachments';
 import { uploadAttachment } from '@/lib/gateway-client';
 
+export interface AttachmentMemory {
+  read: () => PendingAttachment[];
+  write: (files: PendingAttachment[]) => void;
+  subscribe: (receive: () => void) => () => void;
+}
+
 /** A retained draft can outlive selection, but never revocation or repointing. */
 function sameUploadRecord(current: GatewayRecord, captured: GatewayRecord): boolean {
   return (
@@ -59,7 +66,7 @@ export interface AttachmentUploads {
   /** Re-send one file that failed, from its own tile. */
   retryUpload: (id: string) => void;
   removeAttachment: (id: string) => void;
-  clearAttachments: () => void;
+  clearAttachments: (acceptedIds?: readonly string[]) => void;
   /** Something is still queued or in flight, which Send has to wait out. */
   uploading: boolean;
   /**
@@ -104,7 +111,8 @@ export function useAttachmentUploads(
    * setup guide it opened itself, and across the switch a failed row's retry
    * makes to its own computer and back.
    */
-  holdStaged?: (reason: 'blur' | 'switch') => boolean
+  holdStaged?: (reason: 'blur' | 'switch') => boolean,
+  memory?: AttachmentMemory
 ): AttachmentUploads {
   // The caps the computer named in discovery, so a staged file is held to
   // what this gateway takes rather than to the app's own number.
@@ -112,8 +120,8 @@ export function useAttachmentUploads(
     record ? state.index.servers[record.serverId]?.uploads : undefined
   );
   const readLimits = useLatestReader(limits);
-  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
-  const attachmentsRef = useRef<PendingAttachment[]>([]);
+  const [attachments, setAttachments] = useState<PendingAttachment[]>(() => memory?.read() ?? []);
+  const attachmentsRef = useRef<PendingAttachment[]>(attachments);
   const mountedRef = useRef(true);
   const [ownership] = useState(() => new DeliveryOwnership());
   const destinations = useRef(
@@ -134,9 +142,10 @@ export function useAttachmentUploads(
     (next: PendingAttachment[]) => {
       attachmentsRef.current = next;
       if (mountedRef.current) setAttachments(next);
+      memory?.write(next);
       if (!isBusy(next)) releaseWaiters();
     },
-    [releaseWaiters]
+    [releaseWaiters, memory]
   );
 
   // The pump and an upload call each other, so each reaches the other through a
@@ -248,6 +257,24 @@ export function useAttachmentUploads(
         console.warn('[attachments] staging', files.length);
         const previous = attachmentsRef.current;
         const next = stageFiles(previous, files, destination?.(), limits);
+        if (memory) {
+          const directory = new Directory(Paths.document, 'composer-drafts');
+          directory.create({ intermediates: true, idempotent: true });
+          for (const entry of next.slice(previous.length)) {
+            try {
+              const file = new File(
+                directory,
+                `${encodeURIComponent(entry.id)}-${encodeURIComponent(entry.name)}`
+              );
+              new File(entry.localUri).copy(file);
+              entry.localUri = file.uri;
+            } catch {
+              entry.status = 'error';
+              entry.failure = 'upload';
+              entry.error = 'Could not keep this file. Please pick it again.';
+            }
+          }
+        }
         for (const entry of next.slice(previous.length))
           // A retry may temporarily select another computer while explicitly
           // retaining this draft. Its uploads still own this captured endpoint;
@@ -260,11 +287,58 @@ export function useAttachmentUploads(
         pump();
       },
     };
-  }, [record, ownership, commit, pump, destination, limits]);
+  }, [record, ownership, commit, pump, destination, limits, memory]);
   const addFiles = useCallback(
     (files: PickedFile[]) => capturePicker().addFiles(files),
     [capturePicker]
   );
+
+  const restoredMemory = useRef<AttachmentMemory | undefined>(undefined);
+  useEffect(() => {
+    if (!memory || !record) return;
+    const restore = () => {
+      const saved = memory.read();
+      if (JSON.stringify(saved) === JSON.stringify(attachmentsRef.current)) return;
+      const next = saved.map((file) =>
+        file.status === 'uploading' && !destinations.current.has(file.id)
+          ? { ...file, status: 'pending' as const }
+          : file
+      );
+      const ids = new Set(next.map((file) => file.id));
+      for (const id of destinations.current.keys())
+        if (!ids.has(id)) destinations.current.delete(id);
+      attachmentsRef.current = next;
+      setAttachments(next);
+      for (const file of next)
+        if (!file.remotePath && !destinations.current.has(file.id))
+          destinations.current.set(file.id, {
+            record,
+            isCurrent: ownership.capture(() => mountedRef.current),
+          });
+      pump();
+    };
+    // Initial pending uploads also need ownership after a process restart.
+    if (restoredMemory.current !== memory) {
+      ownership.invalidate();
+      destinations.current.clear();
+      restoredMemory.current = memory;
+      attachmentsRef.current = memory
+        .read()
+        .map((file) =>
+          file.status === 'uploading' ? { ...file, status: 'pending' as const } : file
+        );
+      for (const file of attachmentsRef.current)
+        if (!file.remotePath)
+          destinations.current.set(file.id, {
+            record,
+            isCurrent: ownership.capture(() => mountedRef.current),
+          });
+      commit(attachmentsRef.current);
+    }
+    restore();
+    pump();
+    return memory.subscribe(restore);
+  }, [memory, record, ownership, pump, commit]);
 
   const addUploadedFiles = useCallback(
     (files: readonly UploadedAttachment[]) => {
@@ -308,21 +382,30 @@ export function useAttachmentUploads(
     [commit, pump]
   );
 
-  const clearAttachments = useCallback(() => {
-    ownership.invalidate();
-    destinations.current.clear();
-    commit([]);
-  }, [commit, ownership]);
+  const clearAttachments = useCallback(
+    (acceptedIds?: readonly string[]) => {
+      if (acceptedIds) {
+        const ids = new Set(acceptedIds);
+        for (const id of ids) destinations.current.delete(id);
+        commit((memory?.read() ?? attachmentsRef.current).filter((file) => !ids.has(file.id)));
+      } else {
+        ownership.invalidate();
+        destinations.current.clear();
+        commit([]);
+      }
+    },
+    [commit, ownership, memory]
+  );
 
   useFocusEffect(
     useCallback(
       () => () => {
         // Dictation temporarily covers the same composer; it is not a new destination.
-        if (useVoiceInput.getState().request || holdStaged?.('blur')) return;
+        if (memory || useVoiceInput.getState().request || holdStaged?.('blur')) return;
         if (attachmentsRef.current.length) console.warn('[attachments] cleared on blur');
         clearAttachments();
       },
-      [clearAttachments, holdStaged]
+      [clearAttachments, holdStaged, memory]
     )
   );
   useEffect(
@@ -336,13 +419,13 @@ export function useAttachmentUploads(
         const switched =
           next.record !== previous.record &&
           !(next.record && previous.record && sameUploadRecord(next.record, previous.record));
-        if (revoked || (switched && !holdStaged?.('switch'))) {
+        if (revoked || (switched && !memory && !holdStaged?.('switch'))) {
           if (attachmentsRef.current.length)
             console.warn('[attachments] cleared on switch', { revoked, switched });
           clearAttachments();
         }
       }),
-    [clearAttachments, holdStaged]
+    [clearAttachments, holdStaged, memory]
   );
 
   const awaitUploads = useCallback(

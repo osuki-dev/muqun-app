@@ -6,6 +6,8 @@ import {
   subscribeDraft,
   syncDraft,
   writeDraft,
+  readDraftUploads,
+  writeDraftUploads,
 } from '@/stores/session-drafts';
 
 export function useSessionDraft(serverId: string, agentId: string, asid: string, visible: boolean) {
@@ -17,6 +19,12 @@ export function useSessionDraft(serverId: string, agentId: string, asid: string,
     () => ({
       read: () => readDraft(scope).text,
       write: (text: string) => writeDraft(scope, text),
+      attachments: {
+        read: () => readDraftUploads(scope),
+        write: (files: import('@/lib/attachment-queue').PendingAttachment[]) =>
+          writeDraftUploads(scope, files),
+        subscribe: (receive: () => void) => subscribeDraft(scope, receive),
+      },
       subscribe: (receive: (text: string) => void) =>
         subscribeDraft(scope, () => receive(readDraft(scope).text)),
     }),
