@@ -3068,14 +3068,6 @@ msgstr "กำลังดาวน์โหลดธีม"
 msgid "Downloading…"
 msgstr "กำลังดาวน์โหลด…"
 
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. It will sync when connected."
-msgstr "บันทึกฉบับร่างในอุปกรณ์นี้แล้ว จะซิงค์เมื่อเชื่อมต่อ"
-
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. Update Gateway to sync across devices."
-msgstr "บันทึกฉบับร่างในอุปกรณ์นี้แล้ว อัปเดต Gateway เพื่อซิงค์ข้ามอุปกรณ์"
-
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
 msgstr "ร่างบันทึกสำหรับบิลด์ถัดไป"

@@ -3068,14 +3068,6 @@ msgstr "正在下載主題"
 msgid "Downloading…"
 msgstr "正在下載…"
 
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. It will sync when connected."
-msgstr "草稿已儲存在本機，連線後會同步"
-
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. Update Gateway to sync across devices."
-msgstr "草稿已儲存在本機，升級 Gateway 後可跨裝置同步"
-
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
 msgstr "草擬下一版的發行說明"
