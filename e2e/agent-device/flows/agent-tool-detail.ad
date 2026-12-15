@@ -169,3 +169,17 @@ back --system
 
 # section close-tree
 back --system
+
+
+# section failure-shortcut
+# Summary toggles and the failure shortcut are independent touch and AX targets.
+scroll up 0.3 --until "id=agent-tool-group-grp_demo-tool-shell"
+press "id=agent-tool-group-grp_demo-tool-shell"
+wait absent "id=agent-tool-toggle" 10000
+press "id=agent-tool-group-failed"
+wait "id=agent-tool-toggle label=\"bash · 61ms · Collapse tool call\"" 10000
+is visible "text=QA_TOOL_FAILURE"
+is visible "text=QA_FAILURE_OUTPUT"
+is visible "id=agent-tool-open-detail"
+snapshot
+screenshot "shots/tool-failure-shortcut.png"

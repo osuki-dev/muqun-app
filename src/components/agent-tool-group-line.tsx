@@ -61,9 +61,9 @@ function useLatestLabel(item: TimelineItem | undefined) {
 /**
  * A folded run of tool calls: the newest call live (a pulse while anything in
  * the run is still under way), how many calls it holds and what they came to.
- * One line, starting where a plain tool row starts; the whole row is the tap
- * target, and an open group reads as open from its tinted row and the calls
- * under it rather than from a disclosure arrow.
+ * One line, starting where a plain tool row starts. The summary and failure
+ * shortcut have distinct hit targets. An open group reads as open from its
+ * tinted row and the calls under it rather than from a disclosure arrow.
  */
 export const AgentToolGroupLine = memo(function AgentToolGroupLine({
   testID,
@@ -110,21 +110,6 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
           {t`Waiting for approval`}
         </Text>
       ) : null}
-      {summary.failed > 0 ? (
-        <PressableScale
-          testID="agent-tool-group-failed"
-          accessibilityRole="button"
-          accessibilityLabel={failedLabel}
-          accessibilityHint={t`Show the first failed call`}
-          hitSlop={8}
-          disabled={!onShowFailure}
-          onPress={onShowFailure}
-          style={[styles.failedBadge, { backgroundColor: `${theme.colors.danger}1f` }]}>
-          <Text variant="caption" weight="medium" color={theme.colors.danger} numberOfLines={1}>
-            {failedLabel}
-          </Text>
-        </PressableScale>
-      ) : null}
       {summary.added > 0 ? (
         <Text variant="caption" color={colors.added} numberOfLines={1}>
           {`+${summary.added}`}
@@ -149,28 +134,28 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
   );
 
   return (
-    <PressableScale
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityState={{ expanded: open, busy: running }}
-      accessibilityLabel={[
-        `${label.verb} ${label.target}`.trim(),
-        count,
-        awaiting ? t`Waiting for approval` : '',
-        failed > 0 ? failedLabel : '',
-      ]
-        .filter(Boolean)
-        .join(' · ')}
-      onPress={onToggle}
-      style={styles.pressable}>
-      <View
-        ref={headerRef}
-        collapsable={false}
-        style={[
-          styles.plate,
-          plate,
-          open && { backgroundColor: withAlpha(theme.colors.primary, 0.12) },
-        ]}>
+    <View
+      ref={headerRef}
+      collapsable={false}
+      style={[
+        styles.plate,
+        plate,
+        open && { backgroundColor: withAlpha(theme.colors.primary, 0.12) },
+      ]}>
+      <PressableScale
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open, busy: running }}
+        accessibilityLabel={[
+          `${label.verb} ${label.target}`.trim(),
+          count,
+          awaiting ? t`Waiting for approval` : '',
+          failed > 0 ? failedLabel : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        onPress={onToggle}
+        style={styles.pressable}>
         <View style={styles.row}>
           <View style={styles.icon}>{createElement(label.icon, { size: 13, color: tint })}</View>
           <Text
@@ -191,18 +176,35 @@ export const AgentToolGroupLine = memo(function AgentToolGroupLine({
           {running ? <ThinkingIndicator size={12} color={theme.colors.warning} /> : null}
           {meta}
         </View>
-      </View>
-    </PressableScale>
+      </PressableScale>
+      {failed > 0 ? (
+        <PressableScale
+          testID="agent-tool-group-failed"
+          accessibilityRole="button"
+          accessibilityLabel={failedLabel}
+          accessibilityHint={t`Show the first failed call`}
+          disabled={!onShowFailure}
+          onPress={onShowFailure}
+          style={styles.failedAction}>
+          <View style={[styles.failedBadge, { backgroundColor: `${theme.colors.danger}1f` }]}>
+            <Text variant="caption" weight="medium" color={theme.colors.danger} numberOfLines={1}>
+              {failedLabel}
+            </Text>
+          </View>
+        </PressableScale>
+      ) : null}
+    </View>
   );
 });
 
 const styles = StyleSheet.create({
-  pressable: { alignSelf: 'stretch' },
+  pressable: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center' },
   plate: {
     alignSelf: 'stretch',
     minHeight: 44,
-    justifyContent: 'center',
-    paddingVertical: 5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     paddingHorizontal: TRANSCRIPT_GRID.inset,
     borderRadius: 10,
   },
@@ -211,5 +213,6 @@ const styles = StyleSheet.create({
   verb: { flexShrink: 0 },
   target: { flex: 1, minWidth: 0 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
+  failedAction: { minHeight: 44, justifyContent: 'center' },
   failedBadge: { paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6 },
 });

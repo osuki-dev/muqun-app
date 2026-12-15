@@ -1,5 +1,7 @@
 # Unreleased
 
+- Tool group disclosure and the failed-call shortcut use separate touch and accessibility targets, preventing an iOS group tap from unexpectedly opening a failed call.
+
 - Align the branch selector with the four Git action buttons at the same control height.
 - Save drafts quietly, debounce Gateway writes after typing, and avoid rewriting unchanged local data. Flush once when leaving a conversation or moving the App to the background; keep conflict choices available.
 
