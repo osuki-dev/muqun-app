@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
   root: { gap: SHEET_LADDER.gap },
   toolbarRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   chip: {
-    minHeight: 30,
+    height: 44,
     paddingHorizontal: 10,
     flexDirection: 'row',
     alignItems: 'center',

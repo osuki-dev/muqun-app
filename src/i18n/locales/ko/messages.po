@@ -3068,14 +3068,6 @@ msgstr "테마 다운로드 중"
 msgid "Downloading…"
 msgstr "다운로드 중…"
 
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. It will sync when connected."
-msgstr "초안을 이 기기에 저장했습니다. 연결되면 동기화합니다"
-
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. Update Gateway to sync across devices."
-msgstr "초안을 이 기기에 저장했습니다. 기기 간 동기화를 위해 Gateway를 업데이트하세요"
-
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
 msgstr "다음 빌드의 릴리스 노트 초안을 작성합니다"

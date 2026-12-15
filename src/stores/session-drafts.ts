@@ -23,6 +23,7 @@ const entries = new Map<string, DraftEntry>();
 const listeners = new Map<string, Set<() => void>>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const flights = new Map<string, Promise<void>>();
+const SAVE_DELAY_MS = 1500;
 let storage: ReturnType<typeof createMMKV> | undefined;
 function store() {
   if (!storage) {
@@ -62,15 +63,14 @@ export function readDraft(scope: DraftScope): DraftEntry {
 function put(scope: DraftScope, entry: DraftEntry) {
   const key = draftKey(scope);
   entries.set(key, entry);
-  store()?.set(
-    key,
-    JSON.stringify({
-      text: entry.text,
-      edited: entry.edited,
-      base: entry.base,
-      conflict: entry.conflict,
-    })
-  );
+  const serialized = JSON.stringify({
+    text: entry.text,
+    edited: entry.edited,
+    base: entry.base,
+    conflict: entry.conflict,
+  });
+  const storage = store();
+  if (storage?.getString(key) !== serialized) storage?.set(key, serialized);
   for (const notify of listeners.get(key) ?? []) notify();
 }
 export function subscribeDraft(scope: DraftScope, listener: () => void) {
@@ -87,6 +87,9 @@ export function writeDraft(scope: DraftScope, text: string) {
   const previous = readDraft(scope);
   if (previous.text === text) return;
   put(scope, { ...editDraft(previous, text), status: previous.conflict ? 'conflict' : 'saving' });
+  scheduleSave(scope);
+}
+function scheduleSave(scope: DraftScope) {
   const key = draftKey(scope);
   clearTimeout(timers.get(key));
   timers.set(
@@ -94,7 +97,7 @@ export function writeDraft(scope: DraftScope, text: string) {
     setTimeout(() => {
       timers.delete(key);
       void syncDraft(scope);
-    }, 500)
+    }, SAVE_DELAY_MS)
   );
 }
 export function chooseDraft(scope: DraftScope, version: 'local' | 'remote') {
@@ -104,11 +107,17 @@ export function chooseDraft(scope: DraftScope, version: 'local' | 'remote') {
     text: version === 'remote' ? entry.conflict.text : entry.text,
     base: entry.conflict,
   });
-  void syncDraft(scope);
+  void syncDraft(scope, true);
 }
 
-export function syncDraft(scope: DraftScope): Promise<void> {
+export function syncDraft(scope: DraftScope, flush = false): Promise<void> {
   const key = draftKey(scope);
+  // Background reads must not bypass the typing debounce.
+  if (timers.has(key)) {
+    if (!flush) return Promise.resolve();
+    clearTimeout(timers.get(key));
+    timers.delete(key);
+  }
   const existing = flights.get(key);
   if (existing) return existing;
   const record = useGatewayConnectionStore
@@ -149,28 +158,32 @@ export function syncDraft(scope: DraftScope): Promise<void> {
       const json = await response.json();
       return { draft: parseSharedDraft(json?.data ?? json), accepted: response.status !== 409 };
     });
+  let synced = false;
   const run = (async () => {
     try {
       const remote = await request();
       let entry = receiveDraft(readDraft(scope), remote.draft);
       put(scope, { ...entry, status: entry.conflict ? 'conflict' : 'saved' });
-      // Serialize saves and carry typing that arrived while an older save was pending.
-      while (true) {
+      // One save per pass. New typing waits for its own debounce instead of
+      // keeping an immediate PUT loop alive on a slow connection.
+      if (!timers.has(key)) {
         const patch = draftWrite(readDraft(scope));
-        if (!patch) break;
-        put(scope, { ...readDraft(scope), status: 'saving' });
-        const answer = await request(patch);
-        entry = answer.accepted
-          ? acknowledgeDraft(readDraft(scope), answer.draft)
-          : receiveDraft(readDraft(scope), answer.draft);
-        put(scope, { ...entry, status: entry.conflict ? 'conflict' : 'saved' });
-        if (!answer.accepted) break;
+        if (patch) {
+          put(scope, { ...readDraft(scope), status: 'saving' });
+          const answer = await request(patch);
+          entry = answer.accepted
+            ? acknowledgeDraft(readDraft(scope), answer.draft)
+            : receiveDraft(readDraft(scope), answer.draft);
+          put(scope, { ...entry, status: entry.conflict ? 'conflict' : 'saved' });
+        }
       }
+      synced = true;
     } catch {
       put(scope, { ...readDraft(scope), status: 'offline' });
     }
   })().finally(() => {
     flights.delete(key);
+    if (synced && draftWrite(readDraft(scope)) && !timers.has(key)) scheduleSave(scope);
   });
   flights.set(key, run);
   return run;

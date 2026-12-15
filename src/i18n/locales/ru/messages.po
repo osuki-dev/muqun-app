@@ -3068,14 +3068,6 @@ msgstr "Загрузка темы"
 msgid "Downloading…"
 msgstr "Загрузка…"
 
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. It will sync when connected."
-msgstr "Черновик сохранён на этом устройстве. Синхронизация начнётся при подключении"
-
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. Update Gateway to sync across devices."
-msgstr "Черновик сохранён на этом устройстве. Обновите Gateway для синхронизации между устройствами"
-
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
 msgstr "Набросать заметки к следующей сборке"

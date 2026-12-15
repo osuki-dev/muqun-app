@@ -3068,14 +3068,6 @@ msgstr "Descargando el tema"
 msgid "Downloading…"
 msgstr "Descargando…"
 
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. It will sync when connected."
-msgstr "Borrador guardado en este dispositivo. Se sincronizará al conectarse"
-
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. Update Gateway to sync across devices."
-msgstr "Borrador guardado en este dispositivo. Actualiza Gateway para sincronizar entre dispositivos"
-
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
 msgstr "Redacta las notas de la próxima versión"

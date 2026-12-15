@@ -1,5 +1,8 @@
 # Unreleased
 
+- Align the branch selector with the four Git action buttons at the same control height.
+- Save drafts quietly, debounce Gateway writes after typing, and avoid rewriting unchanged local data. Flush once when leaving a conversation or moving the App to the background; keep conflict choices available.
+
 - Show marked Gateway task results as folded system notices, with Markdown details on expansion. The Lead receives the result immediately, independently of whether the notice is expanded.
 
 - Keep unsent session text when navigating or restarting the App. Compatible

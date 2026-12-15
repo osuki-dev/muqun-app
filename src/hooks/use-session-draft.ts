@@ -27,14 +27,14 @@ export function useSessionDraft(serverId: string, agentId: string, asid: string,
     void syncDraft(scope);
     const timer = setInterval(() => {
       if (AppState.currentState === 'active') void syncDraft(scope);
-    }, 5000);
-    const activity = AppState.addEventListener('change', () => {
-      void syncDraft(scope);
+    }, 15_000);
+    const activity = AppState.addEventListener('change', (state) => {
+      void syncDraft(scope, state !== 'active');
     });
     return () => {
       clearInterval(timer);
       activity.remove();
-      void syncDraft(scope);
+      void syncDraft(scope, true);
     };
   }, [scope, visible]);
   return { memory, entry, choose: (version: 'local' | 'remote') => chooseDraft(scope, version) };

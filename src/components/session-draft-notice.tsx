@@ -1,4 +1,4 @@
-import { Button, Text, useThemeTokens } from '@osuki-dev/ui';
+import { Button, Text } from '@osuki-dev/ui';
 import { useLingui } from '@lingui/react/macro';
 import { View } from 'react-native';
 import type { DraftEntry } from '@/stores/session-drafts';
@@ -11,7 +11,6 @@ export function SessionDraftNotice({
   choose: (version: 'local' | 'remote') => void;
 }) {
   const { t } = useLingui();
-  const theme = useThemeTokens();
   if (entry.conflict)
     return (
       <View style={{ gap: 6, padding: 8 }}>
@@ -27,12 +26,5 @@ export function SessionDraftNotice({
         </View>
       </View>
     );
-  if (!entry.text || !['local', 'offline'].includes(entry.status ?? '')) return null;
-  return (
-    <Text variant="caption" color={theme.colors.textMuted}>
-      {entry.status === 'local'
-        ? t`Draft saved on this device. Update Gateway to sync across devices.`
-        : t`Draft saved on this device. It will sync when connected.`}
-    </Text>
-  );
+  return null;
 }

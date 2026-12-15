@@ -3068,14 +3068,6 @@ msgstr "Đang tải chủ đề"
 msgid "Downloading…"
 msgstr "Đang tải xuống…"
 
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. It will sync when connected."
-msgstr "Bản nháp đã lưu trên thiết bị này. Sẽ đồng bộ khi kết nối"
-
-#: src/components/session-draft-notice.tsx
-msgid "Draft saved on this device. Update Gateway to sync across devices."
-msgstr "Bản nháp đã lưu trên thiết bị này. Cập nhật Gateway để đồng bộ giữa các thiết bị"
-
 #: src/lib/demo-gateway.ts
 msgid "Draft the notes for the next build"
 msgstr "Soạn ghi chú cho bản dựng tiếp theo"
