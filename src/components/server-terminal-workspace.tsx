@@ -124,7 +124,13 @@ import { keyDeliverable, resolveTerminalKeys, terminalKeyDelivery } from '@/lib/
 import { WorkspaceTitleSwitcher } from '@/components/workspace-title-switcher';
 import { appChrome } from '@/constants/appearance';
 import { KEY_ROW_HEIGHT } from '@/constants/key-row';
-import { paneInputDelivery, paneTextMode, type PaneInputSource } from '@/lib/pane-input';
+import {
+  createPaneInputQueue,
+  paneInputDelivery,
+  paneTextMode,
+  type PaneInputQueue,
+  type PaneInputSource,
+} from '@/lib/pane-input';
 import { NAV_HEADER_TOP_GAP } from '@/constants/nav-header';
 import { useAttachmentUploads } from '@/hooks/use-attachment-uploads';
 import { useComposerAssignment } from '@/hooks/use-composer-assignment';
@@ -5179,29 +5185,36 @@ export function ServerTerminalWorkspace({
   }
 
   // The virtual keyboard fires a key per tap, so it skips the spinner state the
-  // row uses and just sends. An immediate read keeps the caret responsive
-  // without waiting on the event stream.
+  // row uses and serializes keystrokes per pane in strict FIFO order.
+  const paneInputQueueRef = useLazyRef<PaneInputQueue>(createPaneInputQueue);
+  useEffect(() => () => paneInputQueueRef.current.dispose(), [paneInputQueueRef]);
+
   function typeKey(key: string) {
     const requestPaneId = selection.paneId;
     if (!targetReady || connection.phase !== 'connected' || !ready || !requestPaneId) {
       return Promise.resolve('failed' as const);
     }
-    return sendPaneKeys(data.sessionId, requestPaneId, [key], {
-      extended: backendVocabulary?.extended,
-    }).then(
-      () => {
-        refreshOutputRef.current();
-        return 'sent' as const;
-      },
-      (err: unknown) => keyFailureOutcome(err)
-    );
+    const sessionId = data.sessionId;
+    const extended = backendVocabulary?.extended;
+    return paneInputQueueRef.current
+      .enqueue(requestPaneId, () => sendPaneKeys(sessionId, requestPaneId, [key], { extended }))
+      .then(
+        () => {
+          paneInputQueueRef.current.notifyDelivered(() => refreshOutputRef.current());
+          return 'sent' as const;
+        },
+        (err: unknown) => keyFailureOutcome(err)
+      );
   }
 
   function typeText(text: string) {
     const requestPaneId = selection.paneId;
     if (!targetReady || connection.phase !== 'connected' || !ready || !requestPaneId) return;
-    void sendPaneCharacters(requestPaneId, text, 'virtual-key')
-      .then(() => refreshOutputRef.current())
+    void paneInputQueueRef.current
+      .enqueue(requestPaneId, () => sendPaneCharacters(requestPaneId, text, 'virtual-key'))
+      .then(() => {
+        paneInputQueueRef.current.notifyDelivered(() => refreshOutputRef.current());
+      })
       .catch(() => {});
   }
 

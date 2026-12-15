@@ -91,3 +91,63 @@ export function terminalKeyDelivery(item: TerminalKey): TerminalKeyDelivery {
     mode: paneTextMode(item.text, 'terminal-key'),
   };
 }
+
+export interface PaneInputQueue {
+  /**
+   * Enqueue a keystroke action on `paneId` so rapid virtual-keyboard taps
+   * (`'j'`, `' '`, `'c'`, arrows, Backspace) execute in strict FIFO order per
+   * pane rather than racing over concurrent HTTP requests.
+   */
+  enqueue<T>(paneId: string, action: () => Promise<T>): Promise<T>;
+  /**
+   * Trigger an immediate output read and coalesce one short follow-up read so
+   * shell line-editor echoes (such as zsh syntax-highlighted trailing spaces)
+   * move the caret promptly even when the PTY echo lands a few milliseconds
+   * after `send-text` returns.
+   */
+  notifyDelivered(refresh: () => void, settleMs?: number): void;
+  dispose(): void;
+}
+
+const DEFAULT_ECHO_SETTLE_MS = 60;
+
+export function createPaneInputQueue(): PaneInputQueue {
+  const chains = new Map<string, Promise<unknown>>();
+  let settleTimer: ReturnType<typeof setTimeout> | null = null;
+  let disposed = false;
+
+  return {
+    enqueue<T>(paneId: string, action: () => Promise<T>): Promise<T> {
+      const previous = chains.get(paneId) ?? Promise.resolve();
+      const next = previous.catch(() => undefined).then(() => action());
+      const tracked = next.then(
+        () => undefined,
+        () => undefined
+      );
+      chains.set(paneId, tracked);
+      void tracked.then(() => {
+        if (chains.get(paneId) === tracked) {
+          chains.delete(paneId);
+        }
+      });
+      return next;
+    },
+    notifyDelivered(refresh: () => void, settleMs = DEFAULT_ECHO_SETTLE_MS): void {
+      if (disposed) return;
+      refresh();
+      if (settleTimer !== null) clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        settleTimer = null;
+        if (!disposed) refresh();
+      }, settleMs);
+    },
+    dispose(): void {
+      disposed = true;
+      if (settleTimer !== null) {
+        clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+      chains.clear();
+    },
+  };
+}

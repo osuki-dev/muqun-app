@@ -312,9 +312,9 @@ export async function writeJson(
       return null;
     throw new Error('Agent writes are not available in the offline demo');
   }
-  // Creating a session, prompting and commanding wait on the agent; every
-  // other write is a lookup-sized bookkeeping call.
-  const fetch = /\/agent-sessions$|\/(prompt|command)$/.test(path)
+  // Creating a session, prompting, commanding and AI commit wait on the agent;
+  // every other write is a lookup-sized bookkeeping call.
+  const fetch = /\/agent-sessions$|\/(prompt|command)|\/vcs\/ai-commit$/.test(path)
     ? gatewayWriteFetch
     : gatewayFetch;
   const res = await fetch(gatewayUrl(path), {
@@ -565,6 +565,7 @@ export async function createAgentSession(
      * `503 agent_unavailable` for one it knows but has not attached.
      */
     agentId?: string;
+    ephemeral?: boolean;
   }
 ): Promise<AgentSessionInfo> {
   const path = sessionId
@@ -577,6 +578,7 @@ export async function createAgentSession(
   if (params.model) body.model = params.model;
   if (params.mode) body.mode = params.mode;
   if (params.agentId) body.agent_id = params.agentId;
+  if (params.ephemeral) body.ephemeral = true;
   const data = await writeJson(path, 'Failed to create agent session', body);
   const info = parseAgentSessionInfo(data);
   if (!info)
