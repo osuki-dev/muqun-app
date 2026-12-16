@@ -1881,7 +1881,7 @@ describe('native end-to-end gate', () => {
       await rm(directory, { recursive: true, force: true });
     }
   });
-  test('an Android tablet reaches a sheet bottom by flicks inside the sheet', async () => {
+  test('Android sheet scrolling stays inside the sheet instead of its background list', async () => {
     const directory = await mkdtemp(path.join(tmpdir(), 'muqun-e2e-sheet-bottom-'));
     try {
       await writeFile(path.join(directory, 'bottom.ad'), 'scroll bottom --in-sheet\n');
@@ -1911,12 +1911,16 @@ describe('native end-to-end gate', () => {
         },
         {}
       );
-      await runner.runSection('bottom.ad', { DEVICE_KIND: 'android-tablet' });
-      expect(calls.filter((args) => args[0] === 'gesture')).toEqual(
-        Array(3).fill(['gesture', 'pan', '1280', '1403', '0', '-787', '300'])
-      );
+      for (const device of ['android-tablet', 'android-phone']) {
+        calls.length = 0;
+        await runner.runSection('bottom.ad', { PLATFORM: 'android', DEVICE_KIND: device });
+        expect(calls.filter((args) => args[0] === 'gesture')).toEqual(
+          Array(3).fill(['gesture', 'pan', '1280', '1403', '0', '-787', '300'])
+        );
+        expect(calls.some((args) => args[0] === 'scroll')).toBe(false);
+      }
       calls.length = 0;
-      await runner.runSection('bottom.ad', { DEVICE_KIND: 'android-phone' });
+      await runner.runSection('bottom.ad', { PLATFORM: 'ios', DEVICE_KIND: 'iphone' });
       expect(calls.at(-1)).toEqual(['scroll', 'bottom']);
     } finally {
       await rm(directory, { recursive: true, force: true });
