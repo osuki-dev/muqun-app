@@ -2968,10 +2968,6 @@ msgstr "สรุปความแตกต่าง"
 msgid "Directory"
 msgstr "ไดเรกทอรี"
 
-#: src/app/settings-shepherd.tsx
-msgid "Disabled"
-msgstr "ปิดใช้งาน"
-
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "ละทิ้ง"
@@ -3155,10 +3151,6 @@ msgstr "เปลี่ยนตัวแก้ไขแล้ว"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "บทบรรณาธิการ"
-
-#: src/app/settings-shepherd.tsx
-msgid "Enabled"
-msgstr "เปิดใช้งาน"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -4720,6 +4712,10 @@ msgstr "ไม่มีคอมพิวเตอร์ที่ออนไล
 #: src/app/new-task.tsx
 msgid "No computer to start a task on."
 msgstr "ไม่มีคอมพิวเตอร์ให้เริ่มงาน"
+
+#: src/app/settings-shepherd.tsx
+msgid "No computers online"
+msgstr "ไม่มีคอมพิวเตอร์ออนไลน์"
 
 #: src/components/computer-map/screen.tsx
 #: src/components/settings-servers.tsx
@@ -7627,6 +7623,7 @@ msgstr "ไฟล์ชั่วคราว"
 #: src/app/commands.tsx
 #: src/app/settings-terminal.tsx
 #: src/app/settings.tsx
+#: src/components/home-computer-cards.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/settings-server-capabilities.tsx

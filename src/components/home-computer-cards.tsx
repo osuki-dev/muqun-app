@@ -2,8 +2,14 @@ import { useHomeSummarySync } from '@/hooks/use-home-summary';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import { useThemeTokens, PressableScale, Text } from '@osuki-dev/ui';
-import { OpenIcon, ComputerIcon } from '@/icons';
-import { useEffect, useLayoutEffect, type ReactNode } from 'react';
+import {
+  OpenIcon,
+  ComputerIcon,
+  TerminalIcon,
+  DisclosureDownIcon,
+  DisclosureUpIcon,
+} from '@/icons';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   LayoutAnimationConfig,
@@ -469,8 +475,7 @@ function ComputerCardView({
   // open work first. The rest of the computer's work is one tap away in its
   // tasks list ("All tasks").
   const openRows = card.now.length + card.pending.length;
-  const shownOpen = Math.min(openRows, HOME_TASKS_SHOWN);
-  const shownFinished = Math.min(card.finished.length, HOME_TASKS_SHOWN - shownOpen);
+  const [terminalsExpanded, setTerminalsExpanded] = useState(false);
   // This card's own status: a probe or a retry against another computer
   // re-renders only the card whose status moved.
   const selectedId = useGatewayConnectionStore((state) => state.record?.serverId);
@@ -499,12 +504,12 @@ function ComputerCardView({
     : status === 'offline' || status === 'reconnecting'
       ? theme.colors.textSubtle
       : null;
-  // Sent goals sit among the open work by the same urgency (after working,
-  // before paused), and finished rows under all of it, with no group headers:
-  // each row's icon and time say which it is. Open and finished rows share
-  // one parent, so a row that finishes is the same element moving down.
-  const urgentNow = card.now.filter((row) => taskRowRank(row.task.state) < 2);
-  const restNow = card.now.filter((row) => taskRowRank(row.task.state) >= 2);
+  // Command tasks share a collapsed group; their child lineage is preserved.
+  // Agent work stays visible above it even during a busy terminal build.
+  const terminals = card.now.filter((row) => row.task.kind === 'command');
+  const agentTasks = card.now.filter((row) => row.task.kind !== 'command');
+  const urgentNow = agentTasks.filter((row) => taskRowRank(row.task.state) < 2);
+  const restNow = agentTasks.filter((row) => taskRowRank(row.task.state) >= 2);
   const nowRow = (row: ComputerCard['now'][number]) => (
     <TaskRow
       key={row.task.taskId}
@@ -611,33 +616,39 @@ function ComputerCardView({
                   {t`No tasks yet`}
                 </Text>
               ) : null}
-              {/* One keyed list, not one per section: a task moving between Now
-                and Just finished (it finished, or it was reopened) is the same
-                row element, moved by its layout transition, never re-created. */}
               {[
-                ...[
-                  ...urgentNow.map(nowRow),
-                  ...card.pending.map((item) => (
-                    <SentTaskRow key={item.id} item={item} computer={server.label} nowMs={nowMs} />
-                  )),
-                  ...restNow.map(nowRow),
-                ].slice(0, shownOpen),
-                ...card.finished
-                  .slice(0, shownFinished)
-                  .map((task) => (
-                    <TaskRow
-                      key={task.taskId}
-                      task={task}
-                      inComputerCard
-                      statusCurrent={statusCurrent}
-                      serverId={server.serverId}
-                      discovery={discovery}
-                      nowMs={nowMs}
-                      onOpen={(finished) => onOpenTask(finished)}
-                      onOpenTree={(finished) => onOpenTask(finished, true)}
-                    />
-                  )),
-              ]}
+                ...urgentNow.map(nowRow),
+                ...card.pending.map((item) => (
+                  <SentTaskRow key={item.id} item={item} computer={server.label} nowMs={nowMs} />
+                )),
+                ...restNow.map(nowRow),
+              ].slice(0, HOME_TASKS_SHOWN)}
+              {terminals.length > 0 ? (
+                <View>
+                  <PressableScale
+                    testID={`home-terminal-group-${server.serverId}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={t`Terminal`}
+                    accessibilityState={{ expanded: terminalsExpanded }}
+                    onPress={() => setTerminalsExpanded(!terminalsExpanded)}
+                    style={styles.terminalGroup}>
+                    <TerminalIcon size={18} color={theme.colors.textMuted} />
+                    <Text
+                      variant="bodySmall"
+                      weight="medium"
+                      style={styles.fill}>{t`Terminal`}</Text>
+                    <Text variant="caption" color={theme.colors.textMuted}>
+                      {terminals.length}
+                    </Text>
+                    {terminalsExpanded ? (
+                      <DisclosureUpIcon size={16} color={theme.colors.textMuted} />
+                    ) : (
+                      <DisclosureDownIcon size={16} color={theme.colors.textMuted} />
+                    )}
+                  </PressableScale>
+                  {terminalsExpanded ? terminals.slice(0, HOME_TASKS_SHOWN).map(nowRow) : null}
+                </View>
+              ) : null}
             </View>
           ) : (
             <View style={styles.block}>
@@ -685,24 +696,21 @@ function cardSignature(
     childRows,
     Boolean(taskRollup(task)),
   ];
-  // Match the displayed order, including pending rows ahead of paused work.
+  // Match the visible agent rows; terminal commands start as one collapsed row.
   // Offscreen twenty-first-and-later rows must not remount a measurement card.
   const open = [
     ...card.now
-      .filter((row) => taskRowRank(row.task.state) < 2)
+      .filter((row) => row.task.kind !== 'command' && taskRowRank(row.task.state) < 2)
       .map((row) => taskShape(row.task, row.children.length)),
     ...card.pending.map((item) => [item.id]),
     ...card.now
-      .filter((row) => taskRowRank(row.task.state) >= 2)
+      .filter((row) => row.task.kind !== 'command' && taskRowRank(row.task.state) >= 2)
       .map((row) => taskShape(row.task, row.children.length)),
   ].slice(0, HOME_TASKS_SHOWN);
-  const finished = card.finished
-    .slice(0, HOME_TASKS_SHOWN - open.length)
-    .map((task) => taskShape(task));
   return JSON.stringify([
     header,
     open,
-    finished,
+    card.now.filter((row) => row.task.kind === 'command').length,
     card.now.length + card.pending.length + card.finished.length > HOME_TASKS_SHOWN,
   ]);
 }
@@ -770,6 +778,7 @@ const styles = StyleSheet.create({
   deckStatus: { minHeight: 28, justifyContent: 'center' },
   tasks: { marginTop: 4, paddingTop: 8 },
   tasksHeading: { minHeight: 24, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  terminalGroup: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
   allTasks: {
     alignSelf: 'flex-start',
     minHeight: 44,
