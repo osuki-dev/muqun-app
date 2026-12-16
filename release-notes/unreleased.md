@@ -1,5 +1,7 @@
 # Unreleased
 
+- Hide successfully completed tasks from Home, including completed replies awaiting a ledger entry. Keep their results in Tasks history and keep active children grouped under their parent. Completed rows do not count toward Home's twenty-row limit or More link.
+
 - Add Settings → Orchestration for each paired computer's global Lead and Bot model pools. Reuse the provider-aware model picker, support candidate ordering, preserve remote Bot assignments, and revision-check saves. Independent session pools take precedence; older Gateways show an upgrade explanation.
 - Show up to 20 sessions and tasks on Home, with the full-list link only when more entries exist. Opening a session or choosing Reply from Home closes its action menu.
 
