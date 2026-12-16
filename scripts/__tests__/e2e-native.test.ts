@@ -1591,6 +1591,7 @@ describe('native end-to-end gate', () => {
   test.each([
     'theme-browse-list',
     'settings-servers-sheet',
+    'settings-shepherd-sheet',
     'settings-appearance-sheet',
     'settings-terminal-sheet',
     'settings-alerts-sheet',

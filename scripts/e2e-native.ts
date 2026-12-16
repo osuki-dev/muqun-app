@@ -1304,7 +1304,7 @@ export class NativeRunner {
               (env.PLATFORM === 'android' &&
                 (node.identifier === 'theme-tab' ||
                   node.identifier === 'agent-context-sheet' ||
-                  /^settings-(servers|appearance|terminal|alerts|storage|about)-sheet$/.test(
+                  /^settings-(servers|shepherd|appearance|terminal|alerts|storage|about)-sheet$/.test(
                     node.identifier ?? ''
                   ) ||
                   node.label === 'Quick action settings'))
