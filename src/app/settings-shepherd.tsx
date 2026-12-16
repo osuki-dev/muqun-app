@@ -69,7 +69,7 @@ export default function SettingsShepherdScreen() {
     );
   return (
     <SheetScene title={t`Orchestration`} testID="settings-shepherd-sheet">
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
         <Text>{t`Choose a computer to configure its global Lead and Bot models.`}</Text>
         {failed ? (
           <SheetSceneQuietAction label={t`Try again`} onPress={() => setReload(reload + 1)} />
@@ -206,7 +206,7 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
     }
     return (
       <SheetScene title={t`Choose an agent`}>
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
           <SheetSceneQuietAction label={t`Back to orchestration`} onPress={() => setPick(null)} />
           {profiles.length === 0 ? (
             <Text>{t`No agents available. Return and refresh to try again.`}</Text>
@@ -236,7 +236,10 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
   const dirty = draft !== saved;
   return (
     <SheetScene title={t`Orchestration`} caption={record.label} testID="settings-shepherd-sheet">
-      <ScrollView style={sheetSceneStyles.scroller} contentContainerStyle={styles.content}>
+      <ScrollView
+        nestedScrollEnabled
+        style={sheetSceneStyles.scroller}
+        contentContainerStyle={styles.content}>
         <SheetSceneQuietAction
           label={t`Choose another computer`}
           onPress={onBack}
