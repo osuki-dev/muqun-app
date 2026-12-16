@@ -1,6 +1,6 @@
 /**
  * Home's computer cards: one per paired computer, saying what it is doing
- * now, what it just finished, and whether it needs the reader.
+ * now and whether it needs the reader. Successful work stays in task history.
  *
  * Pure, so the rules are pinned by Bun tests; `home-computer-cards.tsx` is the
  * view. The ledger is the source: a card reads the tasks its computer's
@@ -107,16 +107,16 @@ export type PendingResend = {
 export const PENDING_DISPATCH_TTL_MS = 2 * 60_000;
 
 /**
- * Whether a Sent row is still shown: always, until something settles it.
+ * Whether a Sent row is still shown: successful replies leave Home immediately.
  * A plain one the gateway never answered used to go after
  * PENDING_DISPATCH_TTL_MS, which read as the work vanishing; it stays as
  * "delivery not confirmed" until the gateway's task appears
  * (`settlesPending`) or the reader dismisses it. A failed one holds a draft
  * and stays until it is sent again or dismissed; one that went to its
- * session stays until that session's task appears or it is dismissed.
+ * session stays until that session's task appears, succeeds, or it is dismissed.
  */
-export function pendingShown(_item: PendingDispatch, _nowMs: number): boolean {
-  return true;
+export function pendingShown(item: PendingDispatch, _nowMs: number): boolean {
+  return item.reply?.state !== 'done';
 }
 
 /** A plain Sent row the gateway has not answered within the TTL: delivery unconfirmed. */
@@ -588,9 +588,8 @@ export function buildComputerCards(input: {
     // originating conversation. Keep the ledger; omit this duplicate Home row.
     const ledgerTasks = entry?.tasks ?? [];
     const byId = new Map(ledgerTasks.map((task) => [task.taskId, task]));
-    // A task whose terminal pane is gone is not dropped: the ledger keeps its
-    // summary and result, and the card shows it as finished work. Only the
-    // reader's own hidden and dismissed sets omit a row.
+    // Keep the complete ledger for history and parent/child relationships;
+    // Home omits successful work only after resolving its open descendants.
     const tasks = ledgerTasks
       .filter(
         (task) =>
@@ -626,14 +625,19 @@ export function buildComputerCards(input: {
     const open = byUrgency(tree.filter(treeRowIsOpen));
     const finished = collapseCancelled(
       tree
-        .filter((row) => !treeRowIsOpen(row) && isTerminalTaskState(row.task.state))
+        .filter(
+          (row) =>
+            !treeRowIsOpen(row) && isTerminalTaskState(row.task.state) && row.task.state !== 'done'
+        )
         .map((row) => row.task)
-      // Finished work stays until the reader dismisses it; time alone never
-      // takes a row off the card. The card shows a few and the rest wait
-      // behind "Show more".
+      // Failed or cancelled work can still need attention. Successful tasks
+      // never occupy Home rows or contribute to its "Show more" count.
     ).filter((task) => !input.dismissed.has(dismissedKey(server.serverId, task)));
     const pending = (input.pending ?? []).filter(
-      (item) => item.serverId === server.serverId && !settlesPending(ledgerTasks, item)
+      (item) =>
+        item.serverId === server.serverId &&
+        pendingShown(item, input.nowMs) &&
+        !settlesPending(ledgerTasks, item)
     );
     // The same predicates Now uses, so work known only from the gateway's
     // child counts moves the card as well as listing it.

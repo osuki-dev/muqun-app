@@ -3,7 +3,6 @@ import { describe, expect, test } from 'bun:test';
 import {
   buildComputerCards,
   buildTaskTree,
-  cardLimits,
   dismissedKey,
   hiddenTaskKey,
   groupTaskTree,
@@ -292,7 +291,7 @@ describe('buildComputerCards', () => {
     });
     // A closed pane's task is finished work with its saved summary, not a
     // row that vanished; the send that became it is settled by it.
-    expect(cards[0]!.finished).toEqual([...closed, origin]);
+    expect(cards[0]!.finished).toEqual(closed);
     expect(cards[0]!.pending).toEqual([]);
     expect(ledger.coding!.tasks).toEqual([...closed, origin]);
     expect(taskRowDestination(origin)).toEqual({
@@ -367,7 +366,7 @@ describe('buildComputerCards', () => {
     }
   });
 
-  test('a task whose pane closed stays as finished work, its open child still under it', () => {
+  test('a closed parent remains while its child is open; completed results stay only in history', () => {
     const root = task('root', 'working', NOW - 1, {
       binding: { kind: 'pane', sessionId: 'routing', paneId: 'gone' },
     });
@@ -397,8 +396,7 @@ describe('buildComputerCards', () => {
       { ...root, state: 'done', settledAtMs: NOW },
     ]);
     expect(cards[0]!.now[0]!.children).toEqual([child]);
-    // A finished command whose pane closed keeps its saved result on the card.
-    expect(cards[0]!.finished).toEqual([finished]);
+    expect(cards[0]!.finished).toEqual([]);
     expect(ledger.coding!.tasks).toEqual([root, child, finished]);
     expect(taskRowDestination(finished)).toEqual({ kind: 'result' });
   });
@@ -438,20 +436,37 @@ describe('buildComputerCards', () => {
     }
   );
 
-  test('ordinary commands and actual remote agents still have their own card', () => {
-    const tasks = [
-      task('device-command', 'done', NOW, { kind: 'command', origin: 'device' }),
-      task('legacy-command', 'done', NOW, { kind: 'command' }),
-      task('remote-agent', 'done', NOW, { kind: 'delegation', origin: 'peer' }),
-    ];
-    const [card] = buildComputerCards({
+  test('completed tasks leave Home without hiding unfinished work or deleting history', () => {
+    const completed = Array.from({ length: 21 }, (_, i) =>
+      task(`command-${i}`, 'done', NOW + i, { kind: 'command' })
+    );
+    const running = task('running', 'working', NOW - 1);
+    const ledger = index({ mini: [...completed, running] });
+    const input = {
       servers: [{ serverId: 'mini' }],
-      index: index({ mini: tasks }),
-      reachability: () => 'live',
-      dismissed: new Set(),
+      index: ledger,
+      reachability: () => 'live' as const,
+      dismissed: new Set<string>(),
       nowMs: NOW,
+      limits: { now: 20, finished: 20 },
+    };
+    const [card] = buildComputerCards(input);
+    expect(card!.now.map((row) => row.task.taskId)).toEqual(['running']);
+    expect(card!.nowTotal).toBe(1);
+    expect(card!.finished).toEqual([]);
+    expect(groupTaskTree(buildTaskTree(ledger.mini!.tasks)).finished).toContain(completed[0]!);
+    expect(ledger.mini!.tasks).toHaveLength(22);
+    const [settled] = buildComputerCards({
+      ...input,
+      index: index({ mini: [...completed, { ...running, state: 'done' }] }),
     });
-    expect(card!.finished).toHaveLength(3);
+    expect(settled!.now).toEqual([]);
+    expect(settled!.finished).toEqual([]);
+    const [reopened] = buildComputerCards({
+      ...input,
+      index: index({ mini: [{ ...running, reopenCount: 1 }] }),
+    });
+    expect(reopened!.now[0]!.task.taskId).toBe('running');
   });
 
   const servers = [
@@ -562,11 +577,6 @@ describe('buildComputerCards', () => {
     expect(card!.now.map((row) => row.task.taskId)).toEqual(['w1', 'w4', 'w2', 'w3', 'idle']);
     expect(card!.nowTotal).toBe(5);
     expect(card!.finished.map((done) => done.taskId)).toEqual(['f2', 'f3']);
-  });
-
-  test('one computer gets more finished rows', () => {
-    expect(cardLimits(1)).toEqual({ now: 5, finished: 3 });
-    expect(cardLimits(3)).toEqual({ now: 5, finished: 2 });
   });
 
   test('a sent goal shows until a task with that goal arrives', () => {
@@ -686,7 +696,7 @@ describe('the Sent row', () => {
     );
   });
 
-  test('every Sent row stays until acted on; a plain one reads as unconfirmed after two minutes', () => {
+  test('unconfirmed sends remain visible while successfully answered sends leave Home', () => {
     const at = 1_000;
     const later = at + PENDING_DISPATCH_TTL_MS;
     const sent = { id: 's', serverId: 'a', goal: 'g', atMs: at };
@@ -705,15 +715,7 @@ describe('the Sent row', () => {
       [{ ...sent, asid: 'as-1' }, later, true, false],
       // The agent replied: the row follows its session's run, however long.
       [{ ...sent, asid: 'as-1', reply: { state: 'working', atMs: at } }, later, true, true],
-      [{ ...sent, asid: 'as-1', reply: { state: 'done', atMs: at } }, later, true, false],
-      // A finished one stays however long, until dismissed, as a finished task does.
-      [{ ...sent, asid: 'as-1', reply: { state: 'done', atMs: at } }, at + 86_400_000, true, false],
-      [
-        { ...sent, asid: 'as-1', reply: { state: 'done', atMs: at } },
-        at + 30 * 86_400_000,
-        true,
-        false,
-      ],
+      [{ ...sent, asid: 'as-1', reply: { state: 'done', atMs: at } }, later, false, false],
     ];
     expect(
       cases.map(([item, now]) => [pendingShown(item, now), pendingWorking(item, now)])
