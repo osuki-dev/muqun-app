@@ -100,6 +100,10 @@ export function parseHomeOverview(value: unknown): HomeOverview | null {
       !id(session.agentId) ||
       !text(session.title) ||
       !text(session.directory) ||
+      !optionalText(session.projectRoot) ||
+      !optionalText(session.branch) ||
+      (session.childCount !== undefined &&
+        (!Number.isSafeInteger(session.childCount) || Number(session.childCount) < 0)) ||
       !Number.isSafeInteger(session.updatedMs) ||
       Number(session.updatedMs) < 0 ||
       !['idle', 'busy', 'retry', 'failed', 'interrupted', 'unknown'].includes(

@@ -125,7 +125,7 @@ export function goneSessionKey(serverId: string, asid: string, agentId?: string)
 }
 
 /** How many of the gateway's most recently updated agent sessions Continue merges in. */
-export const HOME_CONTINUE_GATEWAY_SESSION_LIMIT = 8;
+export const HOME_CONTINUE_GATEWAY_SESSION_LIMIT = 50;
 
 /** One agent session as the gateway reported it, trimmed to what Continue shows. */
 export type GatewayAgentSession = {
@@ -135,6 +135,9 @@ export type GatewayAgentSession = {
   directory: string;
   status: HomeSessionObservation['status'];
   updatedMs: number;
+  projectRoot?: string;
+  branch?: string;
+  childCount?: number;
   /**
    * The terminal pane the gateway observed this session running in
    * (`runtime.terminal`), when it runs in one. This is the gateway's own word
@@ -198,6 +201,8 @@ export function gatewayAgentSessions(
       directory: info.directory ?? '',
       status: info.status,
       updatedMs: info.updated_ms,
+      projectRoot: info.git_info?.repo_root,
+      branch: info.git_info?.branch,
       ...(terminal ? { terminal } : {}),
     }));
 }

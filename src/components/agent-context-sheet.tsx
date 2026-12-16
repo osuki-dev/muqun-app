@@ -28,11 +28,9 @@ import {
   revokeSavedPermission,
   type AgentContextUsage,
   type AgentSessionInfo,
-  type NativeAutoApprove,
   type SavedPermission,
   type TokensUsage,
 } from '@/lib/agent-session';
-import { agentDisplayName } from '@/lib/home-launch-model';
 import { AGENT_TYPE } from '@/constants/agent-type';
 import { TwoStepAction } from '@/components/two-step-action';
 
@@ -62,14 +60,6 @@ export interface AgentContextSheetProps {
   cost?: number;
   showReasoning?: boolean;
   onToggleReasoning?: () => void;
-  yoloMode?: boolean;
-  /**
-   * Present only when the agent's bypass is a session-scoped control the
-   * gateway can switch; the row then switches the agent itself.
-   */
-  onToggleYolo?: () => void;
-  /** The agent's own bypass control, as discovery states it, for the row's caption. */
-  autoApprove?: NativeAutoApprove;
   /**
    * Bumped by the workbench whenever an "Always allow" reply lands, so a rule
    * agreed to a moment ago is in the list without the reader closing the sheet
@@ -102,9 +92,6 @@ export const AgentContextSheet = memo(function AgentContextSheet({
   cost,
   showReasoning = true,
   onToggleReasoning,
-  yoloMode = false,
-  onToggleYolo,
-  autoApprove,
   savedPermissionsRevision = 0,
   savedPermissionsListed = true,
   onClose,
@@ -116,24 +103,6 @@ export const AgentContextSheet = memo(function AgentContextSheet({
   const insets = useSafeAreaInsets();
   const surfaceBackground = useSurfaceBackground();
   const { showToast } = useToast();
-  const [yoloConfirmation, setYoloConfirmation] = useState<{ toggle: () => void } | null>(null);
-  // A row without a switch has nothing to confirm: `undefined === undefined`
-  // must not open the confirmation.
-  const confirmingYolo = Boolean(onToggleYolo) && yoloConfirmation?.toggle === onToggleYolo;
-  // The switch is the agent's own bypass mode, so the row says which, and
-  // for an agent that only takes it at launch, why the switch is off.
-  const agentName = agentDisplayName(undefined, agentId);
-  const native = autoApprove?.native ?? '';
-  const autoApproveCaption = !autoApprove
-    ? undefined
-    : autoApprove.scope === 'session'
-      ? t`Switches ${agentName} itself into ${native}. Only this session.`
-      : autoApprove.scope === 'launch'
-        ? t`${agentName} auto-approves only when started with ${native}; a running session cannot be switched.`
-        : autoApprove.scope === 'none'
-          ? t`${agentName} answers each request; it has no bypass mode.`
-          : t`Needs a newer gateway, which switches the agent's own bypass mode.`;
-
   /**
    * What "Always allow" has agreed to, for this session's project.
    *
@@ -391,7 +360,7 @@ export const AgentContextSheet = memo(function AgentContextSheet({
           </>
         ) : null}
 
-        {onToggleReasoning || onToggleYolo || autoApprove ? (
+        {onToggleReasoning ? (
           <>
             <SheetSceneGroupRule />
             <SheetSceneGroupHeading title={t`Behaviour`} />
@@ -407,60 +376,6 @@ export const AgentContextSheet = memo(function AgentContextSheet({
                   />
                 }
               />
-            ) : null}
-            {onToggleYolo || autoApprove ? (
-              <>
-                <SheetSceneRow
-                  title={t`Agent auto-approve`}
-                  caption={autoApproveCaption}
-                  meta={
-                    <Toggle
-                      value={yoloMode}
-                      disabled={!onToggleYolo}
-                      onValueChange={(next) => {
-                        if (!onToggleYolo) return;
-                        if (next) {
-                          setYoloConfirmation({ toggle: onToggleYolo });
-                        } else {
-                          setYoloConfirmation(null);
-                          onToggleYolo();
-                        }
-                      }}
-                      accessibilityLabel={t`Agent auto-approve`}
-                    />
-                  }
-                />
-                {confirmingYolo ? (
-                  <View style={styles.confirm}>
-                    <Text variant="caption" color={theme.colors.text} style={styles.confirmText}>
-                      {t`${agentName} will run tools without asking, in its own ${native} mode. Nothing is checked on the way.`}
-                    </Text>
-                    <View style={styles.confirmActions}>
-                      <PressableScale
-                        testID="agent-yolo-confirm-btn"
-                        accessibilityRole="button"
-                        onPress={() => {
-                          setYoloConfirmation(null);
-                          yoloConfirmation?.toggle();
-                        }}
-                        style={[styles.action, { backgroundColor: theme.colors.danger }]}>
-                        <Text variant="caption" weight="bold" color={theme.colors.onPrimary}>
-                          {t`Turn it on`}
-                        </Text>
-                      </PressableScale>
-                      <PressableScale
-                        testID="agent-yolo-cancel-btn"
-                        accessibilityRole="button"
-                        onPress={() => setYoloConfirmation(null)}
-                        style={styles.action}>
-                        <Text variant="caption" weight="semibold" color={theme.colors.textMuted}>
-                          {t`Cancel`}
-                        </Text>
-                      </PressableScale>
-                    </View>
-                  </View>
-                ) : null}
-              </>
             ) : null}
           </>
         ) : null}

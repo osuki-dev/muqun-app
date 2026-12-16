@@ -259,14 +259,6 @@ msgstr "{0} min"
 msgid "{0}m ago"
 msgstr "há {0} min"
 
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} answers each request; it has no bypass mode."
-msgstr "{agentName} responde a cada pedido; não tem modo de bypass"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} auto-approves only when started with {native}; a running session cannot be switched."
-msgstr "{agentName} só aprova automaticamente quando iniciado com {native}; uma sessão em andamento não pode ser alternada"
-
 #: src/components/agent-workbench.tsx
 msgid "{agentName} cannot preview a rollback. This removes the message and everything after it, the whole turn, and it cannot be undone."
 msgstr "{agentName} não pode pré-visualizar uma reversão. Isto remove a mensagem e tudo o que vem depois, o turno inteiro, e não pode ser desfeito"
@@ -323,10 +315,6 @@ msgstr "{agentName} não foi encontrado neste host. Instale-o e verifique novame
 #: src/components/new-task-action.tsx
 msgid "{agentName} was not found. Tap for installation instructions"
 msgstr "{agentName} não foi encontrado. Toque para ver as instruções de instalação"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} will run tools without asking, in its own {native} mode. Nothing is checked on the way."
-msgstr "{agentName} executará ferramentas sem perguntar, no seu próprio modo {native}. Nada é verificado no caminho"
 
 #: src/components/agent-guide-sheet.tsx
 msgid "{agentName}'s installation could not be confirmed. If it is installed, start it on the host."
@@ -748,10 +736,6 @@ msgstr "Após gravar"
 msgid "Agent"
 msgstr "Agente"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Agent auto-approve"
-msgstr "Aprovação automática do agente"
-
 #: src/app/commands.tsx
 #: src/components/agent-command-delivery-picker.tsx
 #: src/components/collaboration-notice.tsx
@@ -775,6 +759,8 @@ msgstr "Os painéis de agente abrem em"
 msgid "Agent working"
 msgstr "Agente trabalhando"
 
+#: src/app/settings-agents.tsx
+#: src/app/settings.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
 #: src/components/file-mention-panel.tsx
@@ -1116,6 +1102,10 @@ msgstr "A autenticação falhou. Tente novamente"
 msgid "Authentication is unavailable. Try again or check system settings."
 msgstr "A autenticação está indisponível. Tente novamente ou verifique as definições do sistema"
 
+#: src/app/settings-agents.tsx
+msgid "Auto-approve"
+msgstr "Aprovar automaticamente"
+
 #: src/app/settings-voice.tsx
 msgid "Auto-detect"
 msgstr "Detecção automática"
@@ -1214,9 +1204,9 @@ msgstr "biometria"
 msgid "Blocked"
 msgstr "Bloqueado"
 
-#: src/components/agent-workbench.tsx
-msgid "Blocked by agent safety"
-msgstr "Bloqueado pela segurança do agente"
+#: src/components/home-session-groups.tsx
+msgid "Bots"
+msgstr "Bots"
 
 #: src/app/settings-shepherd.tsx
 msgid "Bots · Coding and tasks"
@@ -1309,7 +1299,6 @@ msgid "Camera access needed"
 msgstr "É preciso acesso à câmara"
 
 #: src/components/agent-composer.tsx
-#: src/components/agent-context-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
@@ -2389,9 +2378,17 @@ msgstr "Não foi possível listar os agentes deste computador"
 msgid "Could not list worktrees."
 msgstr "Não foi possível listar as árvores de trabalho"
 
+#: src/app/settings-agents.tsx
+msgid "Could not load agent settings. Try again."
+msgstr "Não foi possível carregar as definições dos agentes. Tente novamente."
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Could not load capabilities"
 msgstr "Não foi possível carregar as capacidades"
+
+#: src/app/settings-agents.tsx
+msgid "Could not load computers"
+msgstr "Não foi possível carregar os computadores"
 
 #: src/components/computer-map/screen.tsx
 msgid "Could not load computers. Open Computers to try again."
@@ -2434,6 +2431,10 @@ msgstr "Não foi possível carregar as alterações deste arquivo"
 #: src/components/session-map.tsx
 msgid "Could not load what is running."
 msgstr "Não foi possível carregar o que está a correr"
+
+#: src/components/home-session-groups.tsx
+msgid "Could not load. Try again."
+msgstr "Não foi possível carregar. Tente novamente."
 
 #: src/components/task-row.tsx
 msgid "Could not mark the task done"
@@ -2659,6 +2660,10 @@ msgstr "Não foi possível salvar as configurações de voz. Tente novamente"
 msgid "Could not save. Check that your computers are online and their Gateways are up to date."
 msgstr "Não foi possível guardar. Verifique se os computadores estão online e os Gateways atualizados"
 
+#: src/app/settings-agents.tsx
+msgid "Could not save. Refresh and try again."
+msgstr "Não foi possível guardar. Atualize e tente novamente."
+
 #: src/components/agent-workspace-sheet.tsx
 msgid "Could not search folders. Try again."
 msgstr "Não foi possível procurar pastas. Tente novamente"
@@ -2728,10 +2733,6 @@ msgstr "Não foi possível parar este agente"
 #: src/components/agent-workbench.tsx
 msgid "Could not switch agent"
 msgstr "Não foi possível trocar de agente"
-
-#: src/components/agent-workbench.tsx
-msgid "Could not switch auto-approve"
-msgstr "Não foi possível alternar a aprovação automática"
 
 #: src/components/agent-workbench.tsx
 msgid "Could not switch model"
@@ -4251,6 +4252,7 @@ msgstr "Carregando temas…"
 #: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
+#: src/components/home-session-groups.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Loading…"
 msgstr "Carregando…"
@@ -4412,6 +4414,10 @@ msgstr "Monoespaçado"
 msgid "Monthly credit limit"
 msgstr "Limite mensal de créditos"
 
+#: src/components/home-session-groups.tsx
+msgid "More"
+msgstr "Mais"
+
 #: src/components/custom-theme-library.tsx
 #: src/components/theme-card.tsx
 msgid "More actions"
@@ -4508,10 +4514,6 @@ msgstr "Nome"
 #: src/app/explore.tsx
 msgid "Name it, then enter the code shown by the Gateway."
 msgstr "Dê-lhe um nome e depois introduza o código mostrado pelo Gateway"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Needs a newer gateway, which switches the agent's own bypass mode."
-msgstr "Precisa de um gateway mais recente, que alterna o modo de bypass do próprio agente"
 
 #: src/components/agent-session-tree-sheet.tsx
 #: src/i18n/labels.ts
@@ -5406,6 +5408,10 @@ msgstr "Outra cache"
 msgid "Other computers"
 msgstr "Outros computadores"
 
+#: src/components/home-session-groups.tsx
+msgid "Other sessions"
+msgstr "Outras sessões"
+
 #: src/components/agent-context-sheet.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/task-result-sheet.tsx
@@ -5593,6 +5599,10 @@ msgstr "Permissão"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Permission required"
 msgstr "Permissão necessária"
+
+#: src/app/settings-agents.tsx
+msgid "Permissions apply to this agent on this computer. Auto-approve is the default. Running turns continue; changes apply to subsequent turns or launches."
+msgstr "As permissões aplicam-se a este agente neste computador. A aprovação automática está ativada por predefinição. As operações em curso continuam; as alterações aplicam-se nos próximos turnos ou arranques."
 
 #: src/components/attachment-menu.tsx
 msgid "Photo library"
@@ -6007,6 +6017,7 @@ msgstr "Movimento reduzido: vista de lista"
 msgid "Referenced files"
 msgstr "Arquivos referenciados"
 
+#: src/app/settings-agents.tsx
 #: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -7098,6 +7109,10 @@ msgstr "Habilidade iniciada"
 msgid "Skip intro"
 msgstr "Saltar a introdução"
 
+#: src/components/home-session-groups.tsx
+msgid "Some Bots are temporarily unavailable. Their group is preserved."
+msgstr "Alguns Bots estão temporariamente indisponíveis. O grupo é preservado."
+
 #: src/components/session-content-results.tsx
 msgid "Some computers could not be searched"
 msgstr "Não foi possível pesquisar alguns computadores"
@@ -7509,10 +7524,6 @@ msgstr "Mudar para a vista de terminal"
 #: src/components/changes-git-actions.tsx
 msgid "Switched branch"
 msgstr "Branch alterado"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Switches {agentName} itself into {native}. Only this session."
-msgstr "Coloca o próprio {agentName} em {native}. Só esta sessão"
 
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
@@ -8435,10 +8446,6 @@ msgstr "Experimentar a demo"
 msgid "Tunnel down"
 msgstr "Túnel caído"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Turn it on"
-msgstr "Ativar"
-
 #: src/components/asset-viewer.tsx
 msgid "Type"
 msgstr "Tipo"
@@ -8511,10 +8518,6 @@ msgstr "desconhecido"
 #: src/i18n/labels.ts
 msgid "Unknown"
 msgstr "Desconhecido"
-
-#: src/components/agent-workbench.tsx
-msgid "Unknown command"
-msgstr "Comando desconhecido"
 
 #: src/i18n/labels.ts
 msgid "Unknown date"
@@ -8590,6 +8593,10 @@ msgstr "Não preparados"
 #: src/components/agent-message-block.tsx
 msgid "Unsupported item ({0})"
 msgstr "Item não suportado ({0})"
+
+#: src/components/home-session-groups.tsx
+msgid "Untitled"
+msgstr "Sem título"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -8700,6 +8707,10 @@ msgstr "Atualize o Gateway para visualizar vídeos"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "Atualize o Gateway para procurar pastas. Ainda pode filtrar projetos ou inserir um caminho completo"
+
+#: src/app/settings-agents.tsx
+msgid "Update this Gateway to configure agent permissions."
+msgstr "Atualize este Gateway para configurar as permissões dos agentes."
 
 #: src/app/settings-shepherd.tsx
 msgid "Update this Gateway to configure orchestration."
@@ -9047,14 +9058,6 @@ msgstr "Copiar esta linha"
 #: src/i18n/labels.ts
 msgid "Yesterday"
 msgstr "Ontem"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode"
-msgstr "Modo YOLO"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode is on — tap to turn it off"
-msgstr "O modo YOLO está ativado — toque para desativá-lo"
 
 #: src/components/agent-message-block.tsx
 #: src/components/session-content-results.tsx

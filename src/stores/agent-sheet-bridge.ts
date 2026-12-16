@@ -12,7 +12,6 @@ import type {
   InboxItem,
   ModelInfo,
   ModelRef,
-  NativeAutoApprove,
   TodoItem,
   TokensUsage,
 } from '@/lib/agent-session';
@@ -84,9 +83,6 @@ export interface AgentSheetSnapshot {
   contextLimit?: number;
   selectedAgent?: string;
   showReasoning: boolean;
-  yoloMode: boolean;
-  /** The agent's own bypass control, as discovery states it. */
-  autoApprove?: NativeAutoApprove;
   todos: readonly TodoItem[];
   /** What is waiting behind the current turn, as the gateway last stated it. */
   inbox: readonly InboxItem[];
@@ -168,7 +164,6 @@ export interface AgentSheetActions {
    */
   moveSession: (directory: string) => void;
   toggleReasoning: () => void;
-  toggleYolo?: () => void;
   compactContext?: () => void;
   clearContext: () => void;
 }
@@ -211,8 +206,6 @@ const INITIAL: AgentSheetSnapshot = {
   contextLimit: undefined,
   selectedAgent: undefined,
   showReasoning: true,
-  yoloMode: false,
-  autoApprove: undefined,
   todos: EMPTY_TODOS,
   inbox: EMPTY_INBOX,
   compaction: null,

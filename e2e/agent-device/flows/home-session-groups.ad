@@ -1,0 +1,39 @@
+# Exercise the same project and child disclosure controls in both ordinary layouts.
+# The existing offline session tree supplies the Bot and its real parent relation.
+
+# section open
+open "muqun:///?homeContinueFixture=groups"
+wait stable 400 5000
+
+# section fold-project
+press "${TARGET}"
+is hidden "id=home-recent-open-demo-home-group-root"
+
+# section unfold-project
+press "${TARGET}"
+wait "id=home-recent-open-demo-home-group-root" 5000
+is hidden "id=home-bot-demo-tree-branch"
+
+# section expand-bots
+press "${TARGET}"
+wait "id=home-bot-demo-tree-branch" 10000
+snapshot
+screenshot "shots/home-project-bots.png"
+
+# section collapse-bots
+press "${TARGET}"
+is hidden "id=home-bot-demo-tree-branch"
+
+# section open-bot
+press "${TARGET}"
+wait "text=\"Snapshot output for demo-tree-branch.\"" 15000
+is visible "text=\"Research branch\""
+
+# section agents-entry
+open "muqun:///settings-agents"
+wait "id=settings-agents-sheet" 10000
+back --system
+
+# section cleanup
+open "muqun:///"
+wait stable 400 5000

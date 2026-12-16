@@ -53,6 +53,9 @@ function sameAgentSessions(
         session.directory === other.directory &&
         session.status === other.status &&
         session.updatedMs === other.updatedMs &&
+        session.projectRoot === other.projectRoot &&
+        session.branch === other.branch &&
+        session.childCount === other.childCount &&
         session.terminal?.sessionId === other.terminal?.sessionId &&
         session.terminal?.paneId === other.terminal?.paneId &&
         session.terminal?.instanceId === other.terminal?.instanceId

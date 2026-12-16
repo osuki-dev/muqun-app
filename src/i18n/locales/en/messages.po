@@ -259,14 +259,6 @@ msgstr "{0}m"
 msgid "{0}m ago"
 msgstr "{0}m ago"
 
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} answers each request; it has no bypass mode."
-msgstr "{agentName} answers each request; it has no bypass mode"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} auto-approves only when started with {native}; a running session cannot be switched."
-msgstr "{agentName} auto-approves only when started with {native}; a running session cannot be switched"
-
 #: src/components/agent-workbench.tsx
 msgid "{agentName} cannot preview a rollback. This removes the message and everything after it, the whole turn, and it cannot be undone."
 msgstr "{agentName} cannot preview a rollback. This removes the message and everything after it, the whole turn, and it cannot be undone"
@@ -323,10 +315,6 @@ msgstr "{agentName} was not found on this host. Install it, then check again"
 #: src/components/new-task-action.tsx
 msgid "{agentName} was not found. Tap for installation instructions"
 msgstr "{agentName} was not found. Tap for installation instructions"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} will run tools without asking, in its own {native} mode. Nothing is checked on the way."
-msgstr "{agentName} will run tools without asking, in its own {native} mode. Nothing is checked on the way"
 
 #: src/components/agent-guide-sheet.tsx
 msgid "{agentName}'s installation could not be confirmed. If it is installed, start it on the host."
@@ -748,10 +736,6 @@ msgstr "After recording"
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Agent auto-approve"
-msgstr "Agent auto-approve"
-
 #: src/app/commands.tsx
 #: src/components/agent-command-delivery-picker.tsx
 #: src/components/collaboration-notice.tsx
@@ -775,6 +759,8 @@ msgstr "Agent panes open in"
 msgid "Agent working"
 msgstr "Agent working"
 
+#: src/app/settings-agents.tsx
+#: src/app/settings.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
 #: src/components/file-mention-panel.tsx
@@ -1116,6 +1102,10 @@ msgstr "Authentication failed. Try again"
 msgid "Authentication is unavailable. Try again or check system settings."
 msgstr "Authentication is unavailable. Try again or check system settings"
 
+#: src/app/settings-agents.tsx
+msgid "Auto-approve"
+msgstr "Auto-approve"
+
 #: src/app/settings-voice.tsx
 msgid "Auto-detect"
 msgstr "Auto-detect"
@@ -1214,9 +1204,9 @@ msgstr "biometrics"
 msgid "Blocked"
 msgstr "Blocked"
 
-#: src/components/agent-workbench.tsx
-msgid "Blocked by agent safety"
-msgstr "Blocked by agent safety"
+#: src/components/home-session-groups.tsx
+msgid "Bots"
+msgstr "Bots"
 
 #: src/app/settings-shepherd.tsx
 msgid "Bots · Coding and tasks"
@@ -1309,7 +1299,6 @@ msgid "Camera access needed"
 msgstr "Camera access needed"
 
 #: src/components/agent-composer.tsx
-#: src/components/agent-context-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
@@ -2389,9 +2378,17 @@ msgstr "Could not list this computer's agents"
 msgid "Could not list worktrees."
 msgstr "Could not list worktrees"
 
+#: src/app/settings-agents.tsx
+msgid "Could not load agent settings. Try again."
+msgstr "Could not load agent settings. Try again"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Could not load capabilities"
 msgstr "Could not load capabilities"
+
+#: src/app/settings-agents.tsx
+msgid "Could not load computers"
+msgstr "Could not load computers"
 
 #: src/components/computer-map/screen.tsx
 msgid "Could not load computers. Open Computers to try again."
@@ -2434,6 +2431,10 @@ msgstr "Could not load this file's changes"
 #: src/components/session-map.tsx
 msgid "Could not load what is running."
 msgstr "Could not load what is running"
+
+#: src/components/home-session-groups.tsx
+msgid "Could not load. Try again."
+msgstr "Could not load. Try again"
 
 #: src/components/task-row.tsx
 msgid "Could not mark the task done"
@@ -2659,6 +2660,10 @@ msgstr "Could not save voice settings. Please try again"
 msgid "Could not save. Check that your computers are online and their Gateways are up to date."
 msgstr "Could not save. Check that your computers are online and their Gateways are up to date"
 
+#: src/app/settings-agents.tsx
+msgid "Could not save. Refresh and try again."
+msgstr "Could not save. Refresh and try again"
+
 #: src/components/agent-workspace-sheet.tsx
 msgid "Could not search folders. Try again."
 msgstr "Could not search folders. Try again"
@@ -2728,10 +2733,6 @@ msgstr "Could not stop this agent"
 #: src/components/agent-workbench.tsx
 msgid "Could not switch agent"
 msgstr "Could not switch agent"
-
-#: src/components/agent-workbench.tsx
-msgid "Could not switch auto-approve"
-msgstr "Could not switch auto-approve"
 
 #: src/components/agent-workbench.tsx
 msgid "Could not switch model"
@@ -4251,6 +4252,7 @@ msgstr "Loading themes…"
 #: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
+#: src/components/home-session-groups.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Loading…"
 msgstr "Loading…"
@@ -4412,6 +4414,10 @@ msgstr "Monospace"
 msgid "Monthly credit limit"
 msgstr "Monthly credit limit"
 
+#: src/components/home-session-groups.tsx
+msgid "More"
+msgstr "More"
+
 #: src/components/custom-theme-library.tsx
 #: src/components/theme-card.tsx
 msgid "More actions"
@@ -4508,10 +4514,6 @@ msgstr "Name"
 #: src/app/explore.tsx
 msgid "Name it, then enter the code shown by the Gateway."
 msgstr "Name it, then enter the code shown by the Gateway"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Needs a newer gateway, which switches the agent's own bypass mode."
-msgstr "Needs a newer gateway, which switches the agent's own bypass mode"
 
 #: src/components/agent-session-tree-sheet.tsx
 #: src/i18n/labels.ts
@@ -5406,6 +5408,10 @@ msgstr "Other cache"
 msgid "Other computers"
 msgstr "Other computers"
 
+#: src/components/home-session-groups.tsx
+msgid "Other sessions"
+msgstr "Other sessions"
+
 #: src/components/agent-context-sheet.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/task-result-sheet.tsx
@@ -5593,6 +5599,10 @@ msgstr "Permission"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Permission required"
 msgstr "Permission required"
+
+#: src/app/settings-agents.tsx
+msgid "Permissions apply to this agent on this computer. Auto-approve is the default. Running turns continue; changes apply to subsequent turns or launches."
+msgstr "Permissions apply to this agent on this computer. Auto-approve is the default. Running turns continue; changes apply to subsequent turns or launches"
 
 #: src/components/attachment-menu.tsx
 msgid "Photo library"
@@ -6007,6 +6017,7 @@ msgstr "Reduced motion: list view"
 msgid "Referenced files"
 msgstr "Referenced files"
 
+#: src/app/settings-agents.tsx
 #: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -7098,6 +7109,10 @@ msgstr "Skill started"
 msgid "Skip intro"
 msgstr "Skip intro"
 
+#: src/components/home-session-groups.tsx
+msgid "Some Bots are temporarily unavailable. Their group is preserved."
+msgstr "Some Bots are temporarily unavailable. Their group is preserved"
+
 #: src/components/session-content-results.tsx
 msgid "Some computers could not be searched"
 msgstr "Some computers could not be searched"
@@ -7509,10 +7524,6 @@ msgstr "Switch to the terminal view"
 #: src/components/changes-git-actions.tsx
 msgid "Switched branch"
 msgstr "Switched branch"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Switches {agentName} itself into {native}. Only this session."
-msgstr "Switches {agentName} itself into {native}. Only this session"
 
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
@@ -8435,10 +8446,6 @@ msgstr "Try the demo"
 msgid "Tunnel down"
 msgstr "Tunnel down"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Turn it on"
-msgstr "Turn it on"
-
 #: src/components/asset-viewer.tsx
 msgid "Type"
 msgstr "Type"
@@ -8511,10 +8518,6 @@ msgstr "unknown"
 #: src/i18n/labels.ts
 msgid "Unknown"
 msgstr "Unknown"
-
-#: src/components/agent-workbench.tsx
-msgid "Unknown command"
-msgstr "Unknown command"
 
 #: src/i18n/labels.ts
 msgid "Unknown date"
@@ -8590,6 +8593,10 @@ msgstr "Unstaged"
 #: src/components/agent-message-block.tsx
 msgid "Unsupported item ({0})"
 msgstr "Unsupported item ({0})"
+
+#: src/components/home-session-groups.tsx
+msgid "Untitled"
+msgstr "Untitled"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -8700,6 +8707,10 @@ msgstr "Update the Gateway to preview video output"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "Update the Gateway to search folders. You can still filter projects or enter a full path"
+
+#: src/app/settings-agents.tsx
+msgid "Update this Gateway to configure agent permissions."
+msgstr "Update this Gateway to configure agent permissions"
 
 #: src/app/settings-shepherd.tsx
 msgid "Update this Gateway to configure orchestration."
@@ -9047,14 +9058,6 @@ msgstr "Yank this line"
 #: src/i18n/labels.ts
 msgid "Yesterday"
 msgstr "Yesterday"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode"
-msgstr "YOLO mode"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode is on — tap to turn it off"
-msgstr "YOLO mode is on — tap to turn it off"
 
 #: src/components/agent-message-block.tsx
 #: src/components/session-content-results.tsx

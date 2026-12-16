@@ -259,14 +259,6 @@ msgstr "{0} phút"
 msgid "{0}m ago"
 msgstr "{0} phút trước"
 
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} answers each request; it has no bypass mode."
-msgstr "{agentName} trả lời từng yêu cầu; không có chế độ bỏ qua phê duyệt"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} auto-approves only when started with {native}; a running session cannot be switched."
-msgstr "{agentName} chỉ tự phê duyệt khi được khởi chạy với {native}; phiên đang chạy không thể chuyển"
-
 #: src/components/agent-workbench.tsx
 msgid "{agentName} cannot preview a rollback. This removes the message and everything after it, the whole turn, and it cannot be undone."
 msgstr "{agentName} không thể xem trước thao tác hoàn tác. Thao tác này xoá tin nhắn và mọi thứ sau nó, tức cả lượt, và không thể khôi phục"
@@ -323,10 +315,6 @@ msgstr "Không tìm thấy {agentName} trên máy chủ này. Hãy cài đặt r
 #: src/components/new-task-action.tsx
 msgid "{agentName} was not found. Tap for installation instructions"
 msgstr "Không tìm thấy {agentName}. Chạm để xem hướng dẫn cài đặt"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} will run tools without asking, in its own {native} mode. Nothing is checked on the way."
-msgstr "{agentName} sẽ chạy công cụ mà không hỏi, trong chế độ {native} của chính nó. Không có gì được kiểm tra trên đường đi"
 
 #: src/components/agent-guide-sheet.tsx
 msgid "{agentName}'s installation could not be confirmed. If it is installed, start it on the host."
@@ -748,10 +736,6 @@ msgstr "Sau khi ghi âm"
 msgid "Agent"
 msgstr "Tác nhân"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Agent auto-approve"
-msgstr "Agent tự phê duyệt"
-
 #: src/app/commands.tsx
 #: src/components/agent-command-delivery-picker.tsx
 #: src/components/collaboration-notice.tsx
@@ -775,6 +759,8 @@ msgstr "Ngăn tác tử mở ở"
 msgid "Agent working"
 msgstr "Tác tử đang chạy"
 
+#: src/app/settings-agents.tsx
+#: src/app/settings.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
 #: src/components/file-mention-panel.tsx
@@ -1116,6 +1102,10 @@ msgstr "Xác thực thất bại. Hãy thử lại"
 msgid "Authentication is unavailable. Try again or check system settings."
 msgstr "Không thể xác thực. Hãy thử lại hoặc kiểm tra cài đặt hệ thống"
 
+#: src/app/settings-agents.tsx
+msgid "Auto-approve"
+msgstr "Tự động phê duyệt"
+
 #: src/app/settings-voice.tsx
 msgid "Auto-detect"
 msgstr "Tự động nhận diện"
@@ -1214,9 +1204,9 @@ msgstr "sinh trắc học"
 msgid "Blocked"
 msgstr "Đang chờ"
 
-#: src/components/agent-workbench.tsx
-msgid "Blocked by agent safety"
-msgstr "Bị chặn bởi tính năng an toàn của agent"
+#: src/components/home-session-groups.tsx
+msgid "Bots"
+msgstr "Bot"
 
 #: src/app/settings-shepherd.tsx
 msgid "Bots · Coding and tasks"
@@ -1309,7 +1299,6 @@ msgid "Camera access needed"
 msgstr "Cần quyền truy cập camera"
 
 #: src/components/agent-composer.tsx
-#: src/components/agent-context-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
@@ -2389,9 +2378,17 @@ msgstr "Không thể liệt kê các tác tử của máy tính này"
 msgid "Could not list worktrees."
 msgstr "Không thể liệt kê cây làm việc"
 
+#: src/app/settings-agents.tsx
+msgid "Could not load agent settings. Try again."
+msgstr "Không tải được cài đặt tác nhân. Hãy thử lại."
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Could not load capabilities"
 msgstr "Không tải được khả năng"
+
+#: src/app/settings-agents.tsx
+msgid "Could not load computers"
+msgstr "Không tải được danh sách máy tính"
 
 #: src/components/computer-map/screen.tsx
 msgid "Could not load computers. Open Computers to try again."
@@ -2434,6 +2431,10 @@ msgstr "Không thể tải thay đổi của tệp này"
 #: src/components/session-map.tsx
 msgid "Could not load what is running."
 msgstr "Không thể tải những gì đang chạy"
+
+#: src/components/home-session-groups.tsx
+msgid "Could not load. Try again."
+msgstr "Không tải được. Hãy thử lại."
 
 #: src/components/task-row.tsx
 msgid "Could not mark the task done"
@@ -2659,6 +2660,10 @@ msgstr "Không thể lưu cài đặt giọng nói. Vui lòng thử lại"
 msgid "Could not save. Check that your computers are online and their Gateways are up to date."
 msgstr "Không thể lưu. Hãy kiểm tra các máy tính đang trực tuyến và Gateway đã được cập nhật"
 
+#: src/app/settings-agents.tsx
+msgid "Could not save. Refresh and try again."
+msgstr "Không lưu được. Hãy làm mới và thử lại."
+
 #: src/components/agent-workspace-sheet.tsx
 msgid "Could not search folders. Try again."
 msgstr "Không thể tìm kiếm thư mục. Hãy thử lại"
@@ -2728,10 +2733,6 @@ msgstr "Không thể dừng tác tử này"
 #: src/components/agent-workbench.tsx
 msgid "Could not switch agent"
 msgstr "Không thể đổi tác nhân"
-
-#: src/components/agent-workbench.tsx
-msgid "Could not switch auto-approve"
-msgstr "Không thể chuyển tự phê duyệt"
 
 #: src/components/agent-workbench.tsx
 msgid "Could not switch model"
@@ -4251,6 +4252,7 @@ msgstr "Đang tải giao diện…"
 #: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
+#: src/components/home-session-groups.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Loading…"
 msgstr "Đang tải…"
@@ -4412,6 +4414,10 @@ msgstr "Đơn cách"
 msgid "Monthly credit limit"
 msgstr "Giới hạn tín dụng hằng tháng"
 
+#: src/components/home-session-groups.tsx
+msgid "More"
+msgstr "Thêm"
+
 #: src/components/custom-theme-library.tsx
 #: src/components/theme-card.tsx
 msgid "More actions"
@@ -4508,10 +4514,6 @@ msgstr "Tên"
 #: src/app/explore.tsx
 msgid "Name it, then enter the code shown by the Gateway."
 msgstr "Đặt tên cho nó, rồi nhập mã mà Gateway hiển thị"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Needs a newer gateway, which switches the agent's own bypass mode."
-msgstr "Cần gateway mới hơn, có thể chuyển chế độ bỏ qua phê duyệt của chính agent"
 
 #: src/components/agent-session-tree-sheet.tsx
 #: src/i18n/labels.ts
@@ -5406,6 +5408,10 @@ msgstr "Bộ nhớ đệm khác"
 msgid "Other computers"
 msgstr "Máy tính khác"
 
+#: src/components/home-session-groups.tsx
+msgid "Other sessions"
+msgstr "Các phiên khác"
+
 #: src/components/agent-context-sheet.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/task-result-sheet.tsx
@@ -5593,6 +5599,10 @@ msgstr "Quyền"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Permission required"
 msgstr "Cần có quyền"
+
+#: src/app/settings-agents.tsx
+msgid "Permissions apply to this agent on this computer. Auto-approve is the default. Running turns continue; changes apply to subsequent turns or launches."
+msgstr "Quyền áp dụng cho tác nhân này trên máy tính này. Mặc định là tự động phê duyệt. Công việc đang chạy vẫn tiếp tục; thay đổi áp dụng từ lượt hoặc lần khởi động tiếp theo."
 
 #: src/components/attachment-menu.tsx
 msgid "Photo library"
@@ -6007,6 +6017,7 @@ msgstr "Giảm chuyển động: chế độ danh sách"
 msgid "Referenced files"
 msgstr "Tệp tham chiếu"
 
+#: src/app/settings-agents.tsx
 #: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -7098,6 +7109,10 @@ msgstr "Đã bắt đầu kỹ năng"
 msgid "Skip intro"
 msgstr "Bỏ qua phần giới thiệu"
 
+#: src/components/home-session-groups.tsx
+msgid "Some Bots are temporarily unavailable. Their group is preserved."
+msgstr "Một số Bot tạm thời không khả dụng. Nhóm của chúng được giữ nguyên."
+
 #: src/components/session-content-results.tsx
 msgid "Some computers could not be searched"
 msgstr "Không thể tìm trên một số máy tính"
@@ -7509,10 +7524,6 @@ msgstr "Chuyển sang chế độ xem terminal"
 #: src/components/changes-git-actions.tsx
 msgid "Switched branch"
 msgstr "Đã chuyển nhánh"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Switches {agentName} itself into {native}. Only this session."
-msgstr "Chuyển chính {agentName} sang {native}. Chỉ phiên này"
 
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
@@ -8435,10 +8446,6 @@ msgstr "Dùng thử demo"
 msgid "Tunnel down"
 msgstr "Đường hầm đã ngắt"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Turn it on"
-msgstr "Bật lên"
-
 #: src/components/asset-viewer.tsx
 msgid "Type"
 msgstr "Loại"
@@ -8511,10 +8518,6 @@ msgstr "không rõ"
 #: src/i18n/labels.ts
 msgid "Unknown"
 msgstr "Không rõ"
-
-#: src/components/agent-workbench.tsx
-msgid "Unknown command"
-msgstr "Lệnh không xác định"
 
 #: src/i18n/labels.ts
 msgid "Unknown date"
@@ -8590,6 +8593,10 @@ msgstr "Chưa stage"
 #: src/components/agent-message-block.tsx
 msgid "Unsupported item ({0})"
 msgstr "Mục chưa được hỗ trợ ({0})"
+
+#: src/components/home-session-groups.tsx
+msgid "Untitled"
+msgstr "Chưa đặt tên"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -8700,6 +8707,10 @@ msgstr "Cập nhật Gateway để xem trước video"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "Cập nhật Gateway để tìm kiếm thư mục. Bạn vẫn có thể lọc dự án hoặc nhập đường dẫn đầy đủ"
+
+#: src/app/settings-agents.tsx
+msgid "Update this Gateway to configure agent permissions."
+msgstr "Cập nhật Gateway này để cấu hình quyền tác nhân."
 
 #: src/app/settings-shepherd.tsx
 msgid "Update this Gateway to configure orchestration."
@@ -9047,14 +9058,6 @@ msgstr "Sao chép dòng này"
 #: src/i18n/labels.ts
 msgid "Yesterday"
 msgstr "Hôm qua"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode"
-msgstr "Chế độ YOLO"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode is on — tap to turn it off"
-msgstr "Chế độ YOLO đang bật — chạm để tắt"
 
 #: src/components/agent-message-block.tsx
 #: src/components/session-content-results.tsx

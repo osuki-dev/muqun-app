@@ -7,6 +7,25 @@ export function demoContinueSearchEntries(
   fixture: string | undefined,
   demoAvailable: boolean
 ): readonly HomeContinueEntry[] | undefined {
+  if (demoAvailable && fixture === 'groups')
+    return [
+      {
+        key: 'demo-home-group-root',
+        title: 'Root session',
+        atMs: 1,
+        destination: {
+          type: 'agent-session',
+          target: {
+            kind: 'agent-session',
+            serverId: DEMO_PAIRING_SERVER_ID,
+            sessionId: 'demo',
+            directory: '/demo/muqun',
+            asid: 'demo-tree-root',
+            agentId: 'opencode',
+          },
+        },
+      },
+    ];
   if (
     !demoAvailable ||
     (fixture !== '15' && fixture !== '16' && fixture !== '20' && fixture !== '21')

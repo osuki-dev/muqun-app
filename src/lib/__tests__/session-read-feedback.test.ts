@@ -157,7 +157,7 @@ function reader() {
     windowStartForSnapshot,
     readRuntime: () => undefined,
     permissionReplies: { replace: () => [] },
-    readAutoPermission: () => ({ owner: null, enabled: false }),
+    readPermissionEnvironment: () => ({ owner: null }),
     setPermissions: () => {},
     setForms: (_forms: unknown[]) => {},
     syncRef: { current: {} },

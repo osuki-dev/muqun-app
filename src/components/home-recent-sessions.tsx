@@ -1,3 +1,4 @@
+import { HomeSessionGroups } from '@/components/home-session-groups';
 import { isAssignedBot } from '@/lib/agent-task-sessions';
 import { useLingui as useLinguiRuntime } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
@@ -426,6 +427,7 @@ export function HomeRecentSessions({
   header,
   inCard = false,
   contentSearchScope,
+  groupProjects = false,
 }: {
   servers: readonly GatewayRecord[];
   hosts: readonly SshHostRecord[];
@@ -456,6 +458,7 @@ export function HomeRecentSessions({
   inCard?: boolean;
   /** The computers whose session content a search also asks (`session_search_v1` only). */
   contentSearchScope?: readonly string[];
+  groupProjects?: boolean;
 }) {
   const { t } = useLingui();
   const theme = useThemeTokens();
@@ -515,25 +518,53 @@ export function HomeRecentSessions({
             borderRadius: profile.chrome.surface,
           },
         ]}>
-        {displayed.map((entry, index) => (
-          <RecentSessionRow
-            key={entry.key}
-            entry={entry}
-            number={index + 1}
-            compact={compact}
-            selectedServerId={selectedServerId}
-            selectedPaneId={selectedPaneId}
-            selectedAsid={selectedAsid}
-            hasSeparator={index < displayed.length - 1}
+        {groupProjects ? (
+          <HomeSessionGroups
+            entries={displayed}
             servers={servers}
-            pad={pad}
-            inCard={inCard}
-            metaChars={metaChars}
-            onOpen={() => onOpen(homeContinueCommand(entry.destination))}
-            onReply={onReply && canReply?.(entry) ? () => onReply(entry) : undefined}
-            onMenuChange={markMenu}
+            searching={searching}
+            onOpen={onOpen}
+            renderRow={(entry, index) => (
+              <RecentSessionRow
+                key={entry.key}
+                entry={entry}
+                number={index + 1}
+                compact={compact}
+                selectedServerId={selectedServerId}
+                selectedPaneId={selectedPaneId}
+                selectedAsid={selectedAsid}
+                hasSeparator={index < displayed.length - 1}
+                servers={servers}
+                pad={pad}
+                inCard={inCard}
+                metaChars={metaChars}
+                onOpen={() => onOpen(homeContinueCommand(entry.destination))}
+                onReply={onReply && canReply?.(entry) ? () => onReply(entry) : undefined}
+                onMenuChange={markMenu}
+              />
+            )}
           />
-        ))}
+        ) : (
+          displayed.map((entry, index) => (
+            <RecentSessionRow
+              key={entry.key}
+              entry={entry}
+              number={index + 1}
+              compact={compact}
+              selectedServerId={selectedServerId}
+              selectedPaneId={selectedPaneId}
+              selectedAsid={selectedAsid}
+              hasSeparator={index < displayed.length - 1}
+              servers={servers}
+              pad={pad}
+              inCard={inCard}
+              metaChars={metaChars}
+              onOpen={() => onOpen(homeContinueCommand(entry.destination))}
+              onReply={onReply && canReply?.(entry) ? () => onReply(entry) : undefined}
+              onMenuChange={markMenu}
+            />
+          ))
+        )}
       </View>
       {!displayed.length && !(searching && contentRecords.length) ? (
         <Text

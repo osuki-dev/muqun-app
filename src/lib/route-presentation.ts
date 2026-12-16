@@ -77,6 +77,7 @@ export const sheetRoutePresentations: Readonly<Record<string, SheetPresentation>
   'new-task': 'sheet',
   'voice-input': 'sheet',
   'settings-voice': 'sheet',
+  'settings-agents': 'sheet',
   'settings-shepherd': 'sheet',
   'home-target': 'sheet',
   'home-agents': 'sheet',
@@ -175,6 +176,7 @@ export const sheetRouteKinds: Readonly<Record<string, SheetKind>> = {
   'agent-context': 'picker',
   'voice-input': 'picker',
   'settings-voice': 'picker',
+  'settings-agents': 'picker',
   'settings-shepherd': 'picker',
   'agent-tasks': 'picker',
   'server-tasks': 'picker',
@@ -290,6 +292,7 @@ export const sheetRouteDetents: Readonly<Record<string, SheetDetents>> = {
   'voice-input': 'fitToContents',
   // Three fields: room above the keyboard, like the font sheet.
   'settings-voice': 'expandable',
+  'settings-agents': 'expandable',
   'settings-shepherd': 'expandable',
   'agent-vcs-diff': 'expandable',
   // A short list with its own scroll root, so it takes a bounded viewport rather
@@ -348,6 +351,7 @@ export const sheetRouteContent: Readonly<Record<string, SheetContent>> = {
   'settings-appearance': 'list',
   'settings-servers': 'list',
   'settings-voice': 'list',
+  'settings-agents': 'list',
   'settings-shepherd': 'list',
   // The quick actions: tiles, then a grouped list that grows with the machine.
   commands: 'list',

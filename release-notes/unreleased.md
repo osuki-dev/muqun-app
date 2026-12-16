@@ -1,5 +1,8 @@
 # Unreleased
 
+- Group Home sessions by project in the Editorial and Classic layouts. Expand a main session's Bot count to see its children, Agent icons, and statuses; show 20 children before More. The Stage layout is unchanged. Project roots and historical Bot counts require a Gateway with `home_session_groups_v1`.
+- Move agent permissions to Settings → Agents for each online paired computer. Gateway owns the global preference per agent and defaults to Auto-approve. Remove the per-session YOLO controls; workflow modes and explicit agent questions remain available. Permission settings require `agent_global_permissions_v1`. No native update is required.
+
 - Task update cards show the originating Agent icon when Gateway supplies a local session target. Tap the icon to open that session; the report header separately expands the full Markdown details. Older notices keep their existing display. No native update is required.
 
 - Group Home terminal commands under a collapsed, expandable count so builds do not crowd out agent work. Orchestration settings use Agent icons, compact model rows with visible provider names, and accessible icon controls for ordering and removal. The orchestration computer picker lists online computers and refreshes their connection status while open. Existing pairings and saved model choices are preserved.
