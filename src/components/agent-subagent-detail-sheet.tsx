@@ -182,6 +182,7 @@ export function AgentSubagentDetailSheet({
           }
         : {}),
       onOpenChildSession: onOpenChild,
+      onOpenHandoffSession: onOpenChild,
       onPreviewImage: previewImage,
       onOpenToolDetail: (part) => {
         useToolCallDetailStore.getState().open({

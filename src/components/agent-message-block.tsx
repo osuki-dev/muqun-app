@@ -1617,7 +1617,14 @@ export const AgentUserMessage = memo(function AgentUserMessage({
     group.items.every((item) => item.part.type === 'text') &&
     text.startsWith(TASK_NOTICE_PREFIX)
   ) {
-    return <AgentNoticeRow part={{ type: 'synthetic', text }} />;
+    return (
+      <AgentNoticeRow
+        part={{ type: 'synthetic', text }}
+        {...(actions.onOpenHandoffSession
+          ? { onOpenHandoffSession: actions.onOpenHandoffSession }
+          : {})}
+      />
+    );
   }
 
   const hasDisclosure = Boolean(goalSummary || handoff);
