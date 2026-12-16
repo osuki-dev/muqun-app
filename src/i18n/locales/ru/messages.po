@@ -915,10 +915,6 @@ msgstr "и ещё {rest}"
 msgid "another computer"
 msgstr "другой компьютер"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "Черновик изменён на другом устройстве. Обе версии сохранятся до вашего выбора"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Оставить всё и отменить подготовленный откат"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "Оставить мой черновик"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Оставить сохранённые темы"
@@ -6206,6 +6198,10 @@ msgstr "Восстановить скрытые команды по умолча
 msgid "Restore hidden defaults"
 msgstr "Восстановить скрытые значения по умолчанию"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "Восстановить предыдущий черновик"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "Восстановить изображение темы"
@@ -7790,10 +7786,6 @@ msgstr "Связанного агента больше нет в этом тер
 msgid "The new terminal was created, but could not open it."
 msgstr "Новый терминал создан, но открыть его не удалось"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "На другом устройстве черновик очищен"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "Не удалось проверить предыдущую отправку"
@@ -8688,10 +8680,6 @@ msgstr "Использовать код-пароль устройства"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Через один компьютер"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "Использовать другой черновик"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

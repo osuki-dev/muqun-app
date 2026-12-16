@@ -6595,6 +6595,12 @@
         "run": "subflows/launch-home.ad#s9"
       },
       {
+        "target": { "id": "launch-settled" },
+        "mode": "visible",
+        "timeout": 30000,
+        "run": "subflows/launch-home.ad#startup-ready"
+      },
+      {
         "when": {
           "target": {
             "text": "(?i).*don.?t allow.*"

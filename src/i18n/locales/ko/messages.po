@@ -915,10 +915,6 @@ msgstr "외 {rest}개"
 msgid "another computer"
 msgstr "다른 컴퓨터"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "다른 기기에서 초안을 수정했습니다. 선택할 때까지 두 버전을 모두 보관합니다"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "모두 유지하고 준비된 롤백을 버리기"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "내 초안 유지"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "저장된 테마 유지"
@@ -6206,6 +6198,10 @@ msgstr "숨긴 기본 명령 복원"
 msgid "Restore hidden defaults"
 msgstr "숨긴 기본 항목 복원"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "이전 초안 복원"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "테마 이미지 복원"
@@ -7790,10 +7786,6 @@ msgstr "연결된 에이전트가 더 이상 해당 터미널에 없습니다"
 msgid "The new terminal was created, but could not open it."
 msgstr "새 터미널이 생성되었지만 열 수 없습니다"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "다른 기기에서 초안을 비웠습니다"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "이전 전송 상태를 확인하지 못했습니다"
@@ -8688,10 +8680,6 @@ msgstr "기기 암호 사용"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "한 컴퓨터로 모으기"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "다른 초안 사용"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

@@ -13,6 +13,7 @@ import {
   parseSharedDraft,
   parseDraftAttachments,
   receiveDraft,
+  restoreDraft,
   type LocalDraft,
 } from '@/lib/session-draft';
 import type { PendingAttachment } from '@/lib/attachment-queue';
@@ -20,6 +21,7 @@ import type { PendingAttachment } from '@/lib/attachment-queue';
 export type DraftScope = { serverId: string; agentId: string; asid: string };
 export type DraftEntry = LocalDraft & {
   uploads?: PendingAttachment[];
+  recoveryUploads?: PendingAttachment[];
   status?: 'saving' | 'saved' | 'offline' | 'local' | 'conflict';
 };
 const entries = new Map<string, DraftEntry>();
@@ -54,7 +56,16 @@ export function readDraft(scope: DraftScope): DraftEntry {
           text: saved.text,
           attachments: parseDraftAttachments(saved.attachments),
           uploads: Array.isArray(saved.uploads) ? saved.uploads : [],
+          recoveryUploads: Array.isArray(saved.recoveryUploads) ? saved.recoveryUploads : [],
           edited: saved.edited === true,
+          editedAtMs: Number.isSafeInteger(saved.editedAtMs) ? saved.editedAtMs : 0,
+          recovery:
+            saved.recovery && typeof saved.recovery.text === 'string'
+              ? {
+                  text: saved.recovery.text,
+                  attachments: parseDraftAttachments(saved.recovery.attachments),
+                }
+              : undefined,
           base: saved.base ? parseSharedDraft(saved.base) : undefined,
           conflict: saved.conflict ? parseSharedDraft(saved.conflict) : undefined,
         };
@@ -88,7 +99,10 @@ export function flushLocalDraft(scope: DraftScope) {
     text: entry.text,
     attachments: entry.attachments,
     uploads: entry.uploads,
+    recoveryUploads: entry.recoveryUploads,
     edited: entry.edited,
+    editedAtMs: entry.editedAtMs,
+    recovery: entry.recovery,
     base: entry.base,
     conflict: entry.conflict,
   });
@@ -158,17 +172,15 @@ function scheduleSave(scope: DraftScope) {
     }, SAVE_DELAY_MS)
   );
 }
-export function chooseDraft(scope: DraftScope, version: 'local' | 'remote') {
+export function recoverDraft(scope: DraftScope) {
   const entry = readDraft(scope);
-  if (!entry.conflict) return;
+  if (!entry.recovery) return;
   put(scope, {
-    text: version === 'remote' ? entry.conflict.text : entry.text,
-    attachments: version === 'remote' ? entry.conflict.attachments : entry.attachments,
-    uploads: version === 'remote' ? [] : entry.uploads,
-    edited: version === 'local',
-    base: entry.conflict,
+    ...restoreDraft(entry),
+    uploads: entry.recoveryUploads ?? [],
+    recoveryUploads: entry.uploads,
   });
-  void syncDraft(scope, true);
+  scheduleSave(scope);
 }
 
 export function syncDraft(scope: DraftScope, flush = false): Promise<void> {
@@ -223,8 +235,30 @@ export function syncDraft(scope: DraftScope, flush = false): Promise<void> {
   let synced = false;
   const run = (async () => {
     try {
+      const startedEditingAt = readDraft(scope).editedAtMs;
+      const receive = (remote: import('@/lib/session-draft').SharedDraft) => {
+        const local = readDraft(scope);
+        const next = receiveDraft(
+          local,
+          remote,
+          timers.has(key) ||
+            local.editedAtMs !== startedEditingAt ||
+            (local.uploads ?? []).some((file) => !file.remotePath)
+        );
+        const displacedLocal = next.recovery !== local.recovery && !next.edited;
+        return {
+          ...next,
+          uploads: displacedLocal ? [] : local.uploads,
+          recoveryUploads:
+            next.recovery !== local.recovery
+              ? displacedLocal
+                ? local.uploads
+                : []
+              : local.recoveryUploads,
+        };
+      };
       const remote = await request();
-      let entry = receiveDraft(readDraft(scope), remote.draft);
+      let entry: DraftEntry = receive(remote.draft);
       put(scope, { ...entry, status: entry.conflict ? 'conflict' : 'saved' });
       // One save per pass. New typing waits for its own debounce instead of
       // keeping an immediate PUT loop alive on a slow connection.
@@ -235,7 +269,7 @@ export function syncDraft(scope: DraftScope, flush = false): Promise<void> {
           const answer = await request(patch);
           entry = answer.accepted
             ? acknowledgeDraft(readDraft(scope), answer.draft)
-            : receiveDraft(readDraft(scope), answer.draft);
+            : receive(answer.draft);
           put(scope, { ...entry, status: entry.conflict ? 'conflict' : 'saved' });
         }
       }

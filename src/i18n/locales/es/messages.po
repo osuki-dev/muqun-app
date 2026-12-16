@@ -915,10 +915,6 @@ msgstr "y {rest} más"
 msgid "another computer"
 msgstr "otro ordenador"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "Otro dispositivo cambió el borrador. Se conservan ambas versiones hasta que elijas"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Conservar todo y descartar la reversión preparada"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "Conservar mi borrador"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Conservar los temas guardados"
@@ -6206,6 +6198,10 @@ msgstr "Restaurar los comandos predeterminados ocultos"
 msgid "Restore hidden defaults"
 msgstr "Restaurar predeterminados ocultos"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "Restaurar el borrador anterior"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "Restaurar imagen del tema"
@@ -7790,10 +7786,6 @@ msgstr "El agente vinculado ya no está en ese terminal"
 msgid "The new terminal was created, but could not open it."
 msgstr "El nuevo terminal se creó, pero no se pudo abrir"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "El otro dispositivo vació el borrador"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "No se pudo comprobar el envío anterior"
@@ -8688,10 +8680,6 @@ msgstr "Usar el código del dispositivo"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Usar un ordenador"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "Usar el otro borrador"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

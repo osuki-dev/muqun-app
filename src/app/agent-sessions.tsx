@@ -1,3 +1,4 @@
+import { readDraft, recoverDraft } from '@/stores/session-drafts';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -216,6 +217,15 @@ function OwnedAgentSessionsScreen() {
       // the workbench's list heard about it.
       canMutateSession={canMutateSession}
       onForkSession={actions.forkSession}
+      canRestoreDraft={(session) =>
+        !!serverId &&
+        !!readDraft({ serverId, agentId: session.agent_id, asid: session.asid }).recovery
+      }
+      onRestoreDraft={(session) => {
+        if (!serverId) return;
+        recoverDraft({ serverId, agentId: session.agent_id, asid: session.asid });
+        actions.selectSession(session.asid);
+      }}
       onRenameSession={(asid, title) => {
         const session = merged.find((row) => row.asid === asid);
         if (!session || !canMutateSession('rename', session)) return;

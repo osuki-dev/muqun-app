@@ -84,6 +84,14 @@ export function publishHomeOverview(serverId: string) {
   for (const entry of recent.entries) {
     const { target } = entry;
     if (target.kind !== 'agent-session' || target.serverId !== serverId) continue;
+    if (
+      overview.childSessions?.some(
+        (child) => child.asid === target.asid && child.agentId === homeTargetAgentId(target)
+      )
+    ) {
+      void recent.remove(target);
+      continue;
+    }
     if (target.agentId && overview.unavailableProviders?.includes(target.agentId)) {
       void recent.observeSession(target, { status: 'unknown', observedAtMs });
       continue;

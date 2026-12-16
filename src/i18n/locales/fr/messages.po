@@ -915,10 +915,6 @@ msgstr "et {rest} de plus"
 msgid "another computer"
 msgstr "un autre ordinateur"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "Un autre appareil a modifié le brouillon. Les deux versions sont conservées jusqu’à votre choix"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Tout conserver et abandonner le retour en arrière préparé"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "Garder mon brouillon"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Conserver les thèmes enregistrés"
@@ -6206,6 +6198,10 @@ msgstr "Restaurer les commandes par défaut masquées"
 msgid "Restore hidden defaults"
 msgstr "Restaurer les valeurs par défaut masquées"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "Restaurer le brouillon précédent"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "Rétablir l’image du thème"
@@ -7790,10 +7786,6 @@ msgstr "L’agent associé n’est plus dans ce terminal"
 msgid "The new terminal was created, but could not open it."
 msgstr "Le nouveau terminal a été créé, mais n’a pas pu être ouvert"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "L’autre appareil a vidé le brouillon"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "L’envoi précédent n’a pas pu être vérifié"
@@ -8688,10 +8680,6 @@ msgstr "Utiliser le code de l’appareil"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Passer par un ordinateur"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "Utiliser l’autre brouillon"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

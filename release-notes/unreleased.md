@@ -1,17 +1,23 @@
 # Unreleased
 
+- Drafts reconcile quietly across devices without merge prompts. New typing survives late sync replies; the displaced draft is kept locally and can be restored from the session menu. Saves remain debounced, failed sends retain their content, and unchanged drafts do not trigger writes.
+
+- Keep the Android video playback surface stable during initialization so uploaded videos do not fail with a released-surface error.
+
+- Remove stale standalone Bot entries from Home when Gateway reports their Lead relationship, including the live computer overview and ordinary refresh paths. Conversations remain accessible under their Lead; no session data is deleted.
+
 - Tool group disclosure and the failed-call shortcut use separate touch and accessibility targets, preventing an iOS group tap from unexpectedly opening a failed call.
 
 - Align the branch selector with the four Git action buttons at the same control height.
-- Save drafts quietly, debounce Gateway writes after typing, and avoid rewriting unchanged local data. Flush once when leaving a conversation or moving the App to the background; keep conflict choices available.
+- Save drafts quietly, debounce Gateway writes after typing, and avoid rewriting unchanged local data. Flush once when leaving a conversation or moving the App to the background.
 
 - Show marked Gateway task results as folded system notices, with Markdown details on expansion. The Lead receives the result immediately, independently of whether the notice is expanded.
 
 - Keep unsent session text and attachments when navigating or restarting the App.
   Compatible Gateways synchronize uploaded attachments and text with Desktop
   through `agent_session_draft_attachments_v1`.
-  Offline edits remain local; concurrent changes preserve both versions for a
-  choice. Pending uploads stay on their original device and resume when reopened.
+  Offline edits remain local; concurrent changes preserve a recovery copy without
+  interrupting typing. Pending uploads stay on their original device and resume when reopened.
 - Group delegated Bots beneath their Lead in recent sessions. Open the Bot list
   from the existing session chip above the composer, including cross-provider
   task sessions, without an extra top-bar entrance.

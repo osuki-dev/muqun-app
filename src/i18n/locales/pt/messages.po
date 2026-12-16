@@ -915,10 +915,6 @@ msgstr "e mais {rest}"
 msgid "another computer"
 msgstr "outro computador"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "Outro dispositivo alterou o rascunho. As duas versões serão mantidas até você escolher"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Manter tudo e descartar a reversão preparada"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "Manter meu rascunho"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Manter os temas guardados"
@@ -6206,6 +6198,10 @@ msgstr "Restaurar os comandos predefinidos ocultos"
 msgid "Restore hidden defaults"
 msgstr "Restaurar predefinições ocultas"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "Restaurar rascunho anterior"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "Restaurar imagem do tema"
@@ -7790,10 +7786,6 @@ msgstr "O agente associado já não está nesse terminal"
 msgid "The new terminal was created, but could not open it."
 msgstr "O novo terminal foi criado, mas não foi possível abri-lo"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "O outro dispositivo limpou o rascunho"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "Não foi possível verificar o envio anterior"
@@ -8688,10 +8680,6 @@ msgstr "Usar o código do dispositivo"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Usar um computador"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "Usar outro rascunho"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

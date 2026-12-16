@@ -106,6 +106,8 @@ export interface AgentSessionsSheetProps {
    */
   onDeleteSession?: (asid: string) => Promise<string | null>;
   onForkSession?: (session: AgentSessionInfo) => void;
+  canRestoreDraft?: (session: AgentSessionInfo) => boolean;
+  onRestoreDraft?: (session: AgentSessionInfo) => void;
   canMutateSession?: (action: AgentSessionAction, session: AgentSessionInfo) => boolean;
   /**
    * Open the worktree sheet on one session.
@@ -157,6 +159,8 @@ export const AgentSessionsSheet = memo(function AgentSessionsSheet({
   models,
   onSelectSession,
   onRenameSession,
+  canRestoreDraft,
+  onRestoreDraft,
   onDeleteSession,
   onForkSession,
   canMutateSession,
@@ -451,6 +455,16 @@ export const AgentSessionsSheet = memo(function AgentSessionsSheet({
   const menuItems = (session: AgentSessionInfo): AgentActionMenuItem[] => {
     const title = sessionTitleOr(session, t`Untitled session`);
     const items: AgentActionMenuItem[] = [];
+    if (onRestoreDraft && canRestoreDraft?.(session))
+      items.push({
+        id: 'restore-draft',
+        label: t`Restore previous draft`,
+        Icon: EditIcon,
+        onPress: () => {
+          setMenuAsid(null);
+          onRestoreDraft(session);
+        },
+      });
     if (onRenameSession && (canMutateSession?.('rename', session) ?? true))
       items.push({
         id: 'rename',

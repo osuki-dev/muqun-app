@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 import {
-  chooseDraft,
   readDraft,
   subscribeDraft,
   syncDraft,
@@ -45,5 +44,5 @@ export function useSessionDraft(serverId: string, agentId: string, asid: string,
       void syncDraft(scope, true);
     };
   }, [scope, visible]);
-  return { memory, entry, choose: (version: 'local' | 'remote') => chooseDraft(scope, version) };
+  return { memory, entry };
 }
