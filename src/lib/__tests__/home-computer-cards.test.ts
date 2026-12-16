@@ -264,7 +264,7 @@ describe('buildComputerCards', () => {
     }
   });
 
-  test('Gateway-confirmed pane closures stay on Home as finished work', () => {
+  test('Gateway-confirmed pane closures stay in history, not Home', () => {
     const closed = [
       'the pane closed',
       'the pane closed: notes.md does not exist',
@@ -289,9 +289,8 @@ describe('buildComputerCards', () => {
       nowMs: NOW,
       limits: { now: 5, finished: 5 },
     });
-    // A closed pane's task is finished work with its saved summary, not a
-    // row that vanished; the send that became it is settled by it.
-    expect(cards[0]!.finished).toEqual(closed);
+    // Saved results settle the send but no longer occupy Home.
+    expect(cards[0]!.finished).toEqual([]);
     expect(cards[0]!.pending).toEqual([]);
     expect(ledger.coding!.tasks).toEqual([...closed, origin]);
     expect(taskRowDestination(origin)).toEqual({
@@ -366,7 +365,7 @@ describe('buildComputerCards', () => {
     }
   });
 
-  test('a closed parent remains while its child is open; completed results stay only in history', () => {
+  test('a closed parent leaves Home while its running child remains', () => {
     const root = task('root', 'working', NOW - 1, {
       binding: { kind: 'pane', sessionId: 'routing', paneId: 'gone' },
     });
@@ -390,12 +389,8 @@ describe('buildComputerCards', () => {
       dismissed: new Set(),
       nowMs: NOW,
     });
-    // The root's pane is gone, so it reads as done; it stays in Now only
-    // because the work it started is still open, and that child is under it.
-    expect(cards[0]!.now.map((row) => row.task)).toEqual([
-      { ...root, state: 'done', settledAtMs: NOW },
-    ]);
-    expect(cards[0]!.now[0]!.children).toEqual([child]);
+    expect(cards[0]!.now.map((row) => row.task)).toEqual([child]);
+    expect(cards[0]!.now[0]!.children).toEqual([]);
     expect(cards[0]!.finished).toEqual([]);
     expect(ledger.coding!.tasks).toEqual([root, child, finished]);
     expect(taskRowDestination(finished)).toEqual({ kind: 'result' });
@@ -436,9 +431,14 @@ describe('buildComputerCards', () => {
     }
   );
 
-  test('completed tasks leave Home without hiding unfinished work or deleting history', () => {
+  test('non-running tasks leave Home without consuming its limit or deleting history', () => {
     const completed = Array.from({ length: 21 }, (_, i) =>
-      task(`command-${i}`, 'done', NOW + i, { kind: 'command' })
+      task(
+        `command-${i}`,
+        (['done', 'failed', 'cancelled', 'waiting', 'idle_unconfirmed'] as const)[i % 5]!,
+        NOW + i,
+        { kind: 'command' }
+      )
     );
     const running = task('running', 'working', NOW - 1);
     const ledger = index({ mini: [...completed, running] });
@@ -528,11 +528,11 @@ describe('buildComputerCards', () => {
     expect(cards.map((card) => [card.serverId, card.activity])).toEqual([
       ['asks', 'needs-you'],
       ['busy', 'working'],
-      ['paused', 'paused'],
       ['idle', 'idle'],
+      ['paused', 'idle'],
       ['off', 'offline'],
     ]);
-    expect(cards[0]!.now[0]!.children.map((child) => child.taskId)).toEqual(['c']);
+    expect(cards[0]!.now[0]!.children).toEqual([]);
   });
 
   test('a card whose ledger is not followed sorts as idle, not by its old rows', () => {
@@ -555,7 +555,7 @@ describe('buildComputerCards', () => {
     ]);
   });
 
-  test('now holds open roots by urgency (working, starting, paused), capped; finished leaves out acknowledged tasks', () => {
+  test('Home only lists running roots and preserves queued startup work', () => {
     const tasks = [
       task('w1', 'working', 10),
       task('w2', 'queued', 9),
@@ -574,9 +574,9 @@ describe('buildComputerCards', () => {
       nowMs: NOW,
     });
     // Empty b remains a selectable computer; the task row limits still apply.
-    expect(card!.now.map((row) => row.task.taskId)).toEqual(['w1', 'w4', 'w2', 'w3', 'idle']);
-    expect(card!.nowTotal).toBe(5);
-    expect(card!.finished.map((done) => done.taskId)).toEqual(['f2', 'f3']);
+    expect(card!.now.map((row) => row.task.taskId)).toEqual(['w1', 'w4', 'w2', 'w3']);
+    expect(card!.nowTotal).toBe(4);
+    expect(card!.finished).toEqual([]);
   });
 
   test('a sent goal shows until a task with that goal arrives', () => {
@@ -600,7 +600,7 @@ describe('buildComputerCards', () => {
       pending,
     });
     expect(arrived[0]!.pending).toEqual([]);
-    // A send that failed keeps its row, but the computer is not busy with it.
+    // Failed sends remain in their owning composer; they are not running tasks.
     const failed = buildComputerCards({
       servers: [{ serverId: 'a' }],
       index: {},
@@ -609,7 +609,7 @@ describe('buildComputerCards', () => {
       nowMs: NOW,
       pending: [{ ...pending[0]!, failed: true as const }],
     });
-    expect(failed[0]!.pending).toHaveLength(1);
+    expect(failed[0]!.pending).toHaveLength(0);
     expect(failed[0]!.activity).not.toBe('working');
     // A goal sent straight to its session stands for it until that session's
     // task appears, whatever goal text the task carries.
@@ -633,7 +633,7 @@ describe('buildComputerCards', () => {
 });
 
 describe('work that outlives its root', () => {
-  test('a finished root with a working child stays in Now and the card is working', () => {
+  test('a working child is promoted when its finished root is hidden', () => {
     const [card] = buildComputerCards({
       servers: [{ serverId: 'a' }],
       index: index({
@@ -645,12 +645,12 @@ describe('work that outlives its root', () => {
     });
     expect(card!.activity).toBe('working');
     expect(card!.now.map((row) => [row.task.taskId, row.children.map((c) => c.taskId)])).toEqual([
-      ['root', ['child']],
+      ['child', []],
     ]);
     expect(card!.finished).toEqual([]);
   });
 
-  test('the gateway count keeps a finished root open for children beyond the page', () => {
+  test('child counts cannot turn a completed root into a running Home task', () => {
     const [card] = buildComputerCards({
       servers: [{ serverId: 'a' }],
       index: index({
@@ -660,9 +660,9 @@ describe('work that outlives its root', () => {
       dismissed: new Set(),
       nowMs: NOW,
     });
-    expect(card!.now.map((row) => row.task.taskId)).toEqual(['root']);
+    expect(card!.now).toEqual([]);
     expect(card!.finished).toEqual([]);
-    expect(card!.activity).toBe('paused');
+    expect(card!.activity).toBe('idle');
   });
 
   test('an open child known only from the count makes the card working', () => {
@@ -706,11 +706,11 @@ describe('the Sent row', () => {
     expect(pendingUnconfirmed({ ...sent, failed: true }, later)).toBe(false);
     const cases: [PendingDispatch, number, shown: boolean, working: boolean][] = [
       [sent, at + 1, true, true],
-      // Still shown, as delivery not confirmed; no longer work.
+      // Retained for recovery, but no longer running work.
       [sent, later, true, false],
-      // A failed send holds its draft: shown, never work.
+      // Failed sends are retained with their drafts, but are not running work.
       [{ ...sent, failed: true }, later, true, false],
-      // Sent to its session and no task yet: shown ("no reply yet"), no longer work.
+      // Session-bound sends also leave Home when no longer running.
       [{ ...sent, asid: 'as-1' }, at + 1, true, true],
       [{ ...sent, asid: 'as-1' }, later, true, false],
       // The agent replied: the row follows its session's run, however long.

@@ -1,6 +1,6 @@
 /**
  * Home's computer cards: one per paired computer, saying what it is doing
- * now and whether it needs the reader. Successful work stays in task history.
+ * now. Waiting, paused and settled work stays in task history.
  *
  * Pure, so the rules are pinned by Bun tests; `home-computer-cards.tsx` is the
  * view. The ledger is the source: a card reads the tasks its computer's
@@ -78,6 +78,8 @@ const ACTIVE: ReadonlySet<TaskState> = new Set<TaskState>([
   'waiting',
 ]);
 
+const HOME_RUNNING: ReadonlySet<TaskState> = new Set(['queued', 'dispatching', 'working']);
+
 /**
  * The states a card's "Now" lists: the active ones and `idle_unconfirmed` --
  * an agent that stopped without saying it finished is paused, not done; the
@@ -106,15 +108,7 @@ export type PendingResend = {
 /** A sent goal no task ever answered stops claiming the computer is busy after this. */
 export const PENDING_DISPATCH_TTL_MS = 2 * 60_000;
 
-/**
- * Whether a Sent row is still shown: successful replies leave Home immediately.
- * A plain one the gateway never answered used to go after
- * PENDING_DISPATCH_TTL_MS, which read as the work vanishing; it stays as
- * "delivery not confirmed" until the gateway's task appears
- * (`settlesPending`) or the reader dismisses it. A failed one holds a draft
- * and stays until it is sent again or dismissed; one that went to its
- * session stays until that session's task appears, succeeds, or it is dismissed.
- */
+/** Retain unsent and failed submissions for recovery; Home filters its own view. */
 export function pendingShown(item: PendingDispatch, _nowMs: number): boolean {
   return item.reply?.state !== 'done';
 }
@@ -497,24 +491,6 @@ function settlesPending(tasks: readonly TaskView[], item: PendingDispatch): bool
 /** How many finished rows a card shows before "Show more"; the rest wait behind it. */
 export const FINISHED_ROWS_SHOWN = 3;
 
-/**
- * Repeated cancelled attempts at one goal say one thing: only the newest of
- * them is kept (`tasks` is newest first). Applied before acknowledgements, so
- * acknowledging that row takes the whole group with it. A task with no title
- * is nobody's repeat.
- */
-function collapseCancelled(tasks: readonly TaskView[]): TaskView[] {
-  const seen = new Set<string>();
-  return tasks.filter((task) => {
-    if (task.state !== 'cancelled') return true;
-    const title = taskRowTitle(task);
-    if (!title) return true;
-    if (seen.has(title)) return false;
-    seen.add(title);
-    return true;
-  });
-}
-
 const ACTIVITY_RANK: Record<CardActivity, number> = {
   'needs-you': 0,
   working: 1,
@@ -589,7 +565,7 @@ export function buildComputerCards(input: {
     const ledgerTasks = entry?.tasks ?? [];
     const byId = new Map(ledgerTasks.map((task) => [task.taskId, task]));
     // Keep the complete ledger for history and parent/child relationships;
-    // Home omits successful work only after resolving its open descendants.
+    // Home selects running rows without mutating task history.
     const tasks = ledgerTasks
       .filter(
         (task) =>
@@ -618,25 +594,22 @@ export function buildComputerCards(input: {
         nowMs: input.nowMs,
       })
     );
-    const tree = buildTaskTree(displayTasks);
-    // A root stays in Now while any work it started is still open, even after
-    // the root itself finished: a delegating turn can end before its
-    // sub-tasks do, and an idle parent is not finished work.
-    const open = byUrgency(tree.filter(treeRowIsOpen));
-    const finished = collapseCancelled(
-      tree
-        .filter(
-          (row) =>
-            !treeRowIsOpen(row) && isTerminalTaskState(row.task.state) && row.task.state !== 'done'
+    // Filter before building the tree: running children of a paused or
+    // completed parent become roots instead of disappearing with their parent.
+    const open = byUrgency(
+      buildTaskTree(
+        displayTasks.filter(
+          (task) =>
+            HOME_RUNNING.has(task.state) &&
+            HOME_RUNNING.has(shownById.get(task.taskId)?.state ?? task.state)
         )
-        .map((row) => row.task)
-      // Failed or cancelled work can still need attention. Successful tasks
-      // never occupy Home rows or contribute to its "Show more" count.
-    ).filter((task) => !input.dismissed.has(dismissedKey(server.serverId, task)));
+      )
+    );
+    const finished: TaskView[] = [];
     const pending = (input.pending ?? []).filter(
       (item) =>
         item.serverId === server.serverId &&
-        pendingShown(item, input.nowMs) &&
+        pendingWorking(item, input.nowMs) &&
         !settlesPending(ledgerTasks, item)
     );
     // The same predicates Now uses, so work known only from the gateway's
@@ -665,7 +638,7 @@ export function buildComputerCards(input: {
       now: open.map((row) => ({
         task: shownById.get(row.task.taskId) ?? row.task,
         children: row.children
-          .filter((child) => !isTerminalTaskState(child.state))
+          .filter((child) => HOME_RUNNING.has(child.state))
           .map((child) => shownById.get(child.taskId) ?? child),
       })),
       nowTotal: open.length,

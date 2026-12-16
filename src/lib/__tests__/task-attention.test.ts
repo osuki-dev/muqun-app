@@ -148,7 +148,9 @@ test('native question lifecycle agrees across the card, attention list and row w
         panesByServer,
       });
       expect(card?.activity).toBe(pendingUserInput ? 'needs-you' : 'working');
-      expect(card?.now[0]?.task).toBe(ledgerTask);
+      expect(card?.now.map((row) => row.task)).toEqual(
+        !pendingUserInput && ledgerTask.state === 'working' ? [ledgerTask] : []
+      );
       expect(homeWaitingTasks(index, ['computer'], [], { panesByServer, nowMs })).toHaveLength(
         pendingUserInput ? 1 : 0
       );
