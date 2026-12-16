@@ -1,3 +1,5 @@
+import { utf8Bytes } from './multipart';
+
 export type TaskNoticeSource = { task_id: string; agent_id: string; asid: string };
 
 // Presentation metadata, never an authorization or an external URL.
@@ -17,7 +19,7 @@ export function splitTaskNoticeSource(body: string): {
       const valid = (item: unknown): item is string =>
         typeof item === 'string' &&
         item.length > 0 &&
-        new TextEncoder().encode(item).length <= 512 &&
+        utf8Bytes(item).length <= 512 &&
         !/[\u0000-\u001f\u007f-\u009f<>]/u.test(item);
       if (valid(v.task_id) && valid(v.agent_id) && valid(v.asid)) {
         return { source: { task_id: v.task_id, agent_id: v.agent_id, asid: v.asid }, text };
