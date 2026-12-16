@@ -659,6 +659,10 @@ function RootContent() {
                     options={sheetRouteOptions('agent-worktree')}
                   />
                   <Stack.Screen
+                    name="settings-shepherd"
+                    options={sheetRouteOptions('settings-shepherd')}
+                  />
+                  <Stack.Screen
                     name="settings-voice"
                     options={sheetRouteOptions('settings-voice')}
                   />

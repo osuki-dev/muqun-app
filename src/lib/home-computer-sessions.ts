@@ -3,7 +3,7 @@ import { SERVER_AGENTS_STALE_AFTER_MS } from './server-agents';
 import type { TaskState } from './task-ledger';
 
 /** Sessions a computer's card lists before "All sessions" opens the rest. */
-export const COMPUTER_SESSIONS_SHOWN = 5;
+export const COMPUTER_SESSIONS_SHOWN = 20;
 
 /** 0: needs the reader, 1: running, 2: anything else. */
 export type SessionUrgency = 0 | 1 | 2;

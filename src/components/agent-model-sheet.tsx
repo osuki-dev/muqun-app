@@ -7,9 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 
 import { SettingsSegmented } from '@/components/settings-segmented';
+import type { GatewayRecord } from '@/lib/gateway-storage';
+import { withRecordBaseUrl } from '@/lib/gateway-client';
 import {
   SheetScene,
   SheetSceneFooter,
+  SheetSceneQuietAction,
   SheetSceneGroupHeading,
   SheetSceneGroupRule,
   SheetSceneRow,
@@ -56,6 +59,8 @@ const STAGGERED_ROWS = 8;
 export interface AgentModelSheetProps {
   /** The gateway session whose catalog is listed. */
   sessionId?: string;
+  /** Read this computer without repointing the active session. */
+  gateway?: GatewayRecord;
   asid?: string;
   /** The computer whose remembered models are recent (`agent-model-memory.ts`); else `sessionId`. */
   memoryScope?: string;
@@ -111,13 +116,14 @@ function runningStarts(lengths: readonly number[]): number[] {
 
 export const AgentModelSheet = memo(function AgentModelSheet({
   sessionId,
+  gateway,
   asid,
   memoryScope,
   directory,
   agentId,
   selectedModel,
   onSelectModel,
-  onClose: _onClose,
+  onClose,
 }: AgentModelSheetProps) {
   const { t } = useLingui();
   const theme = useThemeTokens();
@@ -180,14 +186,20 @@ export const AgentModelSheet = memo(function AgentModelSheet({
     setModels([]);
     setProviders([]);
     setRecentRefs(loadRecentAgentModels(memoryScope ?? sessionId ?? '', agentId, sessionId));
-    getAgentCatalog(sessionId, undefined, {
+    const options = {
       ...(asid ? { asid } : {}),
       ...(directory ? { directory } : {}),
       ...(agentId ? { agentId } : {}),
       // Revalidate on every opening so history never supplies stale model metadata.
       forceRefresh: true,
       requireFresh: true,
-    })
+    };
+    const catalog = gateway
+      ? withRecordBaseUrl(gateway, (url) =>
+          getAgentCatalog(sessionId, { ...gateway, url }, options)
+        )
+      : getAgentCatalog(sessionId, undefined, options);
+    catalog
       .then((cat: AgentCatalog) => {
         if (!active) return;
         if (cat?.models) setModels(cat.models);
@@ -204,7 +216,7 @@ export const AgentModelSheet = memo(function AgentModelSheet({
     return () => {
       active = false;
     };
-  }, [sessionId, asid, memoryScope, directory, agentId, reloadToken]);
+  }, [sessionId, gateway, asid, memoryScope, directory, agentId, reloadToken]);
 
   /**
    * Which rows the reader scrolls past, and nothing more.
@@ -403,6 +415,9 @@ export const AgentModelSheet = memo(function AgentModelSheet({
     <SheetScene
       testID="agent-model-sheet"
       title={t`Choose a model`}
+      headingTrailing={
+        gateway ? <SheetSceneQuietAction label={t`Back`} onPress={onClose} /> : undefined
+      }
       caption={currentValue}
       header={
         <>

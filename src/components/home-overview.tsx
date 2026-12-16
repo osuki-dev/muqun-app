@@ -1303,7 +1303,6 @@ export function HomeOverview({
         key={stageLayout ? launchController.chosen?.serverId : 'overview'}
         compact={classicLayout}
         pad={isPad}
-        limit={5}
         linkStyle={padLaunch ? PAD_WORK_LINK : undefined}
         selectedServerId={launchController.chosen?.serverId}
         servers={homeServers}

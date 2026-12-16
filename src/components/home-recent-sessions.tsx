@@ -815,6 +815,15 @@ function RecentSessionRow({
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
   const menuOpen = menu !== null;
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        setMenu(null);
+        setMenuError(null);
+      },
+      []
+    )
+  );
   const rowKey = entry.key;
   // Also on unmount: a row deleted from its own menu must not hold the list.
   useEffect(() => {
@@ -1116,7 +1125,10 @@ function RecentSessionRow({
         accessibilityLabel={[title, ...meta.map((part) => part.text)].join(', ')}
         accessibilityHint={cwd}
         accessibilityState={{ selected }}
-        onPress={onOpen}
+        onPress={() => {
+          setMenu(null);
+          onOpen();
+        }}
         onLongPress={toggleMenu}
         accessibilityActions={[{ name: 'longpress', label: t`Actions` }]}
         onAccessibilityAction={(event) => {

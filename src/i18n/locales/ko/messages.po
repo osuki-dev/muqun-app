@@ -709,6 +709,10 @@ msgstr "SSH 호스트 추가"
 msgid "Add attachment"
 msgstr "첨부 파일 추가"
 
+#: src/app/settings-shepherd.tsx
+msgid "Add Bot"
+msgstr "Bot 추가"
+
 #: src/components/settings-terminal.tsx
 msgid "Add commands and custom key combinations."
 msgstr "명령과 사용자 지정 조합 키를 추가합니다"
@@ -716,6 +720,10 @@ msgstr "명령과 사용자 지정 조합 키를 추가합니다"
 #: src/components/session-map.tsx
 msgid "Add computer"
 msgstr "컴퓨터 추가"
+
+#: src/app/settings-shepherd.tsx
+msgid "Add Lead"
+msgstr "Lead 추가"
 
 #: src/app/explore.tsx
 msgid "Add one first"
@@ -1132,6 +1140,7 @@ msgstr "사용 가능한 모드"
 msgid "Available resets"
 msgstr "사용 가능한 초기화 횟수"
 
+#: src/components/agent-model-sheet.tsx
 #: src/components/launch-intro.tsx
 #: src/components/pad-server-rail.tsx
 #: src/components/simfarm-stage.tsx
@@ -1152,6 +1161,10 @@ msgstr "컴퓨터 목록으로"
 #: src/components/server-terminal-workspace.tsx
 msgid "Back to Home"
 msgstr "홈으로 돌아가기"
+
+#: src/app/settings-shepherd.tsx
+msgid "Back to orchestration"
+msgstr "오케스트레이션으로 돌아가기"
 
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Back to SSH hosts"
@@ -1204,6 +1217,10 @@ msgstr "응답 대기"
 #: src/components/agent-workbench.tsx
 msgid "Blocked by agent safety"
 msgstr "에이전트 안전 기능이 차단함"
+
+#: src/app/settings-shepherd.tsx
+msgid "Bots · Coding and tasks"
+msgstr "Bot · 코딩 및 작업"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Branch"
@@ -1476,6 +1493,10 @@ msgstr "컴퓨터 선택"
 msgid "Choose a computer and an agent, then send your goal from Home. Follow tasks and decisions in the same place."
 msgstr "컴퓨터와 에이전트를 선택한 뒤 홈에서 목표를 보내세요. 같은 곳에서 작업 진행 상황과 필요한 결정을 확인할 수 있습니다"
 
+#: src/app/settings-shepherd.tsx
+msgid "Choose a computer to configure its global Lead and Bot models."
+msgstr "컴퓨터를 선택하여 전역 Lead 및 Bot 모델을 설정하세요"
+
 #: src/components/agent-mode-sheet.tsx
 msgid "Choose a mode"
 msgstr "모드 선택"
@@ -1493,6 +1514,7 @@ msgstr "시뮬레이터 선택"
 msgid "Choose a simulator from the menu."
 msgstr "메뉴에서 시뮬레이터를 선택하세요"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/home-agents-sheet.tsx
 msgid "Choose an agent"
 msgstr "에이전트 선택"
@@ -1504,6 +1526,10 @@ msgstr "어시스턴트 선택"
 #: src/app/explore.tsx
 msgid "Choose an SSH host."
 msgstr "SSH 호스트를 선택하세요"
+
+#: src/app/settings-shepherd.tsx
+msgid "Choose another computer"
+msgstr "다른 컴퓨터 선택"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Choose another terminal"
@@ -2274,6 +2300,10 @@ msgstr "세션 생성 여부를 확인하지 못했습니다. 다시 보내기 �
 msgid "Could not confirm submission"
 msgstr "제출을 확인할 수 없습니다"
 
+#: src/app/settings-shepherd.tsx
+msgid "Could not confirm the save. Reload to check the current settings."
+msgstr "저장 여부를 확인할 수 없습니다. 다시 불러와 현재 설정을 확인하세요"
+
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Could not connect"
 msgstr "연결할 수 없습니다"
@@ -2378,6 +2408,10 @@ msgstr "모델을 불러올 수 없습니다"
 #: src/lib/terminal-history-pull.ts
 msgid "Could not load older history from this terminal"
 msgstr "이 터미널의 이전 기록을 불러올 수 없습니다"
+
+#: src/app/settings-shepherd.tsx
+msgid "Could not load orchestration settings. Try again."
+msgstr "오케스트레이션 설정을 불러오지 못했습니다. 다시 시도하세요"
 
 #: src/components/agent-sessions-sheet.tsx
 msgid "Could not load sessions"
@@ -2934,6 +2968,10 @@ msgstr "변경 요약"
 msgid "Directory"
 msgstr "디렉터리"
 
+#: src/app/settings-shepherd.tsx
+msgid "Disabled"
+msgstr "사용 안 함"
+
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "버리기"
@@ -3117,6 +3155,10 @@ msgstr "편집기 변경"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "에디토리얼"
+
+#: src/app/settings-shepherd.tsx
+msgid "Enabled"
+msgstr "사용 중"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -3561,6 +3603,10 @@ msgstr "Git 스냅샷"
 #: src/i18n/labels.ts
 msgid "Git status"
 msgstr "Git 상태"
+
+#: src/app/settings-shepherd.tsx
+msgid "Global defaults. Independent session settings take priority. Quota fallback follows only the models listed here, in order."
+msgstr "전역 기본 설정입니다. 세션별 설정이 우선합니다. 할당량이 부족하면 여기에 등록된 모델로만 순서대로 전환합니다"
 
 #: src/app/agent.tsx
 #: src/components/screen-header.tsx
@@ -4076,6 +4122,10 @@ msgstr "Lazygit"
 msgid "Lazygit startup could not be confirmed"
 msgstr "Lazygit 시작을 확인할 수 없습니다"
 
+#: src/app/settings-shepherd.tsx
+msgid "Lead · Plan and review"
+msgstr "Lead · 계획 및 검토"
+
 #: src/components/agent-worktree-sheet.tsx
 msgid "Leave it empty and the agent picks a name."
 msgstr "비워 두면 에이전트가 이름을 정합니다"
@@ -4206,6 +4256,7 @@ msgstr "대화 기록 불러오는 중"
 msgid "Loading themes…"
 msgstr "테마를 불러오는 중…"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
 #: src/components/transcript-block-image.tsx
@@ -4382,6 +4433,10 @@ msgstr "다른 에이전트"
 msgid "More symbols"
 msgstr "기호 더 보기"
 
+#: src/app/settings-shepherd.tsx
+msgid "Move down"
+msgstr "아래로 이동"
+
 #: src/components/editor-controls.tsx
 msgid "Move the editor controls"
 msgstr "편집기 컨트롤 이동"
@@ -4394,6 +4449,10 @@ msgstr "시뮬레이터 컨트롤 이동"
 #: src/components/agent-worktree-sheet.tsx
 msgid "Move to worktree"
 msgstr "워크트리로 이동"
+
+#: src/app/settings-shepherd.tsx
+msgid "Move up"
+msgstr "위로 이동"
 
 #: src/components/app-drawer-content.tsx
 #: src/components/in-app-notification-host.tsx
@@ -4600,6 +4659,10 @@ msgstr "다음 페이지"
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "다음 세션"
+
+#: src/app/settings-shepherd.tsx
+msgid "No agents available. Return and refresh to try again."
+msgstr "사용 가능한 에이전트가 없습니다. 돌아가서 새로 고친 후 다시 시도하세요"
 
 #: src/lib/agent-widget-layout.tsx
 msgid "No agents running"
@@ -5330,6 +5393,11 @@ msgstr "이 컴퓨터를 엽니다"
 msgid "Options for {0}"
 msgstr "{0} 옵션"
 
+#: src/app/settings-shepherd.tsx
+#: src/app/settings.tsx
+msgid "Orchestration"
+msgstr "오케스트레이션"
+
 #: src/components/settings-storage.tsx
 msgid "Other app data"
 msgstr "기타 앱 데이터"
@@ -5379,6 +5447,10 @@ msgstr "컴퓨터 페어링"
 #: src/app/simfarm.tsx
 msgid "Pair a computer first"
 msgstr "먼저 컴퓨터를 페어링하세요"
+
+#: src/app/settings-shepherd.tsx
+msgid "Pair a computer to configure orchestration."
+msgstr "컴퓨터를 페어링하여 오케스트레이션을 설정하세요"
 
 #: src/components/pair-again-notice.tsx
 #: src/components/server-terminal-workspace.tsx
@@ -5939,6 +6011,7 @@ msgstr "동작 줄이기: 목록 보기"
 msgid "Referenced files"
 msgstr "참조 파일"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/changes-sheet.tsx
@@ -5998,10 +6071,15 @@ msgstr "기록 새로고침 중…"
 msgid "Release channel"
 msgstr "릴리스 채널"
 
+#: src/app/settings-shepherd.tsx
+msgid "Reload latest settings"
+msgstr "최신 설정 다시 불러오기"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "남은 양 알 수 없음"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/settings-storage.tsx
@@ -6418,6 +6496,7 @@ msgstr "확인 시 실행 중"
 msgid "Same as {base}"
 msgstr "{base}와(과) 동일"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/session-map.tsx
@@ -6473,6 +6552,7 @@ msgstr "새 이름 저장"
 msgid "Save theme"
 msgstr "테마 저장"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Saved"
 msgstr "저장됨"
@@ -6792,6 +6872,10 @@ msgstr "호스트에서 설정하세요"
 #: src/components/settings-storage.tsx
 msgid "Settings"
 msgstr "설정"
+
+#: src/app/settings-shepherd.tsx
+msgid "Settings changed on another device. Reload before editing again."
+msgstr "다른 기기에서 설정이 변경되었습니다. 다시 불러온 후 편집하세요"
 
 #: src/components/agent-tool-card.tsx
 msgid "Several answers"
@@ -8319,6 +8403,7 @@ msgid "Trust"
 msgstr "신뢰"
 
 #: src/app/new-task.tsx
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/app-error-boundary.tsx
@@ -8619,6 +8704,10 @@ msgstr "동영상 출력을 미리 보려면 Gateway를 업데이트하세요"
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "폴더를 검색하려면 Gateway를 업데이트하세요. 프로젝트 필터링이나 전체 경로 입력은 계속 사용할 수 있습니다"
 
+#: src/app/settings-shepherd.tsx
+msgid "Update this Gateway to configure orchestration."
+msgstr "이 Gateway를 업데이트하여 오케스트레이션을 설정하세요"
+
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "다시 열면 업데이트됩니다"
@@ -8668,6 +8757,10 @@ msgstr "업로드 중"
 #: src/components/agent-account-limits-section.tsx
 msgid "Usage snapshot is stale"
 msgstr "사용량 정보가 오래됨"
+
+#: src/app/settings-shepherd.tsx
+msgid "Use agent default"
+msgstr "에이전트 기본값 사용"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use another computer if this one disconnects."

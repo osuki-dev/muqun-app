@@ -7,11 +7,16 @@ export function demoContinueSearchEntries(
   fixture: string | undefined,
   demoAvailable: boolean
 ): readonly HomeContinueEntry[] | undefined {
-  if (!demoAvailable || (fixture !== '15' && fixture !== '16')) return undefined;
+  if (
+    !demoAvailable ||
+    (fixture !== '15' && fixture !== '16' && fixture !== '20' && fixture !== '21')
+  )
+    return undefined;
   return Array.from({ length: Number(fixture) }, (_, index) => ({
     key: `demo-continue-search-${index + 1}`,
-    title: index === 15 ? 'Demo search hidden leaf' : `Demo search leaf ${index + 1}`,
-    atMs: 16 - index,
+    title:
+      index === Number(fixture) - 1 ? 'Demo search hidden leaf' : `Demo search leaf ${index + 1}`,
+    atMs: Number(fixture) - index,
     destination: {
       type: 'agent-session',
       target: {

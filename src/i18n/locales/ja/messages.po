@@ -709,6 +709,10 @@ msgstr "SSH ホストを追加"
 msgid "Add attachment"
 msgstr "添付ファイルを追加"
 
+#: src/app/settings-shepherd.tsx
+msgid "Add Bot"
+msgstr "Bot を追加"
+
 #: src/components/settings-terminal.tsx
 msgid "Add commands and custom key combinations."
 msgstr "コマンドやカスタムのキー組み合わせを追加します"
@@ -716,6 +720,10 @@ msgstr "コマンドやカスタムのキー組み合わせを追加します"
 #: src/components/session-map.tsx
 msgid "Add computer"
 msgstr "コンピュータを追加"
+
+#: src/app/settings-shepherd.tsx
+msgid "Add Lead"
+msgstr "Lead を追加"
 
 #: src/app/explore.tsx
 msgid "Add one first"
@@ -1132,6 +1140,7 @@ msgstr "利用できるモード"
 msgid "Available resets"
 msgstr "利用可能なリセット回数"
 
+#: src/components/agent-model-sheet.tsx
 #: src/components/launch-intro.tsx
 #: src/components/pad-server-rail.tsx
 #: src/components/simfarm-stage.tsx
@@ -1152,6 +1161,10 @@ msgstr "コンピュータ一覧に戻る"
 #: src/components/server-terminal-workspace.tsx
 msgid "Back to Home"
 msgstr "ホームに戻る"
+
+#: src/app/settings-shepherd.tsx
+msgid "Back to orchestration"
+msgstr "オーケストレーションに戻る"
 
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Back to SSH hosts"
@@ -1204,6 +1217,10 @@ msgstr "応答待ち"
 #: src/components/agent-workbench.tsx
 msgid "Blocked by agent safety"
 msgstr "エージェントの安全機能がブロックしました"
+
+#: src/app/settings-shepherd.tsx
+msgid "Bots · Coding and tasks"
+msgstr "Bot · コーディングとタスク"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Branch"
@@ -1476,6 +1493,10 @@ msgstr "コンピュータを選択"
 msgid "Choose a computer and an agent, then send your goal from Home. Follow tasks and decisions in the same place."
 msgstr "コンピューターとエージェントを選び、ホームから目標を送信。タスクの進捗や判断が必要な項目を、同じ場所で確認できます"
 
+#: src/app/settings-shepherd.tsx
+msgid "Choose a computer to configure its global Lead and Bot models."
+msgstr "コンピューターを選び、全体の Lead と Bot のモデルを設定します"
+
 #: src/components/agent-mode-sheet.tsx
 msgid "Choose a mode"
 msgstr "モードを選ぶ"
@@ -1493,6 +1514,7 @@ msgstr "シミュレータを選ぶ"
 msgid "Choose a simulator from the menu."
 msgstr "メニューからシミュレータを選んでください"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/home-agents-sheet.tsx
 msgid "Choose an agent"
 msgstr "エージェントを選ぶ"
@@ -1504,6 +1526,10 @@ msgstr "アシスタントを選択"
 #: src/app/explore.tsx
 msgid "Choose an SSH host."
 msgstr "SSH ホストを選んでください"
+
+#: src/app/settings-shepherd.tsx
+msgid "Choose another computer"
+msgstr "別のコンピューターを選択"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Choose another terminal"
@@ -2274,6 +2300,10 @@ msgstr "セッションの作成を確認できませんでした。再送信す
 msgid "Could not confirm submission"
 msgstr "送信を確認できませんでした"
 
+#: src/app/settings-shepherd.tsx
+msgid "Could not confirm the save. Reload to check the current settings."
+msgstr "保存を確認できませんでした。再読み込みして現在の設定を確認してください"
+
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Could not connect"
 msgstr "接続できませんでした"
@@ -2378,6 +2408,10 @@ msgstr "モデルを読み込めませんでした"
 #: src/lib/terminal-history-pull.ts
 msgid "Could not load older history from this terminal"
 msgstr "このターミナルの以前の履歴を読み込めませんでした"
+
+#: src/app/settings-shepherd.tsx
+msgid "Could not load orchestration settings. Try again."
+msgstr "オーケストレーション設定を読み込めませんでした。再試行してください"
 
 #: src/components/agent-sessions-sheet.tsx
 msgid "Could not load sessions"
@@ -2934,6 +2968,10 @@ msgstr "差分の要約"
 msgid "Directory"
 msgstr "ディレクトリ"
 
+#: src/app/settings-shepherd.tsx
+msgid "Disabled"
+msgstr "無効"
+
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "破棄"
@@ -3117,6 +3155,10 @@ msgstr "エディタ切り替え"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "エディトリアル"
+
+#: src/app/settings-shepherd.tsx
+msgid "Enabled"
+msgstr "有効"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -3561,6 +3603,10 @@ msgstr "Git スナップショット"
 #: src/i18n/labels.ts
 msgid "Git status"
 msgstr "Git ステータス"
+
+#: src/app/settings-shepherd.tsx
+msgid "Global defaults. Independent session settings take priority. Quota fallback follows only the models listed here, in order."
+msgstr "全体の既定値です。セッション固有の設定が優先されます。割り当て不足時は、ここに登録したモデルの順にのみ切り替わります"
 
 #: src/app/agent.tsx
 #: src/components/screen-header.tsx
@@ -4076,6 +4122,10 @@ msgstr "Lazygit"
 msgid "Lazygit startup could not be confirmed"
 msgstr "Lazygit の起動を確認できませんでした"
 
+#: src/app/settings-shepherd.tsx
+msgid "Lead · Plan and review"
+msgstr "Lead · 計画とレビュー"
+
 #: src/components/agent-worktree-sheet.tsx
 msgid "Leave it empty and the agent picks a name."
 msgstr "空のままにすると、エージェントが名前を付けます"
@@ -4206,6 +4256,7 @@ msgstr "トランスクリプトを読み込み中"
 msgid "Loading themes…"
 msgstr "テーマを読み込んでいます…"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
 #: src/components/transcript-block-image.tsx
@@ -4382,6 +4433,10 @@ msgstr "その他のエージェント"
 msgid "More symbols"
 msgstr "その他の記号"
 
+#: src/app/settings-shepherd.tsx
+msgid "Move down"
+msgstr "下へ移動"
+
 #: src/components/editor-controls.tsx
 msgid "Move the editor controls"
 msgstr "エディタの操作パネルを移動"
@@ -4394,6 +4449,10 @@ msgstr "シミュレータの操作ボタンを移動"
 #: src/components/agent-worktree-sheet.tsx
 msgid "Move to worktree"
 msgstr "ワークツリーへ移動"
+
+#: src/app/settings-shepherd.tsx
+msgid "Move up"
+msgstr "上へ移動"
 
 #: src/components/app-drawer-content.tsx
 #: src/components/in-app-notification-host.tsx
@@ -4600,6 +4659,10 @@ msgstr "次のページ"
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "次のセッション"
+
+#: src/app/settings-shepherd.tsx
+msgid "No agents available. Return and refresh to try again."
+msgstr "利用可能なエージェントがありません。戻って更新してください"
 
 #: src/lib/agent-widget-layout.tsx
 msgid "No agents running"
@@ -5330,6 +5393,11 @@ msgstr "このコンピュータを開きます"
 msgid "Options for {0}"
 msgstr "{0} のオプション"
 
+#: src/app/settings-shepherd.tsx
+#: src/app/settings.tsx
+msgid "Orchestration"
+msgstr "オーケストレーション"
+
 #: src/components/settings-storage.tsx
 msgid "Other app data"
 msgstr "その他のアプリデータ"
@@ -5379,6 +5447,10 @@ msgstr "コンピュータをペアリング"
 #: src/app/simfarm.tsx
 msgid "Pair a computer first"
 msgstr "先にコンピューターをペアリング"
+
+#: src/app/settings-shepherd.tsx
+msgid "Pair a computer to configure orchestration."
+msgstr "コンピューターをペアリングしてオーケストレーションを設定してください"
 
 #: src/components/pair-again-notice.tsx
 #: src/components/server-terminal-workspace.tsx
@@ -5939,6 +6011,7 @@ msgstr "視差効果を減らす：リスト表示"
 msgid "Referenced files"
 msgstr "参照ファイル"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/changes-sheet.tsx
@@ -5998,10 +6071,15 @@ msgstr "履歴を更新中…"
 msgid "Release channel"
 msgstr "リリースチャンネル"
 
+#: src/app/settings-shepherd.tsx
+msgid "Reload latest settings"
+msgstr "最新の設定を再読み込み"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "残量不明"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/settings-storage.tsx
@@ -6418,6 +6496,7 @@ msgstr "確認時は実行中"
 msgid "Same as {base}"
 msgstr "{base} と同じ"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/session-map.tsx
@@ -6473,6 +6552,7 @@ msgstr "新しい名前を保存"
 msgid "Save theme"
 msgstr "テーマを保存"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Saved"
 msgstr "保存済み"
@@ -6792,6 +6872,10 @@ msgstr "ホスト側で設定してください"
 #: src/components/settings-storage.tsx
 msgid "Settings"
 msgstr "設定"
+
+#: src/app/settings-shepherd.tsx
+msgid "Settings changed on another device. Reload before editing again."
+msgstr "別のデバイスで設定が変更されました。再読み込みしてから編集してください"
 
 #: src/components/agent-tool-card.tsx
 msgid "Several answers"
@@ -8319,6 +8403,7 @@ msgid "Trust"
 msgstr "信頼する"
 
 #: src/app/new-task.tsx
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/app-error-boundary.tsx
@@ -8619,6 +8704,10 @@ msgstr "動画出力をプレビューするには Gateway を更新してくだ
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "フォルダを検索するには Gateway を更新してください。プロジェクトの絞り込みやフルパスの入力は引き続き利用できます"
 
+#: src/app/settings-shepherd.tsx
+msgid "Update this Gateway to configure orchestration."
+msgstr "この Gateway を更新してオーケストレーションを設定してください"
+
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "開き直すと更新されます"
@@ -8668,6 +8757,10 @@ msgstr "アップロード中"
 #: src/components/agent-account-limits-section.tsx
 msgid "Usage snapshot is stale"
 msgstr "使用量の情報が古くなっています"
+
+#: src/app/settings-shepherd.tsx
+msgid "Use agent default"
+msgstr "エージェントの既定値を使用"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use another computer if this one disconnects."
