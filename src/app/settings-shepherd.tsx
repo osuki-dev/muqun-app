@@ -49,6 +49,7 @@ export default function SettingsShepherdScreen() {
   const [selected, setSelected] = useState<GatewayRecord | null>(null);
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
+  const [checking, setChecking] = useState(true);
   const theme = useThemeTokens();
   const statuses = useConnectionStatuses(
     (records ?? []).map((record) => record.serverId),
@@ -62,7 +63,10 @@ export default function SettingsShepherdScreen() {
       if (AppState.currentState === 'active')
         void useServerReachability
           .getState()
-          .refreshMany(records, { shouldContinue: () => active });
+          .refreshMany(records, { shouldContinue: () => active })
+          .finally(() => {
+            if (active) setChecking(false);
+          });
     };
     refresh();
     const timer = setInterval(refresh, 15_000);
@@ -106,6 +110,8 @@ export default function SettingsShepherdScreen() {
           <Text>{t`Loading…`}</Text>
         ) : records.length === 0 ? (
           <Text testID="shepherd-no-computers">{t`Pair a computer to configure orchestration.`}</Text>
+        ) : online.length === 0 && checking ? (
+          <Text variant="bodySmall" color={theme.colors.textMuted}>{t`Loading…`}</Text>
         ) : online.length === 0 ? (
           <Text variant="bodySmall" color={theme.colors.textMuted}>{t`No computers online`}</Text>
         ) : (
@@ -301,7 +307,7 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
               </View>
               {(['shepherd_pool', 'agent_pool'] as const).map((tier) => (
                 <View key={tier} style={styles.group}>
-                  <Text weight="semibold">
+                  <Text variant="bodySmall" weight="semibold">
                     {tier === 'shepherd_pool'
                       ? t`Lead · Plan and review`
                       : t`Bots · Coding and tasks`}
@@ -335,7 +341,11 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
                               size={22}
                               color={theme.colors.primary}
                             />
-                            <Text variant="bodySmall" weight="semibold" numberOfLines={1}>
+                            <Text
+                              variant="bodySmall"
+                              weight="semibold"
+                              numberOfLines={1}
+                              style={styles.agentName}>
                               {agent?.name ?? agentBrandName(member.agent)}
                             </Text>
                             <DisclosureDownIcon size={14} color={theme.colors.textMuted} />
@@ -461,4 +471,5 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  agentName: { flexShrink: 1 },
 });
