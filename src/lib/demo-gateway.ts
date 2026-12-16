@@ -757,7 +757,7 @@ export function demoAgentSessionSnapshot(asid: string): AgentSessionSnapshot | n
           updated_ms: 1,
           part: {
             type: 'text',
-            text: '[Muqun task update]\n\nThe task "Catalog" finished:\n\n## Verification\n\n- **QA_NOTICE_RESULT**\n- Tests passed\n\n```text\nQA_NOTICE_CODE\n```',
+            text: '[Muqun task update]\n\n<!-- muqun-task-source {"task_id":"demo-notice","agent_id":"claude","asid":"demo-tree-leaf-8"} -->\n\nThe task "Catalog" finished:\n\n## Verification\n\n- **QA_NOTICE_RESULT**\n- Tests passed\n\n```text\nQA_NOTICE_CODE\n```',
           },
         },
       ],

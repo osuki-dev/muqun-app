@@ -1,3 +1,4 @@
+import { splitTaskNoticeSource } from '@/lib/task-notice-source';
 import { isPdfFile } from '@/lib/session-assets';
 import { useAppearanceProfile } from '@/components/appearance-profile-provider';
 import type { ToolExpansionIntent } from '@/components/embedded-terminal-tool-block';
@@ -319,6 +320,13 @@ const AgentNoticeRow = memo(function AgentNoticeRow({
   const isTaskNotice =
     (part.type === 'system' || part.type === 'synthetic') &&
     part.text?.startsWith(TASK_NOTICE_PREFIX) === true;
+  const taskNotice = useMemo(
+    () =>
+      isTaskNotice && (part.type === 'system' || part.type === 'synthetic')
+        ? splitTaskNoticeSource(part.text!.slice(TASK_NOTICE_PREFIX.length))
+        : null,
+    [isTaskNotice, part]
+  );
   const handoffLink = useMemo(
     () =>
       part.type === 'system' || part.type === 'synthetic'
@@ -358,7 +366,7 @@ const AgentNoticeRow = memo(function AgentNoticeRow({
           return {
             Icon: AgentIcon,
             label: t`Task update`,
-            text: part.text.slice(TASK_NOTICE_PREFIX.length),
+            text: taskNotice?.text ?? part.text.slice(TASK_NOTICE_PREFIX.length),
           };
         }
         if (handoffLink) {
@@ -383,7 +391,7 @@ const AgentNoticeRow = memo(function AgentNoticeRow({
       default:
         return null;
     }
-  }, [part, handoffLink, t]);
+  }, [part, handoffLink, taskNotice, t]);
 
   const preview = useMemo(() => plainFromMarkdown(notice?.text ?? ''), [notice?.text]);
 
@@ -398,44 +406,58 @@ const AgentNoticeRow = memo(function AgentNoticeRow({
     // whole block: an opened note is a native markdown view, and a tap that
     // lands in it belongs to the selection, not to the fold.
     <View style={[styles.noticeBlock, plate, expanded ? styles.noticeOpen : null]}>
-      <Pressable
-        testID={isTaskNotice ? 'task-notice-toggle' : undefined}
-        accessibilityRole={foldable ? 'button' : undefined}
-        accessibilityState={foldable ? { expanded } : undefined}
-        onPress={foldable ? () => setExpanded((v) => !v) : undefined}
-        style={styles.noticeRow}>
-        <View style={styles.noticeIcon}>
-          <Icon size={11} color={theme.colors.textMuted} />
-        </View>
-        <View style={styles.noticeCopy}>
-          {label ? (
-            <Text variant="caption" weight="semibold" color={theme.colors.textMuted}>
-              {label}
-            </Text>
-          ) : null}
-          {/* The closed note, and the line an opened one is folded back by.
+      <View style={styles.noticeHeading}>
+        {taskNotice?.source && onOpenHandoffSession ? (
+          <Pressable
+            testID="task-notice-session"
+            accessibilityRole="button"
+            accessibilityLabel={t`Open session`}
+            style={styles.noticeSession}
+            onPress={() => onOpenHandoffSession(taskNotice.source!.asid)}>
+            <AgentMark kind={taskNotice.source.agent_id} size={18} color={theme.colors.primary} />
+          </Pressable>
+        ) : null}
+        <Pressable
+          testID={isTaskNotice ? 'task-notice-toggle' : undefined}
+          accessibilityRole={foldable ? 'button' : undefined}
+          accessibilityState={foldable ? { expanded } : undefined}
+          onPress={foldable ? () => setExpanded((v) => !v) : undefined}
+          style={styles.noticeRow}>
+          {taskNotice?.source && onOpenHandoffSession ? null : (
+            <View style={styles.noticeIcon}>
+              <Icon size={11} color={theme.colors.textMuted} />
+            </View>
+          )}
+          <View style={styles.noticeCopy}>
+            {label ? (
+              <Text variant="caption" weight="semibold" color={theme.colors.textMuted}>
+                {label}
+              </Text>
+            ) : null}
+            {/* The closed note, and the line an opened one is folded back by.
               The engine writes these in markdown -- "## Search", a bullet per
               tool -- and a preview is not rendering it, so the syntax comes
               off rather than being read as punctuation. A tagged note keeps
               its tag as the title and needs no second line when open. */}
-          {label && expanded ? null : (
-            <Text
-              variant="caption"
-              color={theme.colors.textMuted}
-              numberOfLines={expanded ? 1 : 2}
-              style={styles.noticeText}>
-              {preview}
-            </Text>
-          )}
-        </View>
-        {foldable ? (
-          <DisclosureDownIcon
-            size={12}
-            color={theme.colors.textSubtle}
-            style={expanded ? styles.chevronOpen : undefined}
-          />
-        ) : null}
-      </Pressable>
+            {label && expanded ? null : (
+              <Text
+                variant="caption"
+                color={theme.colors.textMuted}
+                numberOfLines={expanded ? 1 : 2}
+                style={styles.noticeText}>
+                {preview}
+              </Text>
+            )}
+          </View>
+          {foldable ? (
+            <DisclosureDownIcon
+              size={12}
+              color={theme.colors.textSubtle}
+              style={expanded ? styles.chevronOpen : undefined}
+            />
+          ) : null}
+        </Pressable>
+      </View>
 
       {/* Opened, it is the note itself: the same markdown the answer reads,
           in the muted ink a notice is set in. */}
@@ -2688,6 +2710,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   // In the marker column, level with the first line (11pt glyph, 14pt line).
+  noticeHeading: { flexDirection: 'row', alignItems: 'flex-start' },
+  noticeSession: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   noticeIcon: { width: TRANSCRIPT_GRID.markerWidth, alignItems: 'center', paddingTop: 3 },
   // Shrinks, never grows: inside a plate that hugs its content a `flex: 1`
   // column measures to nothing and the row collapses to its icon.
@@ -2709,6 +2733,7 @@ const styles = StyleSheet.create({
   },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
   noticeRow: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: TRANSCRIPT_GRID.markerGap,
