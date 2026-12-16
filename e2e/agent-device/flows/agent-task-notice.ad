@@ -11,4 +11,9 @@ snapshot
 screenshot "shots/task-notice-expanded.png"
 press "id=task-notice-toggle"
 is hidden "id=task-notice-body"
+press "id=task-notice-session"
+wait "text=\"Leaf 8\"" 10000
+wait "id=agent-tool-toggle" 10000
+is hidden "id=task-notice-body"
+screenshot "shots/task-notice-source-session.png"
 back --system
