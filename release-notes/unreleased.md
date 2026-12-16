@@ -2,7 +2,6 @@
 
 - Home Tasks shows only queued, starting, and running work. Waiting, paused, failed, cancelled, and completed tasks remain in Tasks history. Running children remain visible when a parent is hidden. Gateway filters before limiting the feed; App also handles older servers and cached rows. No native or dependency upgrade is required.
 
-
 - Add Settings → Orchestration for each paired computer's global Lead and Bot model pools. Reuse the provider-aware model picker, support candidate ordering, preserve remote Bot assignments, and revision-check saves. Independent session pools take precedence; older Gateways show an upgrade explanation.
 - Show up to 20 sessions and tasks on Home, with the full-list link only when more entries exist. Opening a session or choosing Reply from Home closes its action menu.
 
