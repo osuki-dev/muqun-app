@@ -2968,10 +2968,6 @@ msgstr "Diff summary"
 msgid "Directory"
 msgstr "Directory"
 
-#: src/app/settings-shepherd.tsx
-msgid "Disabled"
-msgstr "Disabled"
-
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "Discard"
@@ -3155,10 +3151,6 @@ msgstr "Editor changed"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "Editorial"
-
-#: src/app/settings-shepherd.tsx
-msgid "Enabled"
-msgstr "Enabled"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -4720,6 +4712,10 @@ msgstr "No computer online"
 #: src/app/new-task.tsx
 msgid "No computer to start a task on."
 msgstr "No computer to start a task on"
+
+#: src/app/settings-shepherd.tsx
+msgid "No computers online"
+msgstr "No computers online"
 
 #: src/components/computer-map/screen.tsx
 #: src/components/settings-servers.tsx
@@ -7627,6 +7623,7 @@ msgstr "Temporary files"
 #: src/app/commands.tsx
 #: src/app/settings-terminal.tsx
 #: src/app/settings.tsx
+#: src/components/home-computer-cards.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/settings-server-capabilities.tsx

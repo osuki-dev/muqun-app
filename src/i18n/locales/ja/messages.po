@@ -2968,10 +2968,6 @@ msgstr "差分の要約"
 msgid "Directory"
 msgstr "ディレクトリ"
 
-#: src/app/settings-shepherd.tsx
-msgid "Disabled"
-msgstr "無効"
-
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "破棄"
@@ -3155,10 +3151,6 @@ msgstr "エディタ切り替え"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "エディトリアル"
-
-#: src/app/settings-shepherd.tsx
-msgid "Enabled"
-msgstr "有効"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -4720,6 +4712,10 @@ msgstr "オンラインのコンピュータがありません"
 #: src/app/new-task.tsx
 msgid "No computer to start a task on."
 msgstr "タスクを開始できるコンピュータがありません"
+
+#: src/app/settings-shepherd.tsx
+msgid "No computers online"
+msgstr "オンラインのコンピュータはありません"
 
 #: src/components/computer-map/screen.tsx
 #: src/components/settings-servers.tsx
@@ -7627,6 +7623,7 @@ msgstr "一時ファイル"
 #: src/app/commands.tsx
 #: src/app/settings-terminal.tsx
 #: src/app/settings.tsx
+#: src/components/home-computer-cards.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/settings-server-capabilities.tsx

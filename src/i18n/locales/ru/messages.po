@@ -2968,10 +2968,6 @@ msgstr "Сводка diff"
 msgid "Directory"
 msgstr "Каталог"
 
-#: src/app/settings-shepherd.tsx
-msgid "Disabled"
-msgstr "Выключено"
-
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "Отменить"
@@ -3155,10 +3151,6 @@ msgstr "Редактор сменён"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "Журнальный"
-
-#: src/app/settings-shepherd.tsx
-msgid "Enabled"
-msgstr "Включено"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -4720,6 +4712,10 @@ msgstr "Нет компьютеров в сети"
 #: src/app/new-task.tsx
 msgid "No computer to start a task on."
 msgstr "Нет компьютера, на котором можно запустить задачу"
+
+#: src/app/settings-shepherd.tsx
+msgid "No computers online"
+msgstr "Нет компьютеров в сети"
 
 #: src/components/computer-map/screen.tsx
 #: src/components/settings-servers.tsx
@@ -7627,6 +7623,7 @@ msgstr "Временные файлы"
 #: src/app/commands.tsx
 #: src/app/settings-terminal.tsx
 #: src/app/settings.tsx
+#: src/components/home-computer-cards.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/settings-server-capabilities.tsx

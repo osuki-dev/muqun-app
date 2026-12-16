@@ -1,7 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
-import { Text } from '@osuki-dev/ui';
+import { Text, useThemeTokens } from '@osuki-dev/ui';
+import { PressableScale } from '@/components/pressable-scale';
+import { AgentMark } from '@/components/agent-mark';
+import { ComputerIcon, DisclosureDownIcon, MoveUpIcon, MoveDownIcon, DeleteIcon } from '@/icons';
+import { agentBrandName } from '@/lib/herdr-entity';
+import { useConnectionStatuses } from '@/hooks/use-home-reachability';
+import { useServerReachability } from '@/stores/server-reachability';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { AgentModelSheet } from '@/components/agent-model-sheet';
 import {
   SheetScene,
@@ -43,6 +49,30 @@ export default function SettingsShepherdScreen() {
   const [selected, setSelected] = useState<GatewayRecord | null>(null);
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
+  const theme = useThemeTokens();
+  const statuses = useConnectionStatuses(
+    (records ?? []).map((record) => record.serverId),
+    undefined
+  );
+  const online = (records ?? []).filter((record) => statuses[record.serverId] === 'live');
+  useEffect(() => {
+    if (!records) return;
+    let active = true;
+    const refresh = () => {
+      if (AppState.currentState === 'active')
+        void useServerReachability
+          .getState()
+          .refreshMany(records, { shouldContinue: () => active });
+    };
+    refresh();
+    const timer = setInterval(refresh, 15_000);
+    const subscription = AppState.addEventListener('change', refresh);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [records]);
   useEffect(() => {
     let active = true;
     setFailed(false);
@@ -50,7 +80,6 @@ export default function SettingsShepherdScreen() {
       .then((next) => {
         if (!active) return;
         setRecords(next);
-        if (next.length === 1) setSelected(next[0]);
       })
       .catch(() => {
         if (active) setFailed(true);
@@ -77,11 +106,14 @@ export default function SettingsShepherdScreen() {
           <Text>{t`Loading…`}</Text>
         ) : records.length === 0 ? (
           <Text testID="shepherd-no-computers">{t`Pair a computer to configure orchestration.`}</Text>
+        ) : online.length === 0 ? (
+          <Text variant="bodySmall" color={theme.colors.textMuted}>{t`No computers online`}</Text>
         ) : (
-          records.map((record) => (
+          online.map((record) => (
             <SheetSceneRow
               key={record.serverId}
               title={record.label}
+              leading={<ComputerIcon size={20} color={theme.colors.primary} />}
               onPress={() => setSelected(record)}
             />
           ))
@@ -93,6 +125,7 @@ export default function SettingsShepherdScreen() {
 
 function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: () => void }) {
   const { t } = useLingui();
+  const theme = useThemeTokens();
   const [draft, setDraft] = useState<ShepherdSettings | null>(null);
   const [saved, setSaved] = useState<ShepherdSettings | null>(null);
   const [profiles, setProfiles] = useState<AgentInfo[]>([]);
@@ -215,6 +248,7 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
               <SheetSceneRow
                 key={agent.id}
                 title={agent.name}
+                leading={<AgentMark kind={agent.kind} size={22} color={theme.colors.primary} />}
                 onPress={() =>
                   replace(
                     pick,
@@ -245,18 +279,26 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
           onPress={onBack}
           disabled={busy}
         />
-        <Text>{t`Global defaults. Independent session settings take priority. Quota fallback follows only the models listed here, in order.`}</Text>
+        <Text
+          variant="caption"
+          color={
+            theme.colors.textMuted
+          }>{t`Global defaults. Independent session settings take priority. Quota fallback follows only the models listed here, in order.`}</Text>
         {loading ? (
           <Text>{t`Loading…`}</Text>
         ) : (
           draft && (
             <>
-              <SheetSceneRow
-                title={t`Orchestration`}
-                caption={draft.enabled ? t`Enabled` : t`Disabled`}
-                disabled={busy || conflict}
-                onPress={() => setDraft({ ...draft, enabled: !draft.enabled })}
-              />
+              <View style={styles.enabledRow}>
+                <Text variant="bodySmall" weight="medium">{t`Orchestration`}</Text>
+                <Switch
+                  accessibilityLabel={t`Orchestration`}
+                  value={draft.enabled}
+                  disabled={busy || conflict}
+                  trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
+                  onValueChange={(enabled) => setDraft({ ...draft, enabled })}
+                />
+              </View>
               {(['shepherd_pool', 'agent_pool'] as const).map((tier) => (
                 <View key={tier} style={styles.group}>
                   <Text weight="semibold">
@@ -264,52 +306,76 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
                       ? t`Lead · Plan and review`
                       : t`Bots · Coding and tasks`}
                   </Text>
-                  {draft[tier].map((member, index) => (
-                    <View key={`${index}:${member.agent}`}>
-                      <SheetSceneRow
-                        title={`#${index + 1} · ${member.agent}`}
-                        disabled={busy || conflict}
-                        onPress={() => setPick({ tier, index, kind: 'agent' })}
-                      />
-                      <SheetSceneRow
-                        title={member.model ?? t`Use agent default`}
-                        caption={[member.variant, member.machine].filter(Boolean).join(' · ')}
-                        disabled={busy || conflict}
-                        onPress={() => setPick({ tier, index, kind: 'model' })}
-                      />
-                      <View style={styles.actions}>
-                        <SheetSceneQuietAction
-                          label={t`Move up`}
-                          disabled={busy || conflict || index === 0}
-                          onPress={() => {
-                            const pool = [...draft[tier]];
-                            [pool[index - 1], pool[index]] = [pool[index], pool[index - 1]];
-                            changePool(tier, pool);
-                          }}
-                        />
-                        <SheetSceneQuietAction
-                          label={t`Move down`}
-                          disabled={busy || conflict || index === draft[tier].length - 1}
-                          onPress={() => {
-                            const pool = [...draft[tier]];
-                            [pool[index + 1], pool[index]] = [pool[index], pool[index + 1]];
-                            changePool(tier, pool);
-                          }}
-                        />
-                        <SheetSceneQuietAction
-                          label={t`Remove`}
+                  {draft[tier].map((member, index) => {
+                    const agent = profiles.find((profile) => profile.id === member.agent);
+                    const slash = member.model?.indexOf('/') ?? -1;
+                    const provider = slash >= 0 ? member.model?.slice(0, slash) : undefined;
+                    const model = slash >= 0 ? member.model?.slice(slash + 1) : member.model;
+                    const move = (offset: number) => {
+                      const pool = [...draft[tier]];
+                      [pool[index + offset], pool[index]] = [pool[index], pool[index + offset]];
+                      changePool(tier, pool);
+                    };
+                    return (
+                      <View
+                        key={`${index}:${member.agent}`}
+                        style={[styles.member, { borderColor: theme.colors.border }]}>
+                        <View style={styles.memberHeading}>
+                          <Text variant="caption" color={theme.colors.textSubtle}>
+                            {index + 1}
+                          </Text>
+                          <PressableScale
+                            accessibilityRole="button"
+                            accessibilityLabel={`${t`Choose an agent`}: ${agent?.name ?? agentBrandName(member.agent)}`}
+                            disabled={busy || conflict}
+                            onPress={() => setPick({ tier, index, kind: 'agent' })}
+                            style={styles.agentButton}>
+                            <AgentMark
+                              kind={agent?.kind ?? member.agent}
+                              size={22}
+                              color={theme.colors.primary}
+                            />
+                            <Text variant="bodySmall" weight="semibold" numberOfLines={1}>
+                              {agent?.name ?? agentBrandName(member.agent)}
+                            </Text>
+                            <DisclosureDownIcon size={14} color={theme.colors.textMuted} />
+                          </PressableScale>
+                          <PoolIconAction
+                            label={t`Move up`}
+                            disabled={busy || conflict || index === 0}
+                            onPress={() => move(-1)}
+                            icon="up"
+                          />
+                          <PoolIconAction
+                            label={t`Move down`}
+                            disabled={busy || conflict || index === draft[tier].length - 1}
+                            onPress={() => move(1)}
+                            icon="down"
+                          />
+                          <PoolIconAction
+                            label={t`Remove`}
+                            disabled={busy || conflict}
+                            onPress={() =>
+                              changePool(
+                                tier,
+                                draft[tier].filter((_, i) => i !== index)
+                              )
+                            }
+                            icon="remove"
+                          />
+                        </View>
+                        <SheetSceneRow
+                          title={model ?? t`Use agent default`}
+                          caption={[provider, member.variant, member.machine]
+                            .filter(Boolean)
+                            .join(' · ')}
+                          trailing={<DisclosureDownIcon size={16} color={theme.colors.textMuted} />}
                           disabled={busy || conflict}
-                          tone="danger"
-                          onPress={() =>
-                            changePool(
-                              tier,
-                              draft[tier].filter((_, i) => i !== index)
-                            )
-                          }
+                          onPress={() => setPick({ tier, index, kind: 'model' })}
                         />
                       </View>
-                    </View>
-                  ))}
+                    );
+                  })}
                   <SheetSceneQuietAction
                     label={tier === 'shepherd_pool' ? t`Add Lead` : t`Add Bot`}
                     disabled={busy || conflict || draft[tier].length >= 12}
@@ -342,6 +408,40 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
   );
 }
 
+function PoolIconAction({
+  label,
+  disabled,
+  onPress,
+  icon,
+}: {
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+  icon: 'up' | 'down' | 'remove';
+}) {
+  const theme = useThemeTokens();
+  const Icon = icon === 'up' ? MoveUpIcon : icon === 'down' ? MoveDownIcon : DeleteIcon;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      style={styles.iconButton}>
+      <Icon
+        size={18}
+        color={
+          disabled
+            ? theme.colors.textDisabled
+            : icon === 'remove'
+              ? theme.colors.danger
+              : theme.colors.textMuted
+        }
+      />
+    </PressableScale>
+  );
+}
+
 const styles = StyleSheet.create({
   content: {
     padding: SHEET_LADDER.gutter,
@@ -349,5 +449,16 @@ const styles = StyleSheet.create({
     paddingBottom: SHEET_LADDER.section * 2,
   },
   group: { gap: SHEET_LADDER.gap, marginTop: SHEET_LADDER.section },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: SHEET_LADDER.gap },
+  enabledRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  member: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  memberHeading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  agentButton: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

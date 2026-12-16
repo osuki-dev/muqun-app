@@ -2968,10 +2968,6 @@ msgstr "Diff 摘要"
 msgid "Directory"
 msgstr "目录"
 
-#: src/app/settings-shepherd.tsx
-msgid "Disabled"
-msgstr "已停用"
-
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "放弃"
@@ -3155,10 +3151,6 @@ msgstr "编辑器已切换"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "编辑部"
-
-#: src/app/settings-shepherd.tsx
-msgid "Enabled"
-msgstr "已启用"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -4720,6 +4712,10 @@ msgstr "没有在线的电脑"
 #: src/app/new-task.tsx
 msgid "No computer to start a task on."
 msgstr "没有可以开始任务的电脑"
+
+#: src/app/settings-shepherd.tsx
+msgid "No computers online"
+msgstr "没有在线的电脑"
 
 #: src/components/computer-map/screen.tsx
 #: src/components/settings-servers.tsx
@@ -7627,6 +7623,7 @@ msgstr "临时文件"
 #: src/app/commands.tsx
 #: src/app/settings-terminal.tsx
 #: src/app/settings.tsx
+#: src/components/home-computer-cards.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/settings-server-capabilities.tsx

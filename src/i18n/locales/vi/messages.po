@@ -2968,10 +2968,6 @@ msgstr "Tóm tắt diff"
 msgid "Directory"
 msgstr "Thư mục"
 
-#: src/app/settings-shepherd.tsx
-msgid "Disabled"
-msgstr "Đã tắt"
-
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "Hủy bỏ"
@@ -3155,10 +3151,6 @@ msgstr "Đã đổi trình soạn thảo"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "Biên tập"
-
-#: src/app/settings-shepherd.tsx
-msgid "Enabled"
-msgstr "Đã bật"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -4720,6 +4712,10 @@ msgstr "Không có máy tính nào trực tuyến"
 #: src/app/new-task.tsx
 msgid "No computer to start a task on."
 msgstr "Không có máy tính để bắt đầu tác vụ"
+
+#: src/app/settings-shepherd.tsx
+msgid "No computers online"
+msgstr "Không có máy tính trực tuyến"
 
 #: src/components/computer-map/screen.tsx
 #: src/components/settings-servers.tsx
@@ -7627,6 +7623,7 @@ msgstr "Tệp tạm"
 #: src/app/commands.tsx
 #: src/app/settings-terminal.tsx
 #: src/app/settings.tsx
+#: src/components/home-computer-cards.tsx
 #: src/components/home-launch-actions.tsx
 #: src/components/home-recent-sessions.tsx
 #: src/components/settings-server-capabilities.tsx
