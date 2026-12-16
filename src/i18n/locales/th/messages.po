@@ -709,6 +709,10 @@ msgstr "เพิ่มโฮสต์ SSH"
 msgid "Add attachment"
 msgstr "เพิ่มไฟล์แนบ"
 
+#: src/app/settings-shepherd.tsx
+msgid "Add Bot"
+msgstr "เพิ่ม Bot"
+
 #: src/components/settings-terminal.tsx
 msgid "Add commands and custom key combinations."
 msgstr "เพิ่มคำสั่งและชุดปุ่มลัดที่กำหนดเอง"
@@ -716,6 +720,10 @@ msgstr "เพิ่มคำสั่งและชุดปุ่มลัด
 #: src/components/session-map.tsx
 msgid "Add computer"
 msgstr "เพิ่มคอมพิวเตอร์"
+
+#: src/app/settings-shepherd.tsx
+msgid "Add Lead"
+msgstr "เพิ่ม Lead"
 
 #: src/app/explore.tsx
 msgid "Add one first"
@@ -1132,6 +1140,7 @@ msgstr "โหมดที่ใช้ได้"
 msgid "Available resets"
 msgstr "จำนวนครั้งที่รีเซ็ตได้"
 
+#: src/components/agent-model-sheet.tsx
 #: src/components/launch-intro.tsx
 #: src/components/pad-server-rail.tsx
 #: src/components/simfarm-stage.tsx
@@ -1152,6 +1161,10 @@ msgstr "กลับไปยังคอมพิวเตอร์"
 #: src/components/server-terminal-workspace.tsx
 msgid "Back to Home"
 msgstr "กลับไปหน้าแรก"
+
+#: src/app/settings-shepherd.tsx
+msgid "Back to orchestration"
+msgstr "กลับไปยังการประสานงาน"
 
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Back to SSH hosts"
@@ -1204,6 +1217,10 @@ msgstr "ถูกบล็อก"
 #: src/components/agent-workbench.tsx
 msgid "Blocked by agent safety"
 msgstr "ถูกบล็อกโดยระบบความปลอดภัยของเอเจนต์"
+
+#: src/app/settings-shepherd.tsx
+msgid "Bots · Coding and tasks"
+msgstr "Bot · เขียนโค้ดและทำงาน"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Branch"
@@ -1476,6 +1493,10 @@ msgstr "เลือกคอมพิวเตอร์"
 msgid "Choose a computer and an agent, then send your goal from Home. Follow tasks and decisions in the same place."
 msgstr "เลือกคอมพิวเตอร์และเอเจนต์ แล้วส่งเป้าหมายจากหน้าแรก ติดตามงานและเรื่องที่ต้องตัดสินใจได้ในที่เดียว"
 
+#: src/app/settings-shepherd.tsx
+msgid "Choose a computer to configure its global Lead and Bot models."
+msgstr "เลือกคอมพิวเตอร์เพื่อกำหนดโมเดล Lead และ Bot เริ่มต้นของเครื่อง"
+
 #: src/components/agent-mode-sheet.tsx
 msgid "Choose a mode"
 msgstr "เลือกโหมด"
@@ -1493,6 +1514,7 @@ msgstr "เลือกเครื่องจำลอง"
 msgid "Choose a simulator from the menu."
 msgstr "เลือกเครื่องจำลองจากเมนู"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/home-agents-sheet.tsx
 msgid "Choose an agent"
 msgstr "เลือกเอเจนต์"
@@ -1504,6 +1526,10 @@ msgstr "เลือกผู้ช่วย"
 #: src/app/explore.tsx
 msgid "Choose an SSH host."
 msgstr "เลือกโฮสต์ SSH"
+
+#: src/app/settings-shepherd.tsx
+msgid "Choose another computer"
+msgstr "เลือกคอมพิวเตอร์เครื่องอื่น"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Choose another terminal"
@@ -2274,6 +2300,10 @@ msgstr "ยืนยันการสร้างเซสชันไม่ส
 msgid "Could not confirm submission"
 msgstr "ไม่สามารถยืนยันการส่งได้"
 
+#: src/app/settings-shepherd.tsx
+msgid "Could not confirm the save. Reload to check the current settings."
+msgstr "ยืนยันการบันทึกไม่ได้ โปรดโหลดใหม่เพื่อตรวจสอบการตั้งค่าปัจจุบัน"
+
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Could not connect"
 msgstr "เชื่อมต่อไม่ได้"
@@ -2378,6 +2408,10 @@ msgstr "ไม่สามารถโหลดโมเดลได้"
 #: src/lib/terminal-history-pull.ts
 msgid "Could not load older history from this terminal"
 msgstr "โหลดประวัติก่อนหน้าของเทอร์มินัลนี้ไม่ได้"
+
+#: src/app/settings-shepherd.tsx
+msgid "Could not load orchestration settings. Try again."
+msgstr "โหลดการตั้งค่าการประสานงานไม่ได้ โปรดลองอีกครั้ง"
 
 #: src/components/agent-sessions-sheet.tsx
 msgid "Could not load sessions"
@@ -2934,6 +2968,10 @@ msgstr "สรุปความแตกต่าง"
 msgid "Directory"
 msgstr "ไดเรกทอรี"
 
+#: src/app/settings-shepherd.tsx
+msgid "Disabled"
+msgstr "ปิดใช้งาน"
+
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "ละทิ้ง"
@@ -3117,6 +3155,10 @@ msgstr "เปลี่ยนตัวแก้ไขแล้ว"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "บทบรรณาธิการ"
+
+#: src/app/settings-shepherd.tsx
+msgid "Enabled"
+msgstr "เปิดใช้งาน"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -3561,6 +3603,10 @@ msgstr "ภาพสถานะ Git"
 #: src/i18n/labels.ts
 msgid "Git status"
 msgstr "สถานะ Git"
+
+#: src/app/settings-shepherd.tsx
+msgid "Global defaults. Independent session settings take priority. Quota fallback follows only the models listed here, in order."
+msgstr "ค่าเริ่มต้นส่วนกลาง การตั้งค่าเฉพาะเซสชันมีลำดับความสำคัญสูงกว่า เมื่อโควตาหมด จะสลับเฉพาะโมเดลในรายการนี้ตามลำดับเท่านั้น"
 
 #: src/app/agent.tsx
 #: src/components/screen-header.tsx
@@ -4076,6 +4122,10 @@ msgstr "Lazygit"
 msgid "Lazygit startup could not be confirmed"
 msgstr "ไม่สามารถยืนยันการเริ่มทำงานของ Lazygit"
 
+#: src/app/settings-shepherd.tsx
+msgid "Lead · Plan and review"
+msgstr "Lead · วางแผนและตรวจสอบ"
+
 #: src/components/agent-worktree-sheet.tsx
 msgid "Leave it empty and the agent picks a name."
 msgstr "เว้นว่างไว้ แล้วเอเจนต์จะตั้งชื่อให้"
@@ -4206,6 +4256,7 @@ msgstr "กำลังโหลดบันทึกการสนทนา"
 msgid "Loading themes…"
 msgstr "กำลังโหลดธีม…"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
 #: src/components/transcript-block-image.tsx
@@ -4382,6 +4433,10 @@ msgstr "เอเจนต์อื่นๆ"
 msgid "More symbols"
 msgstr "สัญลักษณ์เพิ่มเติม"
 
+#: src/app/settings-shepherd.tsx
+msgid "Move down"
+msgstr "เลื่อนลง"
+
 #: src/components/editor-controls.tsx
 msgid "Move the editor controls"
 msgstr "ย้ายตัวควบคุมตัวแก้ไข"
@@ -4394,6 +4449,10 @@ msgstr "ย้ายตัวควบคุมเครื่องจำลอ
 #: src/components/agent-worktree-sheet.tsx
 msgid "Move to worktree"
 msgstr "ย้ายไปเวิร์กทรี"
+
+#: src/app/settings-shepherd.tsx
+msgid "Move up"
+msgstr "เลื่อนขึ้น"
 
 #: src/components/app-drawer-content.tsx
 #: src/components/in-app-notification-host.tsx
@@ -4600,6 +4659,10 @@ msgstr "หน้าถัดไป"
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "เซสชันถัดไป"
+
+#: src/app/settings-shepherd.tsx
+msgid "No agents available. Return and refresh to try again."
+msgstr "ไม่มีเอเจนต์ที่พร้อมใช้งาน โปรดกลับไปรีเฟรชแล้วลองอีกครั้ง"
 
 #: src/lib/agent-widget-layout.tsx
 msgid "No agents running"
@@ -5330,6 +5393,11 @@ msgstr "เปิดคอมพิวเตอร์เครื่องนี
 msgid "Options for {0}"
 msgstr "ตัวเลือกสำหรับ {0}"
 
+#: src/app/settings-shepherd.tsx
+#: src/app/settings.tsx
+msgid "Orchestration"
+msgstr "การประสานงาน"
+
 #: src/components/settings-storage.tsx
 msgid "Other app data"
 msgstr "ข้อมูลแอปอื่น ๆ"
@@ -5379,6 +5447,10 @@ msgstr "จับคู่คอมพิวเตอร์"
 #: src/app/simfarm.tsx
 msgid "Pair a computer first"
 msgstr "จับคู่คอมพิวเตอร์ก่อน"
+
+#: src/app/settings-shepherd.tsx
+msgid "Pair a computer to configure orchestration."
+msgstr "จับคู่คอมพิวเตอร์เพื่อตั้งค่าการประสานงาน"
 
 #: src/components/pair-again-notice.tsx
 #: src/components/server-terminal-workspace.tsx
@@ -5939,6 +6011,7 @@ msgstr "ลดการเคลื่อนไหว: มุมมองรา�
 msgid "Referenced files"
 msgstr "ไฟล์อ้างอิง"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/changes-sheet.tsx
@@ -5998,10 +6071,15 @@ msgstr "กำลังรีเฟรชประวัติ…"
 msgid "Release channel"
 msgstr "ช่องทางรุ่นเผยแพร่"
 
+#: src/app/settings-shepherd.tsx
+msgid "Reload latest settings"
+msgstr "โหลดการตั้งค่าล่าสุดใหม่"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "ไม่ทราบจำนวนคงเหลือ"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/settings-storage.tsx
@@ -6418,6 +6496,7 @@ msgstr "กำลังทำงานเมื่อตรวจสอบ"
 msgid "Same as {base}"
 msgstr "เหมือนกับ {base}"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/session-map.tsx
@@ -6473,6 +6552,7 @@ msgstr "บันทึกชื่อใหม่"
 msgid "Save theme"
 msgstr "บันทึกธีม"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Saved"
 msgstr "บันทึกแล้ว"
@@ -6792,6 +6872,10 @@ msgstr "ตั้งค่าบนโฮสต์"
 #: src/components/settings-storage.tsx
 msgid "Settings"
 msgstr "การตั้งค่า"
+
+#: src/app/settings-shepherd.tsx
+msgid "Settings changed on another device. Reload before editing again."
+msgstr "มีการเปลี่ยนการตั้งค่าบนอุปกรณ์อื่น โปรดโหลดใหม่ก่อนแก้ไข"
 
 #: src/components/agent-tool-card.tsx
 msgid "Several answers"
@@ -8319,6 +8403,7 @@ msgid "Trust"
 msgstr "เชื่อถือ"
 
 #: src/app/new-task.tsx
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/app-error-boundary.tsx
@@ -8619,6 +8704,10 @@ msgstr "อัปเดต Gateway เพื่อดูตัวอย่าง
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "อัปเดต Gateway เพื่อค้นหาโฟลเดอร์ คุณยังสามารถกรองโปรเจกต์หรือป้อนพาธแบบเต็มได้"
 
+#: src/app/settings-shepherd.tsx
+msgid "Update this Gateway to configure orchestration."
+msgstr "อัปเดต Gateway นี้เพื่อตั้งค่าการประสานงาน"
+
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "อัปเดตเมื่อเปิดใหม่"
@@ -8668,6 +8757,10 @@ msgstr "กำลังอัปโหลด"
 #: src/components/agent-account-limits-section.tsx
 msgid "Usage snapshot is stale"
 msgstr "ข้อมูลการใช้งานล้าสมัยแล้ว"
+
+#: src/app/settings-shepherd.tsx
+msgid "Use agent default"
+msgstr "ใช้ค่าเริ่มต้นของเอเจนต์"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use another computer if this one disconnects."

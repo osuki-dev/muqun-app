@@ -20,8 +20,8 @@ is visible "${TARGET}"
 # section assert-hidden
 is hidden "${TARGET}"
 
-# section sixteen
-open "muqun:///?homeContinueFixture=16"
+# section twenty-one
+open "muqun:///?homeContinueFixture=21"
 wait stable 400 5000
 
 # section hidden-match

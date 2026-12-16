@@ -1,5 +1,8 @@
 # Unreleased
 
+- Add Settings → Orchestration for each paired computer's global Lead and Bot model pools. Reuse the provider-aware model picker, support candidate ordering, preserve remote Bot assignments, and revision-check saves. Independent session pools take precedence; older Gateways show an upgrade explanation.
+- Show up to 20 sessions and tasks on Home, with the full-list link only when more entries exist. Opening a session or choosing Reply from Home closes its action menu.
+
 - Drafts reconcile quietly across devices without merge prompts. New typing survives late sync replies; the displaced draft is kept locally and can be restored from the session menu. Saves remain debounced, failed sends retain their content, and unchanged drafts do not trigger writes.
 
 - Keep the Android video playback surface stable during initialization so uploaded videos do not fail with a released-surface error.

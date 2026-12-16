@@ -77,6 +77,7 @@ export const sheetRoutePresentations: Readonly<Record<string, SheetPresentation>
   'new-task': 'sheet',
   'voice-input': 'sheet',
   'settings-voice': 'sheet',
+  'settings-shepherd': 'sheet',
   'home-target': 'sheet',
   'home-agents': 'sheet',
   'home-agent': 'sheet',
@@ -174,6 +175,7 @@ export const sheetRouteKinds: Readonly<Record<string, SheetKind>> = {
   'agent-context': 'picker',
   'voice-input': 'picker',
   'settings-voice': 'picker',
+  'settings-shepherd': 'picker',
   'agent-tasks': 'picker',
   'server-tasks': 'picker',
   'agent-shells': 'picker',
@@ -288,6 +290,7 @@ export const sheetRouteDetents: Readonly<Record<string, SheetDetents>> = {
   'voice-input': 'fitToContents',
   // Three fields: room above the keyboard, like the font sheet.
   'settings-voice': 'expandable',
+  'settings-shepherd': 'expandable',
   'agent-vcs-diff': 'expandable',
   // A short list with its own scroll root, so it takes a bounded viewport rather
   // than circular fit-to-content sizing.
@@ -345,6 +348,7 @@ export const sheetRouteContent: Readonly<Record<string, SheetContent>> = {
   'settings-appearance': 'list',
   'settings-servers': 'list',
   'settings-voice': 'list',
+  'settings-shepherd': 'list',
   // The quick actions: tiles, then a grouped list that grows with the machine.
   commands: 'list',
   // Machines, backends, workspaces and panels in one column -- "what is

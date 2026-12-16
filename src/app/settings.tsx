@@ -66,6 +66,7 @@ const ROWS = [
   { route: '/settings-voice', icon: MicrophoneIcon },
   { route: '/settings-alerts', icon: NotificationsIcon },
   { route: '/settings-servers', icon: ComputerIcon },
+  { route: '/settings-shepherd', icon: SettingsIcon },
   { route: '/settings-storage', icon: StorageIcon },
   { route: '/settings-about', icon: InformationIcon },
 ] as const;
@@ -111,6 +112,7 @@ export default function SettingsScreen() {
     '/settings-voice': t`Voice to text`,
     '/settings-alerts': t`Alerts`,
     '/settings-servers': t`Computers`,
+    '/settings-shepherd': t`Orchestration`,
     '/settings-storage': t`Storage`,
     '/settings-about': t`About`,
   } satisfies Record<(typeof ROWS)[number]['route'], string>;

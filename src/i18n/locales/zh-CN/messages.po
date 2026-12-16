@@ -709,6 +709,10 @@ msgstr "添加 SSH 主机"
 msgid "Add attachment"
 msgstr "添加附件"
 
+#: src/app/settings-shepherd.tsx
+msgid "Add Bot"
+msgstr "添加 Bot"
+
 #: src/components/settings-terminal.tsx
 msgid "Add commands and custom key combinations."
 msgstr "添加命令和自定义组合键"
@@ -716,6 +720,10 @@ msgstr "添加命令和自定义组合键"
 #: src/components/session-map.tsx
 msgid "Add computer"
 msgstr "添加电脑"
+
+#: src/app/settings-shepherd.tsx
+msgid "Add Lead"
+msgstr "添加 Lead"
 
 #: src/app/explore.tsx
 msgid "Add one first"
@@ -1132,6 +1140,7 @@ msgstr "可用模式"
 msgid "Available resets"
 msgstr "可用重置次数"
 
+#: src/components/agent-model-sheet.tsx
 #: src/components/launch-intro.tsx
 #: src/components/pad-server-rail.tsx
 #: src/components/simfarm-stage.tsx
@@ -1152,6 +1161,10 @@ msgstr "回到电脑列表"
 #: src/components/server-terminal-workspace.tsx
 msgid "Back to Home"
 msgstr "返回主页"
+
+#: src/app/settings-shepherd.tsx
+msgid "Back to orchestration"
+msgstr "返回智能编排"
 
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Back to SSH hosts"
@@ -1204,6 +1217,10 @@ msgstr "等待回应"
 #: src/components/agent-workbench.tsx
 msgid "Blocked by agent safety"
 msgstr "已被智能体安全机制拦截"
+
+#: src/app/settings-shepherd.tsx
+msgid "Bots · Coding and tasks"
+msgstr "Bot · 编码与任务"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Branch"
@@ -1476,6 +1493,10 @@ msgstr "选择电脑"
 msgid "Choose a computer and an agent, then send your goal from Home. Follow tasks and decisions in the same place."
 msgstr "选择电脑和代理，直接从首页发送目标。在同一处跟进任务和待处理的决策"
 
+#: src/app/settings-shepherd.tsx
+msgid "Choose a computer to configure its global Lead and Bot models."
+msgstr "选择电脑，配置其全局 Lead 和 Bot 模型"
+
 #: src/components/agent-mode-sheet.tsx
 msgid "Choose a mode"
 msgstr "选择模式"
@@ -1493,6 +1514,7 @@ msgstr "选择模拟器"
 msgid "Choose a simulator from the menu."
 msgstr "请从菜单中选择模拟器"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/home-agents-sheet.tsx
 msgid "Choose an agent"
 msgstr "选择 Agent"
@@ -1504,6 +1526,10 @@ msgstr "选择助手"
 #: src/app/explore.tsx
 msgid "Choose an SSH host."
 msgstr "请选择 SSH 主机"
+
+#: src/app/settings-shepherd.tsx
+msgid "Choose another computer"
+msgstr "选择其他电脑"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Choose another terminal"
@@ -2274,6 +2300,10 @@ msgstr "无法确认会话是否已创建。重新发送前，请检查这台电
 msgid "Could not confirm submission"
 msgstr "无法确认提交"
 
+#: src/app/settings-shepherd.tsx
+msgid "Could not confirm the save. Reload to check the current settings."
+msgstr "无法确认是否保存成功。请重新加载以查看当前设置"
+
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Could not connect"
 msgstr "无法连接"
@@ -2378,6 +2408,10 @@ msgstr "无法加载模型"
 #: src/lib/terminal-history-pull.ts
 msgid "Could not load older history from this terminal"
 msgstr "无法加载此终端更早的历史"
+
+#: src/app/settings-shepherd.tsx
+msgid "Could not load orchestration settings. Try again."
+msgstr "无法加载智能编排设置，请重试"
 
 #: src/components/agent-sessions-sheet.tsx
 msgid "Could not load sessions"
@@ -2934,6 +2968,10 @@ msgstr "Diff 摘要"
 msgid "Directory"
 msgstr "目录"
 
+#: src/app/settings-shepherd.tsx
+msgid "Disabled"
+msgstr "已停用"
+
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "放弃"
@@ -3117,6 +3155,10 @@ msgstr "编辑器已切换"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "编辑部"
+
+#: src/app/settings-shepherd.tsx
+msgid "Enabled"
+msgstr "已启用"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -3561,6 +3603,10 @@ msgstr "Git 快照"
 #: src/i18n/labels.ts
 msgid "Git status"
 msgstr "Git 状态"
+
+#: src/app/settings-shepherd.tsx
+msgid "Global defaults. Independent session settings take priority. Quota fallback follows only the models listed here, in order."
+msgstr "此处为全局默认配置，会话独立配置优先。额度不足时，仅按顺序切换到此处配置的候选模型"
 
 #: src/app/agent.tsx
 #: src/components/screen-header.tsx
@@ -4076,6 +4122,10 @@ msgstr "Lazygit"
 msgid "Lazygit startup could not be confirmed"
 msgstr "无法确认 Lazygit 是否已启动"
 
+#: src/app/settings-shepherd.tsx
+msgid "Lead · Plan and review"
+msgstr "Lead · 规划与审查"
+
 #: src/components/agent-worktree-sheet.tsx
 msgid "Leave it empty and the agent picks a name."
 msgstr "留空则由 Agent 自动命名"
@@ -4206,6 +4256,7 @@ msgstr "正在加载对话记录"
 msgid "Loading themes…"
 msgstr "正在加载主题…"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
 #: src/components/transcript-block-image.tsx
@@ -4382,6 +4433,10 @@ msgstr "更多 Agent"
 msgid "More symbols"
 msgstr "更多符号"
 
+#: src/app/settings-shepherd.tsx
+msgid "Move down"
+msgstr "下移"
+
 #: src/components/editor-controls.tsx
 msgid "Move the editor controls"
 msgstr "移动编辑器控件"
@@ -4394,6 +4449,10 @@ msgstr "移动模拟器控件"
 #: src/components/agent-worktree-sheet.tsx
 msgid "Move to worktree"
 msgstr "移动到工作树"
+
+#: src/app/settings-shepherd.tsx
+msgid "Move up"
+msgstr "上移"
 
 #: src/components/app-drawer-content.tsx
 #: src/components/in-app-notification-host.tsx
@@ -4600,6 +4659,10 @@ msgstr "下一页"
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "下一个会话"
+
+#: src/app/settings-shepherd.tsx
+msgid "No agents available. Return and refresh to try again."
+msgstr "暂无可用 Agent，请返回并刷新后重试"
 
 #: src/lib/agent-widget-layout.tsx
 msgid "No agents running"
@@ -5330,6 +5393,11 @@ msgstr "打开这台电脑"
 msgid "Options for {0}"
 msgstr "{0} 的选项"
 
+#: src/app/settings-shepherd.tsx
+#: src/app/settings.tsx
+msgid "Orchestration"
+msgstr "智能编排"
+
 #: src/components/settings-storage.tsx
 msgid "Other app data"
 msgstr "其他应用数据"
@@ -5379,6 +5447,10 @@ msgstr "配对电脑"
 #: src/app/simfarm.tsx
 msgid "Pair a computer first"
 msgstr "先配对一台电脑"
+
+#: src/app/settings-shepherd.tsx
+msgid "Pair a computer to configure orchestration."
+msgstr "配对电脑后即可配置智能编排"
 
 #: src/components/pair-again-notice.tsx
 #: src/components/server-terminal-workspace.tsx
@@ -5939,6 +6011,7 @@ msgstr "减少动态效果：列表视图"
 msgid "Referenced files"
 msgstr "引用文件"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/changes-sheet.tsx
@@ -5998,10 +6071,15 @@ msgstr "正在刷新历史记录…"
 msgid "Release channel"
 msgstr "发布通道"
 
+#: src/app/settings-shepherd.tsx
+msgid "Reload latest settings"
+msgstr "重新加载最新设置"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "剩余额度未知"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/settings-storage.tsx
@@ -6418,6 +6496,7 @@ msgstr "查询时运行中"
 msgid "Same as {base}"
 msgstr "与 {base} 相同"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/session-map.tsx
@@ -6473,6 +6552,7 @@ msgstr "保存新名称"
 msgid "Save theme"
 msgstr "保存主题"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Saved"
 msgstr "已保存"
@@ -6792,6 +6872,10 @@ msgstr "请在主机上配置"
 #: src/components/settings-storage.tsx
 msgid "Settings"
 msgstr "设置"
+
+#: src/app/settings-shepherd.tsx
+msgid "Settings changed on another device. Reload before editing again."
+msgstr "其他设备已修改设置，请重新加载后再编辑"
 
 #: src/components/agent-tool-card.tsx
 msgid "Several answers"
@@ -8319,6 +8403,7 @@ msgid "Trust"
 msgstr "信任"
 
 #: src/app/new-task.tsx
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/app-error-boundary.tsx
@@ -8619,6 +8704,10 @@ msgstr "更新 Gateway 后即可预览视频输出"
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "更新 Gateway 后即可搜索文件夹。你仍可筛选项目或输入完整路径"
 
+#: src/app/settings-shepherd.tsx
+msgid "Update this Gateway to configure orchestration."
+msgstr "请更新此 Gateway 后配置智能编排"
+
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "重新打开时更新"
@@ -8668,6 +8757,10 @@ msgstr "上传中"
 #: src/components/agent-account-limits-section.tsx
 msgid "Usage snapshot is stale"
 msgstr "用量快照已过期"
+
+#: src/app/settings-shepherd.tsx
+msgid "Use agent default"
+msgstr "使用 Agent 默认模型"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use another computer if this one disconnects."

@@ -709,6 +709,10 @@ msgstr "Thêm host SSH"
 msgid "Add attachment"
 msgstr "Thêm tệp đính kèm"
 
+#: src/app/settings-shepherd.tsx
+msgid "Add Bot"
+msgstr "Thêm Bot"
+
 #: src/components/settings-terminal.tsx
 msgid "Add commands and custom key combinations."
 msgstr "Thêm lệnh và tổ hợp phím tùy chỉnh"
@@ -716,6 +720,10 @@ msgstr "Thêm lệnh và tổ hợp phím tùy chỉnh"
 #: src/components/session-map.tsx
 msgid "Add computer"
 msgstr "Thêm máy tính"
+
+#: src/app/settings-shepherd.tsx
+msgid "Add Lead"
+msgstr "Thêm Lead"
 
 #: src/app/explore.tsx
 msgid "Add one first"
@@ -1132,6 +1140,7 @@ msgstr "Các chế độ có sẵn"
 msgid "Available resets"
 msgstr "Số lượt đặt lại khả dụng"
 
+#: src/components/agent-model-sheet.tsx
 #: src/components/launch-intro.tsx
 #: src/components/pad-server-rail.tsx
 #: src/components/simfarm-stage.tsx
@@ -1152,6 +1161,10 @@ msgstr "Về danh sách máy tính"
 #: src/components/server-terminal-workspace.tsx
 msgid "Back to Home"
 msgstr "Về Trang chủ"
+
+#: src/app/settings-shepherd.tsx
+msgid "Back to orchestration"
+msgstr "Quay lại điều phối"
 
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Back to SSH hosts"
@@ -1204,6 +1217,10 @@ msgstr "Đang chờ"
 #: src/components/agent-workbench.tsx
 msgid "Blocked by agent safety"
 msgstr "Bị chặn bởi tính năng an toàn của agent"
+
+#: src/app/settings-shepherd.tsx
+msgid "Bots · Coding and tasks"
+msgstr "Bot · Lập trình và tác vụ"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Branch"
@@ -1476,6 +1493,10 @@ msgstr "Chọn một máy tính"
 msgid "Choose a computer and an agent, then send your goal from Home. Follow tasks and decisions in the same place."
 msgstr "Chọn máy tính và agent, rồi gửi mục tiêu ngay từ Trang chủ. Theo dõi nhiệm vụ và các quyết định tại cùng một nơi"
 
+#: src/app/settings-shepherd.tsx
+msgid "Choose a computer to configure its global Lead and Bot models."
+msgstr "Chọn máy tính để cấu hình mô hình Lead và Bot mặc định của máy"
+
 #: src/components/agent-mode-sheet.tsx
 msgid "Choose a mode"
 msgstr "Chọn chế độ"
@@ -1493,6 +1514,7 @@ msgstr "Chọn trình giả lập"
 msgid "Choose a simulator from the menu."
 msgstr "Chọn một trình giả lập từ menu"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/home-agents-sheet.tsx
 msgid "Choose an agent"
 msgstr "Chọn tác nhân"
@@ -1504,6 +1526,10 @@ msgstr "Chọn một trợ lý"
 #: src/app/explore.tsx
 msgid "Choose an SSH host."
 msgstr "Chọn một host SSH"
+
+#: src/app/settings-shepherd.tsx
+msgid "Choose another computer"
+msgstr "Chọn máy tính khác"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Choose another terminal"
@@ -2274,6 +2300,10 @@ msgstr "Không thể xác nhận việc tạo phiên. Hãy kiểm tra các cuộ
 msgid "Could not confirm submission"
 msgstr "Không thể xác nhận việc gửi"
 
+#: src/app/settings-shepherd.tsx
+msgid "Could not confirm the save. Reload to check the current settings."
+msgstr "Không thể xác nhận đã lưu. Hãy tải lại để kiểm tra cài đặt hiện tại"
+
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Could not connect"
 msgstr "Không thể kết nối"
@@ -2378,6 +2408,10 @@ msgstr "Không thể tải mô hình"
 #: src/lib/terminal-history-pull.ts
 msgid "Could not load older history from this terminal"
 msgstr "Không thể tải lịch sử cũ hơn của terminal này"
+
+#: src/app/settings-shepherd.tsx
+msgid "Could not load orchestration settings. Try again."
+msgstr "Không thể tải cài đặt điều phối. Hãy thử lại"
 
 #: src/components/agent-sessions-sheet.tsx
 msgid "Could not load sessions"
@@ -2934,6 +2968,10 @@ msgstr "Tóm tắt diff"
 msgid "Directory"
 msgstr "Thư mục"
 
+#: src/app/settings-shepherd.tsx
+msgid "Disabled"
+msgstr "Đã tắt"
+
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "Hủy bỏ"
@@ -3117,6 +3155,10 @@ msgstr "Đã đổi trình soạn thảo"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "Biên tập"
+
+#: src/app/settings-shepherd.tsx
+msgid "Enabled"
+msgstr "Đã bật"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -3561,6 +3603,10 @@ msgstr "Ảnh chụp trạng thái Git"
 #: src/i18n/labels.ts
 msgid "Git status"
 msgstr "Trạng thái Git"
+
+#: src/app/settings-shepherd.tsx
+msgid "Global defaults. Independent session settings take priority. Quota fallback follows only the models listed here, in order."
+msgstr "Cài đặt mặc định chung. Cài đặt riêng của phiên được ưu tiên. Khi hết hạn mức, chỉ chuyển lần lượt sang các mô hình trong danh sách này"
 
 #: src/app/agent.tsx
 #: src/components/screen-header.tsx
@@ -4076,6 +4122,10 @@ msgstr "Lazygit"
 msgid "Lazygit startup could not be confirmed"
 msgstr "Không thể xác nhận Lazygit đã khởi động"
 
+#: src/app/settings-shepherd.tsx
+msgid "Lead · Plan and review"
+msgstr "Lead · Lập kế hoạch và đánh giá"
+
 #: src/components/agent-worktree-sheet.tsx
 msgid "Leave it empty and the agent picks a name."
 msgstr "Để trống và tác nhân sẽ tự đặt tên"
@@ -4206,6 +4256,7 @@ msgstr "Đang tải bản ghi"
 msgid "Loading themes…"
 msgstr "Đang tải giao diện…"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
 #: src/components/transcript-block-image.tsx
@@ -4382,6 +4433,10 @@ msgstr "Tác nhân khác"
 msgid "More symbols"
 msgstr "Thêm ký hiệu"
 
+#: src/app/settings-shepherd.tsx
+msgid "Move down"
+msgstr "Chuyển xuống"
+
 #: src/components/editor-controls.tsx
 msgid "Move the editor controls"
 msgstr "Di chuyển các nút điều khiển trình soạn thảo"
@@ -4394,6 +4449,10 @@ msgstr "Di chuyển các nút điều khiển trình giả lập"
 #: src/components/agent-worktree-sheet.tsx
 msgid "Move to worktree"
 msgstr "Chuyển sang worktree"
+
+#: src/app/settings-shepherd.tsx
+msgid "Move up"
+msgstr "Chuyển lên"
 
 #: src/components/app-drawer-content.tsx
 #: src/components/in-app-notification-host.tsx
@@ -4600,6 +4659,10 @@ msgstr "Trang tiếp"
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "Phiên tiếp theo"
+
+#: src/app/settings-shepherd.tsx
+msgid "No agents available. Return and refresh to try again."
+msgstr "Không có tác tử khả dụng. Hãy quay lại và làm mới để thử lại"
 
 #: src/lib/agent-widget-layout.tsx
 msgid "No agents running"
@@ -5330,6 +5393,11 @@ msgstr "Mở máy tính này"
 msgid "Options for {0}"
 msgstr "Tùy chọn cho {0}"
 
+#: src/app/settings-shepherd.tsx
+#: src/app/settings.tsx
+msgid "Orchestration"
+msgstr "Điều phối"
+
 #: src/components/settings-storage.tsx
 msgid "Other app data"
 msgstr "Dữ liệu ứng dụng khác"
@@ -5379,6 +5447,10 @@ msgstr "Ghép nối máy tính"
 #: src/app/simfarm.tsx
 msgid "Pair a computer first"
 msgstr "Ghép nối máy tính trước"
+
+#: src/app/settings-shepherd.tsx
+msgid "Pair a computer to configure orchestration."
+msgstr "Ghép đôi máy tính để cấu hình điều phối"
 
 #: src/components/pair-again-notice.tsx
 #: src/components/server-terminal-workspace.tsx
@@ -5939,6 +6011,7 @@ msgstr "Giảm chuyển động: chế độ danh sách"
 msgid "Referenced files"
 msgstr "Tệp tham chiếu"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/changes-sheet.tsx
@@ -5998,10 +6071,15 @@ msgstr "Đang làm mới lịch sử…"
 msgid "Release channel"
 msgstr "Kênh phát hành"
 
+#: src/app/settings-shepherd.tsx
+msgid "Reload latest settings"
+msgstr "Tải lại cài đặt mới nhất"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "Chưa rõ số còn lại"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/settings-storage.tsx
@@ -6418,6 +6496,7 @@ msgstr "Đang chạy khi kiểm tra"
 msgid "Same as {base}"
 msgstr "Giống {base}"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/session-map.tsx
@@ -6473,6 +6552,7 @@ msgstr "Lưu tên mới"
 msgid "Save theme"
 msgstr "Lưu giao diện"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Saved"
 msgstr "Đã lưu"
@@ -6792,6 +6872,10 @@ msgstr "Thiết lập trên máy chủ"
 #: src/components/settings-storage.tsx
 msgid "Settings"
 msgstr "Cài đặt"
+
+#: src/app/settings-shepherd.tsx
+msgid "Settings changed on another device. Reload before editing again."
+msgstr "Cài đặt đã thay đổi trên thiết bị khác. Hãy tải lại trước khi chỉnh sửa"
 
 #: src/components/agent-tool-card.tsx
 msgid "Several answers"
@@ -8319,6 +8403,7 @@ msgid "Trust"
 msgstr "Tin cậy"
 
 #: src/app/new-task.tsx
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/app-error-boundary.tsx
@@ -8619,6 +8704,10 @@ msgstr "Cập nhật Gateway để xem trước video"
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "Cập nhật Gateway để tìm kiếm thư mục. Bạn vẫn có thể lọc dự án hoặc nhập đường dẫn đầy đủ"
 
+#: src/app/settings-shepherd.tsx
+msgid "Update this Gateway to configure orchestration."
+msgstr "Cập nhật Gateway này để cấu hình điều phối"
+
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "Cập nhật khi bạn mở lại"
@@ -8668,6 +8757,10 @@ msgstr "đang tải lên"
 #: src/components/agent-account-limits-section.tsx
 msgid "Usage snapshot is stale"
 msgstr "Dữ liệu sử dụng đã cũ"
+
+#: src/app/settings-shepherd.tsx
+msgid "Use agent default"
+msgstr "Dùng mặc định của tác tử"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use another computer if this one disconnects."

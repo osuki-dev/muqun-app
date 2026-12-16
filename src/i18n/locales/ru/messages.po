@@ -709,6 +709,10 @@ msgstr "Добавить SSH-хост"
 msgid "Add attachment"
 msgstr "Добавить вложение"
 
+#: src/app/settings-shepherd.tsx
+msgid "Add Bot"
+msgstr "Добавить Bot"
+
 #: src/components/settings-terminal.tsx
 msgid "Add commands and custom key combinations."
 msgstr "Добавьте команды и свои сочетания клавиш"
@@ -716,6 +720,10 @@ msgstr "Добавьте команды и свои сочетания клав�
 #: src/components/session-map.tsx
 msgid "Add computer"
 msgstr "Добавить компьютер"
+
+#: src/app/settings-shepherd.tsx
+msgid "Add Lead"
+msgstr "Добавить Lead"
 
 #: src/app/explore.tsx
 msgid "Add one first"
@@ -1132,6 +1140,7 @@ msgstr "Доступные режимы"
 msgid "Available resets"
 msgstr "Доступные сбросы"
 
+#: src/components/agent-model-sheet.tsx
 #: src/components/launch-intro.tsx
 #: src/components/pad-server-rail.tsx
 #: src/components/simfarm-stage.tsx
@@ -1152,6 +1161,10 @@ msgstr "К компьютерам"
 #: src/components/server-terminal-workspace.tsx
 msgid "Back to Home"
 msgstr "Вернуться на главную"
+
+#: src/app/settings-shepherd.tsx
+msgid "Back to orchestration"
+msgstr "Назад к оркестрации"
 
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Back to SSH hosts"
@@ -1204,6 +1217,10 @@ msgstr "Ждёт ответа"
 #: src/components/agent-workbench.tsx
 msgid "Blocked by agent safety"
 msgstr "Заблокировано защитой агента"
+
+#: src/app/settings-shepherd.tsx
+msgid "Bots · Coding and tasks"
+msgstr "Bots · Код и задачи"
 
 #: src/components/agent-context-sheet.tsx
 msgid "Branch"
@@ -1476,6 +1493,10 @@ msgstr "Выберите компьютер"
 msgid "Choose a computer and an agent, then send your goal from Home. Follow tasks and decisions in the same place."
 msgstr "Выберите компьютер и агента, затем отправьте цель с главного экрана. Следите за задачами и решениями в одном месте"
 
+#: src/app/settings-shepherd.tsx
+msgid "Choose a computer to configure its global Lead and Bot models."
+msgstr "Выберите компьютер для настройки глобальных моделей Lead и Bot"
+
 #: src/components/agent-mode-sheet.tsx
 msgid "Choose a mode"
 msgstr "Выбрать режим"
@@ -1493,6 +1514,7 @@ msgstr "Выберите симулятор"
 msgid "Choose a simulator from the menu."
 msgstr "Выберите симулятор в меню"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/home-agents-sheet.tsx
 msgid "Choose an agent"
 msgstr "Выбрать агента"
@@ -1504,6 +1526,10 @@ msgstr "Выберите ассистента"
 #: src/app/explore.tsx
 msgid "Choose an SSH host."
 msgstr "Выберите SSH-хост"
+
+#: src/app/settings-shepherd.tsx
+msgid "Choose another computer"
+msgstr "Выбрать другой компьютер"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Choose another terminal"
@@ -2274,6 +2300,10 @@ msgstr "Не удалось подтвердить создание сеанса
 msgid "Could not confirm submission"
 msgstr "Не удалось подтвердить отправку"
 
+#: src/app/settings-shepherd.tsx
+msgid "Could not confirm the save. Reload to check the current settings."
+msgstr "Не удалось подтвердить сохранение. Перезагрузите текущие настройки"
+
 #: src/components/ssh-terminal-workspace.tsx
 msgid "Could not connect"
 msgstr "Не удалось подключиться"
@@ -2378,6 +2408,10 @@ msgstr "Не удалось загрузить модели"
 #: src/lib/terminal-history-pull.ts
 msgid "Could not load older history from this terminal"
 msgstr "Не удалось загрузить более раннюю историю этого терминала"
+
+#: src/app/settings-shepherd.tsx
+msgid "Could not load orchestration settings. Try again."
+msgstr "Не удалось загрузить настройки оркестрации. Повторите попытку"
 
 #: src/components/agent-sessions-sheet.tsx
 msgid "Could not load sessions"
@@ -2934,6 +2968,10 @@ msgstr "Сводка diff"
 msgid "Directory"
 msgstr "Каталог"
 
+#: src/app/settings-shepherd.tsx
+msgid "Disabled"
+msgstr "Выключено"
+
 #: src/components/changes-sheet.tsx
 msgid "Discard"
 msgstr "Отменить"
@@ -3117,6 +3155,10 @@ msgstr "Редактор сменён"
 #: src/components/settings-home-layout-sheet.tsx
 msgid "Editorial"
 msgstr "Журнальный"
+
+#: src/app/settings-shepherd.tsx
+msgid "Enabled"
+msgstr "Включено"
 
 #: src/i18n/labels.ts
 msgid "Encryption was turned on for this computer. Pair it again to keep using it."
@@ -3561,6 +3603,10 @@ msgstr "Снимок Git"
 #: src/i18n/labels.ts
 msgid "Git status"
 msgstr "Статус Git"
+
+#: src/app/settings-shepherd.tsx
+msgid "Global defaults. Independent session settings take priority. Quota fallback follows only the models listed here, in order."
+msgstr "Глобальные настройки по умолчанию. Настройки отдельного сеанса имеют приоритет. При исчерпании квоты переключение выполняется только между моделями из этого списка по порядку"
 
 #: src/app/agent.tsx
 #: src/components/screen-header.tsx
@@ -4076,6 +4122,10 @@ msgstr "Lazygit"
 msgid "Lazygit startup could not be confirmed"
 msgstr "Не удалось подтвердить запуск Lazygit"
 
+#: src/app/settings-shepherd.tsx
+msgid "Lead · Plan and review"
+msgstr "Lead · Планирование и проверка"
+
 #: src/components/agent-worktree-sheet.tsx
 msgid "Leave it empty and the agent picks a name."
 msgstr "Оставьте поле пустым, и агент выберет имя"
@@ -4206,6 +4256,7 @@ msgstr "Загружаем транскрипт"
 msgid "Loading themes…"
 msgstr "Загрузка тем…"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
 #: src/components/transcript-block-image.tsx
@@ -4382,6 +4433,10 @@ msgstr "Другие агенты"
 msgid "More symbols"
 msgstr "Ещё символы"
 
+#: src/app/settings-shepherd.tsx
+msgid "Move down"
+msgstr "Вниз"
+
 #: src/components/editor-controls.tsx
 msgid "Move the editor controls"
 msgstr "Переместить кнопки редактора"
@@ -4394,6 +4449,10 @@ msgstr "Переместить кнопки симулятора"
 #: src/components/agent-worktree-sheet.tsx
 msgid "Move to worktree"
 msgstr "Переместить в worktree"
+
+#: src/app/settings-shepherd.tsx
+msgid "Move up"
+msgstr "Вверх"
 
 #: src/components/app-drawer-content.tsx
 #: src/components/in-app-notification-host.tsx
@@ -4600,6 +4659,10 @@ msgstr "Следующая страница"
 #: src/components/agent-title-pill.tsx
 msgid "Next session"
 msgstr "Следующая сессия"
+
+#: src/app/settings-shepherd.tsx
+msgid "No agents available. Return and refresh to try again."
+msgstr "Нет доступных агентов. Вернитесь и обновите список"
 
 #: src/lib/agent-widget-layout.tsx
 msgid "No agents running"
@@ -5330,6 +5393,11 @@ msgstr "Открывает этот компьютер"
 msgid "Options for {0}"
 msgstr "Параметры {0}"
 
+#: src/app/settings-shepherd.tsx
+#: src/app/settings.tsx
+msgid "Orchestration"
+msgstr "Оркестрация"
+
 #: src/components/settings-storage.tsx
 msgid "Other app data"
 msgstr "Другие данные приложения"
@@ -5379,6 +5447,10 @@ msgstr "Привязать компьютер"
 #: src/app/simfarm.tsx
 msgid "Pair a computer first"
 msgstr "Сначала свяжите компьютер"
+
+#: src/app/settings-shepherd.tsx
+msgid "Pair a computer to configure orchestration."
+msgstr "Подключите компьютер для настройки оркестрации"
 
 #: src/components/pair-again-notice.tsx
 #: src/components/server-terminal-workspace.tsx
@@ -5939,6 +6011,7 @@ msgstr "Уменьшение движения: вид списком"
 msgid "Referenced files"
 msgstr "Связанные файлы"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/changes-sheet.tsx
@@ -5998,10 +6071,15 @@ msgstr "Обновление истории…"
 msgid "Release channel"
 msgstr "Канал обновлений"
 
+#: src/app/settings-shepherd.tsx
+msgid "Reload latest settings"
+msgstr "Загрузить актуальные настройки"
+
 #: src/components/agent-account-limits-section.tsx
 msgid "Remaining unknown"
 msgstr "Остаток неизвестен"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/collaboration-notice.tsx
 #: src/components/custom-theme-library.tsx
 #: src/components/settings-storage.tsx
@@ -6418,6 +6496,7 @@ msgstr "Выполнялась при проверке"
 msgid "Same as {base}"
 msgstr "Как {base}"
 
+#: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/session-map.tsx
@@ -6473,6 +6552,7 @@ msgstr "Сохранить новое имя"
 msgid "Save theme"
 msgstr "Сохранить тему"
 
+#: src/app/settings-shepherd.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Saved"
 msgstr "Сохранено"
@@ -6792,6 +6872,10 @@ msgstr "Настройте на хосте"
 #: src/components/settings-storage.tsx
 msgid "Settings"
 msgstr "Настройки"
+
+#: src/app/settings-shepherd.tsx
+msgid "Settings changed on another device. Reload before editing again."
+msgstr "Настройки изменены на другом устройстве. Загрузите их заново перед редактированием"
 
 #: src/components/agent-tool-card.tsx
 msgid "Several answers"
@@ -8319,6 +8403,7 @@ msgid "Trust"
 msgstr "Доверять"
 
 #: src/app/new-task.tsx
+#: src/app/settings-shepherd.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/app-error-boundary.tsx
@@ -8619,6 +8704,10 @@ msgstr "Обновите Gateway для просмотра видео"
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "Обновите Gateway для поиска папок. Вы по-прежнему можете фильтровать проекты или вводить полный путь"
 
+#: src/app/settings-shepherd.tsx
+msgid "Update this Gateway to configure orchestration."
+msgstr "Обновите этот Gateway для настройки оркестрации"
+
 #: src/components/server-tasks-sheet.tsx
 msgid "Updates when you reopen"
 msgstr "Обновится при повторном открытии"
@@ -8668,6 +8757,10 @@ msgstr "загружается"
 #: src/components/agent-account-limits-section.tsx
 msgid "Usage snapshot is stale"
 msgstr "Данные об использовании устарели"
+
+#: src/app/settings-shepherd.tsx
+msgid "Use agent default"
+msgstr "Использовать модель агента по умолчанию"
 
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use another computer if this one disconnects."

@@ -51,7 +51,6 @@ import {
 } from '@/lib/home-computer-cards';
 import { useDeadlineNow } from '@/hooks/use-deadline-now';
 import { useMinuteNow } from '@/hooks/use-minute-now';
-import { DECK_CARD_ROWS } from '@/lib/home-computer-deck';
 import { PAD_CARD_GAP, padCardColumns } from '@/lib/home-pad-geometry';
 import { listLayout, riseIn, timing } from '@/lib/motion';
 import { useConnectionStatuses, useHomeReachability } from '@/hooks/use-home-reachability';
@@ -73,6 +72,8 @@ import { useServerAgents } from '@/stores/server-agents';
 import { useHomeAttention } from '@/stores/home-attention';
 import { useServerChannels } from '@/stores/server-channels';
 import { FINISHED_TASKS_SHOWN } from '@/lib/server-tasks-state';
+
+const HOME_TASKS_SHOWN = 20;
 
 /**
  * Keeps the ledgers of these computers live while Home is up: a list read on
@@ -464,12 +465,12 @@ function ComputerCardView({
   // Its own clock, the one the section reads: ages move in the card, not by
   // re-rendering the deck around it.
   const nowMs = useMinuteNow(useServerReachability((state) => state.freshnessNowMs));
-  // Sessions lead the card; its tasks follow, compact: at most three rows,
+  // Sessions lead the card; its tasks follow: at most twenty rows,
   // open work first. The rest of the computer's work is one tap away in its
   // tasks list ("All tasks").
   const openRows = card.now.length + card.pending.length;
-  const shownOpen = Math.min(openRows, DECK_CARD_ROWS);
-  const shownFinished = Math.min(card.finished.length, DECK_CARD_ROWS - shownOpen);
+  const shownOpen = Math.min(openRows, HOME_TASKS_SHOWN);
+  const shownFinished = Math.min(card.finished.length, HOME_TASKS_SHOWN - shownOpen);
   // This card's own status: a probe or a retry against another computer
   // re-renders only the card whose status moved.
   const selectedId = useGatewayConnectionStore((state) => state.record?.serverId);
@@ -645,7 +646,7 @@ function ComputerCardView({
               </Text>
             </View>
           )}
-          {onOpenHistory ? (
+          {onOpenHistory && openRows + card.finished.length > HOME_TASKS_SHOWN ? (
             <PressableScale
               testID={`home-card-tasks-${server.serverId}`}
               accessibilityRole="button"
@@ -685,7 +686,7 @@ function cardSignature(
     Boolean(taskRollup(task)),
   ];
   // Match the displayed order, including pending rows ahead of paused work.
-  // Offscreen fourth-and-later rows must not remount a measurement card.
+  // Offscreen twenty-first-and-later rows must not remount a measurement card.
   const open = [
     ...card.now
       .filter((row) => taskRowRank(row.task.state) < 2)
@@ -694,11 +695,16 @@ function cardSignature(
     ...card.now
       .filter((row) => taskRowRank(row.task.state) >= 2)
       .map((row) => taskShape(row.task, row.children.length)),
-  ].slice(0, DECK_CARD_ROWS);
+  ].slice(0, HOME_TASKS_SHOWN);
   const finished = card.finished
-    .slice(0, DECK_CARD_ROWS - open.length)
+    .slice(0, HOME_TASKS_SHOWN - open.length)
     .map((task) => taskShape(task));
-  return JSON.stringify([header, open, finished]);
+  return JSON.stringify([
+    header,
+    open,
+    finished,
+    card.now.length + card.pending.length + card.finished.length > HOME_TASKS_SHOWN,
+  ]);
 }
 
 /**

@@ -318,8 +318,8 @@ export function homeContinueCommand(destination: HomeContinueEntry['destination'
   return { type: 'resume-target', target: destination.target };
 }
 
-/** Home previews five sessions before expanding the same list in place. */
-export const HOME_CONTINUE_INITIAL_LIMIT = 5;
+/** Home previews twenty sessions before expanding the same list in place. */
+export const HOME_CONTINUE_INITIAL_LIMIT = 20;
 
 export function visibleHomeContinueEntries(
   entries: readonly HomeContinueEntry[],
