@@ -915,10 +915,6 @@ msgstr "and {rest} more"
 msgid "another computer"
 msgstr "another computer"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "Another device changed this draft. Both versions are kept until you choose"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Keep everything and drop the staged rollback"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "Keep my draft"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Keep saved themes"
@@ -6206,6 +6198,10 @@ msgstr "Restore hidden default commands"
 msgid "Restore hidden defaults"
 msgstr "Restore hidden defaults"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "Restore previous draft"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "Restore theme image"
@@ -7790,10 +7786,6 @@ msgstr "The linked agent is no longer in that terminal"
 msgid "The new terminal was created, but could not open it."
 msgstr "The new terminal was created, but could not open it"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "The other device cleared the draft"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "The previous send could not be checked"
@@ -8688,10 +8680,6 @@ msgstr "Use device passcode"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Use one computer"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "Use other draft"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

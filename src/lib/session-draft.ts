@@ -10,6 +10,8 @@ export type LocalDraft = {
   text: string;
   attachments?: DraftAttachment[];
   edited?: boolean;
+  editedAtMs?: number;
+  recovery?: { text: string; attachments?: DraftAttachment[] };
   base?: SharedDraft;
   conflict?: SharedDraft;
 };
@@ -58,13 +60,36 @@ export function parseSharedDraft(value: unknown): SharedDraft {
   };
 }
 
-export function receiveDraft(local: LocalDraft, remote: SharedDraft): LocalDraft {
+export function receiveDraft(local: LocalDraft, remote: SharedDraft, editing = false): LocalDraft {
   if (local.base && remote.rev < local.base.rev) return local;
   if (sameDraft(local, remote) || (!local.edited && sameDraft(local, local.base ?? { text: '' })))
-    return { text: remote.text, attachments: remote.attachments, base: remote };
+    return {
+      ...local,
+      text: remote.text,
+      attachments: remote.attachments,
+      base: remote,
+      edited: false,
+      conflict: undefined,
+    };
   if (remote.rev === (local.base?.rev ?? 0) || (local.base && sameDraft(remote, local.base)))
     return { ...local, base: remote, conflict: undefined };
-  return { ...local, conflict: remote };
+  // The active editor keeps its caret and pending keystrokes. Otherwise the
+  // latest edit wins; the displaced content stays recoverable on this device.
+  const keepLocal = editing || (local.editedAtMs ?? 0) > remote.updated_ms;
+  return keepLocal
+    ? {
+        ...local,
+        base: remote,
+        conflict: undefined,
+        edited: true,
+        recovery: { text: remote.text, attachments: remote.attachments },
+      }
+    : {
+        text: remote.text,
+        attachments: remote.attachments,
+        base: remote,
+        recovery: { text: local.text, attachments: local.attachments },
+      };
 }
 
 /** An accepted save updates the baseline, not text typed after it was sent. */
@@ -85,10 +110,11 @@ export function acknowledgeDraft(local: LocalDraft, saved: SharedDraft): LocalDr
 export function editDraft(
   local: LocalDraft,
   text: string,
-  attachments = local.attachments
+  attachments = local.attachments,
+  editedAtMs = Date.now()
 ): LocalDraft {
   const next = { ...local, text, attachments };
-  return { ...next, edited: !sameDraft(next, local) || local.edited };
+  return { ...next, edited: !sameDraft(next, local) || local.edited, editedAtMs };
 }
 
 export function draftWrite(
@@ -96,4 +122,14 @@ export function draftWrite(
 ): { base_rev: number; text: string; attachments: DraftAttachment[] } | undefined {
   if (local.conflict || (!local.edited && sameDraft(local, local.base ?? { text: '' }))) return;
   return { base_rev: local.base?.rev ?? 0, text: local.text, attachments: local.attachments ?? [] };
+}
+
+/** Explicit recovery swaps versions, so restoring can itself be undone. */
+export function restoreDraft(local: LocalDraft, editedAtMs = Date.now()): LocalDraft {
+  if (!local.recovery) return local;
+  return {
+    ...editDraft(local, local.recovery.text, local.recovery.attachments ?? [], editedAtMs),
+    conflict: undefined,
+    recovery: { text: local.text, attachments: local.attachments },
+  };
 }

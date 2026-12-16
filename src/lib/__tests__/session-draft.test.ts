@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test';
-import { receiveDraft, acknowledgeDraft, draftWrite, editDraft } from '../session-draft';
+import {
+  receiveDraft,
+  acknowledgeDraft,
+  draftWrite,
+  editDraft,
+  restoreDraft,
+} from '../session-draft';
 
 const remote = (rev: number, text: string) => ({ rev, text, updated_ms: rev });
 
@@ -15,8 +21,8 @@ test('attachment-only changes restore, conflict, and survive a late save', () =>
     attachments: [{ ...file, path: '/uploads/new.png' }],
   });
   expect(conflict.attachments).toEqual([]);
-  expect(conflict.conflict?.attachments?.[0].path).toBe('/uploads/new.png');
-  expect(draftWrite(conflict)).toBeUndefined();
+  expect(conflict.recovery?.attachments?.[0].path).toBe('/uploads/new.png');
+  expect(draftWrite(conflict)?.base_rev).toBe(conflict.base?.rev);
   const unnormalized = editDraft({ text: '' }, '', [{ ...file, mime: 'image/*', size: 0 }]);
   const normalized = acknowledgeDraft(unnormalized, saved);
   expect(normalized.attachments).toEqual([file]);
@@ -35,8 +41,8 @@ test('a remote draft restores locally, while offline edits survive refresh and c
   });
   const conflict = receiveDraft(edited, remote(2, 'desktop edit'));
   expect(conflict.text).toBe('local edit');
-  expect(conflict.conflict?.text).toBe('desktop edit');
-  expect(draftWrite(conflict)).toBeUndefined();
+  expect(conflict.recovery?.text).toBe('desktop edit');
+  expect(draftWrite(conflict)?.base_rev).toBe(conflict.base?.rev);
 });
 
 test('save acknowledgement never consumes newer typing, and a remote clear is a revision', () => {
@@ -52,8 +58,8 @@ test('save acknowledgement never consumes newer typing, and a remote clear is a 
 
 test('a migrated local draft is retained when the shared draft already differs', () => {
   const old = receiveDraft({ text: 'unsynced' }, remote(8, 'other device'));
-  expect(old.text).toBe('unsynced');
-  expect(old.conflict?.rev).toBe(8);
+  expect(old.text).toBe('other device');
+  expect(old.recovery?.text).toBe('unsynced');
   expect(draftWrite(old)).toBeUndefined();
 });
 
@@ -62,6 +68,26 @@ test('clearing before the first remote read preserves the deliberate clear', () 
   const cleared = editDraft(typing, '');
   const conflict = receiveDraft(cleared, remote(1, 'remote draft'));
   expect(conflict.text).toBe('');
-  expect(conflict.conflict?.text).toBe('remote draft');
-  expect(draftWrite(conflict)).toBeUndefined();
+  expect(conflict.recovery?.text).toBe('remote draft');
+  expect(draftWrite(conflict)?.base_rev).toBe(conflict.base?.rev);
+});
+
+test('a newer remote clear wins over an old offline edit, with reversible recovery', () => {
+  const local = editDraft(receiveDraft({ text: '' }, remote(1, 'base')), 'offline', [], 100);
+  const cleared = receiveDraft(local, { ...remote(2, ''), updated_ms: 200 });
+  expect(cleared.text).toBe('');
+  expect(draftWrite(cleared)).toBeUndefined();
+  expect(cleared.recovery?.text).toBe('offline');
+  const restored = restoreDraft(cleared, 300);
+  expect(draftWrite(restored)).toEqual({ base_rev: 2, text: 'offline', attachments: [] });
+  expect(restoreDraft(restored, 400).text).toBe('');
+});
+
+test('typing during a read keeps the caret content despite a remote clock ahead', () => {
+  const local = editDraft({ text: 'base', base: remote(1, 'base') }, 'still typing', [], 100);
+  const updated = receiveDraft(local, { ...remote(2, 'elsewhere'), updated_ms: 10000 }, true);
+  expect(updated.text).toBe('still typing');
+  expect(updated.recovery?.text).toBe('elsewhere');
+  expect(draftWrite(updated)?.base_rev).toBe(2);
+  expect(acknowledgeDraft(updated, remote(1, 'stale'))).toEqual(updated);
 });

@@ -1,5 +1,4 @@
 import { useSessionDraft } from '@/hooks/use-session-draft';
-import { SessionDraftNotice } from './session-draft-notice';
 import { useHomeThreadTitle } from '@/hooks/use-home-thread-title';
 import type { SideInsets } from '@/hooks/use-side-insets';
 import { useLingui } from '@lingui/react/macro';
@@ -2378,7 +2377,6 @@ export function HomeComposerDock({
       inputAccessibilityLabel={replyContext}
       fieldHeader={
         <>
-          <SessionDraftNotice entry={sharedDraft.entry} choose={sharedDraft.choose} />
           {replyContext ? (
             <View
               testID="home-composer-reply-target"

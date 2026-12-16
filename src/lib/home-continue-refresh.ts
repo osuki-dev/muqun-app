@@ -52,6 +52,7 @@ export async function refreshHomeContinue({
   observe,
   updateTitle,
   repairAgent,
+  removeChildRecent,
   recordAgentSessions,
   previousAgentSessions,
   confirmSessions,
@@ -70,6 +71,7 @@ export async function refreshHomeContinue({
   updateTitle: (target: HomeTarget, title: string) => Promise<void>;
   /** Writes the gateway's agent onto a remembered session that names another. */
   repairAgent?: (target: HomeTarget, agentId: string) => Promise<void>;
+  removeChildRecent?: (target: HomeTarget) => Promise<void>;
   /**
    * Present for the selected gateway only: its merged agent-session listing
    * goes here, so Continue shows sessions this device never opened.
@@ -212,6 +214,7 @@ export async function refreshHomeContinue({
               if (!isCurrent()) return;
               if (target.kind !== 'agent-session') continue;
               const info = sessionFor(target);
+              if (info?.parent_id) await removeChildRecent?.(target);
               if (!info || info.parent_id || info.deleted) continue;
               if (hasRealSessionTitle(info)) await updateTitle(target, info.title);
               if (isCurrent()) await observe(target, { status: info.status, observedAtMs });

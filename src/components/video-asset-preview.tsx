@@ -162,7 +162,6 @@ function VideoPlayerCard({
           controls={fullscreen}
           onFullscreenChange={setFullscreen}
           resizeMode="contain"
-          surfaceType="texture"
           keepScreenAwake={playing}
           style={expanded ? styles.expandedVideo : styles.video}
         />

@@ -915,10 +915,6 @@ msgstr "และอีก {rest}"
 msgid "another computer"
 msgstr "คอมพิวเตอร์เครื่องอื่น"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "อุปกรณ์อื่นแก้ไขฉบับร่างนี้ ระบบจะเก็บทั้งสองเวอร์ชันไว้จนกว่าคุณจะเลือก"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "เก็บทุกอย่างไว้และทิ้งการย้อนกลับที่เตรียมไว้"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "เก็บฉบับร่างของฉัน"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "เก็บธีมที่บันทึกไว้"
@@ -6206,6 +6198,10 @@ msgstr "คืนค่าคำสั่งเริ่มต้นที่ซ
 msgid "Restore hidden defaults"
 msgstr "คืนค่ารายการเริ่มต้นที่ซ่อนอยู่"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "กู้คืนฉบับร่างก่อนหน้า"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "คืนค่ารูปภาพของธีม"
@@ -7790,10 +7786,6 @@ msgstr "เอเจนต์ที่เชื่อมโยงไว้ไม
 msgid "The new terminal was created, but could not open it."
 msgstr "สร้างเทอร์มินัลใหม่แล้ว แต่เปิดไม่ได้"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "อุปกรณ์อื่นล้างฉบับร่างแล้ว"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "ไม่สามารถตรวจสอบการส่งครั้งก่อนได้"
@@ -8688,10 +8680,6 @@ msgstr "ใช้รหัสผ่านอุปกรณ์"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "ใช้คอมพิวเตอร์หนึ่งเครื่อง"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "ใช้ฉบับร่างอีกเวอร์ชัน"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

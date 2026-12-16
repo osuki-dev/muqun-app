@@ -79,3 +79,28 @@ test('a failed listing confirms nothing', async () => {
   expect(results[1]?.status).toBe('rejected');
   expect(confirmed).toBe(0);
 });
+
+test('a refreshed Bot parent removes a previously remembered root visit', async () => {
+  const removed: string[] = [];
+  const observed: string[] = [];
+  await refreshHomeContinue({
+    serverId: 'desk',
+    sessionId: 'dev',
+    entries: [remembered('bot', '/a'), remembered('lead', '/a')],
+    read: async (path) =>
+      path.startsWith('/api/agent-sessions?')
+        ? { data: [{ ...row('bot', '/a'), parent_id: 'lead' }, row('lead', '/a')] }
+        : [],
+    isCurrent: () => true,
+    recordPanes: async () => {},
+    observe: async (target) => {
+      if (target.kind === 'agent-session') observed.push(target.asid);
+    },
+    updateTitle: async () => {},
+    removeChildRecent: async (target) => {
+      if (target.kind === 'agent-session') removed.push(target.asid);
+    },
+  });
+  expect(removed).toEqual(['bot']);
+  expect(observed).toEqual(['lead']);
+});

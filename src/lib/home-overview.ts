@@ -10,6 +10,7 @@ export type HomeOverview = {
   unavailableWorkspaces?: string[];
   workspaces: { sessionId: string; agents: ServerAgent[] }[];
   sessions: GatewayAgentSession[];
+  childSessions?: { asid: string; agentId: string; parentId: string }[];
 };
 const id = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -77,6 +78,20 @@ export function parseHomeOverview(value: unknown): HomeOverview | null {
     }
   }
   const identities = new Set<string>();
+  if (row.childSessions !== undefined) {
+    if (!Array.isArray(row.childSessions) || row.childSessions.length > 800) return null;
+    for (const value of row.childSessions) {
+      const child = asRecord(value);
+      if (
+        !child ||
+        !id(child.asid) ||
+        !id(child.agentId) ||
+        !id(child.parentId) ||
+        child.asid === child.parentId
+      )
+        return null;
+    }
+  }
   for (const value of row.sessions) {
     const session = asRecord(value);
     if (

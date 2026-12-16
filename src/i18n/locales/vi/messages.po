@@ -915,10 +915,6 @@ msgstr "và {rest} nữa"
 msgid "another computer"
 msgstr "một máy tính khác"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "Thiết bị khác đã sửa bản nháp. Cả hai phiên bản được giữ lại cho đến khi bạn chọn"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Giữ mọi thứ và bỏ thao tác hoàn tác đã chuẩn bị"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "Giữ bản nháp của tôi"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Giữ lại giao diện đã lưu"
@@ -6206,6 +6198,10 @@ msgstr "Khôi phục các lệnh mặc định đã ẩn"
 msgid "Restore hidden defaults"
 msgstr "Khôi phục mặc định đã ẩn"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "Khôi phục bản nháp trước"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "Khôi phục ảnh của giao diện"
@@ -7790,10 +7786,6 @@ msgstr "Tác tử được liên kết không còn ở terminal đó"
 msgid "The new terminal was created, but could not open it."
 msgstr "Terminal mới đã được tạo nhưng không thể mở"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "Thiết bị khác đã xóa nội dung bản nháp"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "Không thể kiểm tra lần gửi trước"
@@ -8688,10 +8680,6 @@ msgstr "Dùng mật mã thiết bị"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Thông qua một máy"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "Dùng bản nháp khác"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

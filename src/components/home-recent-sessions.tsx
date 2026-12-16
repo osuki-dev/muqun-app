@@ -296,6 +296,7 @@ export function useHomeRecentEntries({
           observe: recent.observeSession,
           updateTitle: recent.updateTitle,
           repairAgent: recent.repairAgent,
+          removeChildRecent: recent.remove,
           // The chosen gateway's own sessions, including ones this
           // device never opened; every other gateway keeps its recents.
           recordAgentSessions:

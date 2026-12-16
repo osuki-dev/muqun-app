@@ -915,10 +915,6 @@ msgstr "还有 {rest} 个"
 msgid "another computer"
 msgstr "另一台电脑"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "另一台设备修改了草稿。选择前会保留两个版本"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "保留全部内容，放弃已准备的回滚"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "保留我的草稿"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "保留已安装的主题"
@@ -6206,6 +6198,10 @@ msgstr "恢复隐藏的默认命令"
 msgid "Restore hidden defaults"
 msgstr "恢复隐藏的默认项"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "恢复上一个草稿"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "恢复主题原图"
@@ -7790,10 +7786,6 @@ msgstr "关联的智能体已不在该终端中"
 msgid "The new terminal was created, but could not open it."
 msgstr "新终端已创建，但无法打开"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "另一台设备清空了草稿"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "无法核对上次发送的状态"
@@ -8688,10 +8680,6 @@ msgstr "使用设备密码"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "通过一台电脑汇总"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "使用另一份草稿"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

@@ -915,10 +915,6 @@ msgstr "ほか {rest} 件"
 msgid "another computer"
 msgstr "別のコンピュータ"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "別の端末で下書きが変更されました。選択するまで両方を保持します"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "すべて残して、準備中のロールバックを破棄"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "自分の下書きを保持"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "テーマを残す"
@@ -6206,6 +6198,10 @@ msgstr "非表示にした標準コマンドを元に戻す"
 msgid "Restore hidden defaults"
 msgstr "非表示の標準を元に戻す"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "前の下書きを復元"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "テーマの画像に戻す"
@@ -7790,10 +7786,6 @@ msgstr "リンクされたエージェントはそのターミナルにいませ
 msgid "The new terminal was created, but could not open it."
 msgstr "新しいターミナルは作成されましたが、開けませんでした"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "別の端末で下書きが消去されました"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "前回の送信状態を確認できませんでした"
@@ -8688,10 +8680,6 @@ msgstr "デバイスのパスコードを使用"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "1台にまとめる"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "別の下書きを使用"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

@@ -915,10 +915,6 @@ msgstr "und {rest} weitere"
 msgid "another computer"
 msgstr "einem anderen Computer"
 
-#: src/components/session-draft-notice.tsx
-msgid "Another device changed this draft. Both versions are kept until you choose."
-msgstr "Ein anderes Gerät hat den Entwurf geändert. Bis zur Auswahl bleiben beide Versionen erhalten"
-
 #: src/components/home-stage/stage-needs-card.tsx
 #: src/components/ssh-host-key-dialog.tsx
 msgid "Answer"
@@ -3969,10 +3965,6 @@ msgctxt "agent slash command"
 msgid "Keep everything and drop the staged rollback"
 msgstr "Alles behalten und das vorbereitete Rollback verwerfen"
 
-#: src/components/session-draft-notice.tsx
-msgid "Keep my draft"
-msgstr "Meinen Entwurf behalten"
-
 #: src/components/settings-storage.tsx
 msgid "Keep saved themes"
 msgstr "Gespeicherte Designs behalten"
@@ -6206,6 +6198,10 @@ msgstr "Ausgeblendete Standardbefehle wiederherstellen"
 msgid "Restore hidden defaults"
 msgstr "Ausgeblendete Standards wiederherstellen"
 
+#: src/components/agent-sessions-sheet.tsx
+msgid "Restore previous draft"
+msgstr "Vorherigen Entwurf wiederherstellen"
+
 #: src/components/theme-artwork-settings.tsx
 msgid "Restore theme image"
 msgstr "Themenbild wiederherstellen"
@@ -7790,10 +7786,6 @@ msgstr "Der verknüpfte Agent ist nicht mehr in diesem Terminal"
 msgid "The new terminal was created, but could not open it."
 msgstr "Das neue Terminal wurde erstellt, konnte aber nicht geöffnet werden"
 
-#: src/components/session-draft-notice.tsx
-msgid "The other device cleared the draft"
-msgstr "Das andere Gerät hat den Entwurf geleert"
-
 #: src/components/home-composer-dock.tsx
 msgid "The previous send could not be checked."
 msgstr "Der vorherige Versand konnte nicht geprüft werden"
@@ -8688,10 +8680,6 @@ msgstr "Gerätecode verwenden"
 #: src/components/settings-home-connections-sheet.tsx
 msgid "Use one computer"
 msgstr "Über einen Computer"
-
-#: src/components/session-draft-notice.tsx
-msgid "Use other draft"
-msgstr "Anderen Entwurf verwenden"
 
 #: src/components/server-terminal-workspace.tsx
 msgid "Use Shift+Left on the terminal keyboard to answer the pending question."

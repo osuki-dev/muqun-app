@@ -1,4 +1,3 @@
-import { SessionDraftNotice } from './session-draft-notice';
 import { useSessionDraft } from '@/hooks/use-session-draft';
 import { hasTaskChildren, isAssignedBot } from '@/lib/agent-task-sessions';
 import { useServerTasks } from '@/hooks/use-server-tasks';
@@ -6853,7 +6852,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       <AgentComposer
         key={JSON.stringify([serverId, draftAgentId, activeAsid ?? sessionId])}
         draftMemory={sessionDraft.memory}
-        fieldHeader={<SessionDraftNotice entry={sessionDraft.entry} choose={sessionDraft.choose} />}
         commandServerId={serverId}
         voiceContext={visible ? JSON.stringify([serverId, sessionId, activeAsid ?? 'new']) : ''}
         mentionComputers={mentionComputers}
