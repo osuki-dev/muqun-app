@@ -1212,11 +1212,11 @@ export class NativeRunner {
           throw new Error('In-sheet scrolling requires scroll down, up or bottom');
         args.splice(args.indexOf('--in-sheet'), 1);
         if (args[1] === 'bottom') {
-          // An Android tablet's form sheet leaves the screen behind it in the
+          // Android form sheets leave the screen behind them in the
           // tree, and native `scroll bottom` may measure that screen's list
           // while its swipe moves the sheet's: it then reports no progress.
           // Three flicks up the sheet's middle reach any sheet's bottom stop.
-          if (env.DEVICE_KIND === 'android-tablet') {
+          if (env.PLATFORM === 'android') {
             const nodes = await this.readySnapshot(true);
             const sheet = nodes
               .filter((node) => node.identifier?.endsWith('-sheet') && node.rect)

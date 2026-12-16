@@ -89,7 +89,7 @@ Text targets are for static copy, or for asserting a label alongside an id.
 `scroll down|up <amount> --in-sheet` drags inside an iPad form sheet, where
 the native scroll does not reliably move the list; other devices scroll the
 viewport by the same amount. `scroll bottom --in-sheet` flicks inside an
-Android tablet's sheet, whose background list stays in the tree and can make
+Android sheet, whose background list stays in the tree and can make
 the native `scroll bottom` report no progress; other devices use the native
 command.
 
