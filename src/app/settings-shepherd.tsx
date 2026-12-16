@@ -374,15 +374,23 @@ function ComputerSettings({ record, onBack }: { record: GatewayRecord; onBack: (
                             icon="remove"
                           />
                         </View>
-                        <SheetSceneRow
-                          title={model ?? t`Use agent default`}
-                          caption={[provider, member.variant, member.machine]
-                            .filter(Boolean)
-                            .join(' · ')}
-                          trailing={<DisclosureDownIcon size={16} color={theme.colors.textMuted} />}
+                        <PressableScale
+                          accessibilityRole="button"
                           disabled={busy || conflict}
                           onPress={() => setPick({ tier, index, kind: 'model' })}
-                        />
+                          style={styles.modelButton}>
+                          <View style={styles.modelText}>
+                            <Text variant="bodySmall" numberOfLines={2}>
+                              {model ?? t`Use agent default`}
+                            </Text>
+                            <Text variant="caption" color={theme.colors.textMuted}>
+                              {[provider, member.variant, member.machine]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </Text>
+                          </View>
+                          <DisclosureDownIcon size={16} color={theme.colors.textMuted} />
+                        </PressableScale>
                       </View>
                     );
                   })}
@@ -458,7 +466,7 @@ const styles = StyleSheet.create({
     gap: SHEET_LADDER.gap,
     paddingBottom: SHEET_LADDER.section * 2,
   },
-  group: { gap: SHEET_LADDER.gap, marginTop: SHEET_LADDER.section },
+  group: { gap: 8, marginTop: 12 },
   enabledRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   member: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   memberHeading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -472,4 +480,12 @@ const styles = StyleSheet.create({
   },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   agentName: { flexShrink: 1 },
+  modelButton: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 8,
+  },
+  modelText: { flex: 1, minWidth: 0, gap: 2 },
 });
