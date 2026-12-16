@@ -8,7 +8,6 @@ import {
   homeContinueEntries,
   goneSessionKey,
   homeContinueKind,
-  HOME_CONTINUE_GATEWAY_SESSION_LIMIT,
   type GatewayAgentSession,
   type GatewayAgentSessionsSnapshot,
 } from '../home-continue';
@@ -62,8 +61,8 @@ test('the listing keeps the N most recently updated root sessions, newest first'
     info('child', 100, { parent_id: 's1' }),
     info('gone', 101, { deleted: true }),
   ];
-  const kept = gatewayAgentSessions(list);
-  expect(HOME_CONTINUE_GATEWAY_SESSION_LIMIT).toBe(8);
+  const kept = gatewayAgentSessions(list, 8);
+  expect(gatewayAgentSessions(list)).toHaveLength(12);
   expect(kept.map((row) => row.asid)).toEqual(['s11', 's10', 's9', 's8', 's7', 's6', 's5', 's4']);
   expect(kept[0]).toMatchObject({ agentId: 't3', status: 'busy', updatedMs: 11 });
   expect(gatewayAgentSessions(list, 2)).toHaveLength(2);

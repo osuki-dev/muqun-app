@@ -259,14 +259,6 @@ msgstr "{0} 分钟"
 msgid "{0}m ago"
 msgstr "{0} 分钟前"
 
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} answers each request; it has no bypass mode."
-msgstr "{agentName} 逐条回应请求，没有绕过模式"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} auto-approves only when started with {native}; a running session cannot be switched."
-msgstr "{agentName} 只有以 {native} 启动时才会自动批准；运行中的会话无法切换"
-
 #: src/components/agent-workbench.tsx
 msgid "{agentName} cannot preview a rollback. This removes the message and everything after it, the whole turn, and it cannot be undone."
 msgstr "{agentName} 无法预览回滚。这会删除这条消息及其之后的全部内容，即整轮对话，且无法恢复"
@@ -323,10 +315,6 @@ msgstr "在此主机上未找到 {agentName}。请先安装，然后重新检查
 #: src/components/new-task-action.tsx
 msgid "{agentName} was not found. Tap for installation instructions"
 msgstr "未找到 {agentName}。点按查看安装说明"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} will run tools without asking, in its own {native} mode. Nothing is checked on the way."
-msgstr "{agentName} 将在它自己的 {native} 模式下不经询问运行工具，过程中不做任何检查"
 
 #: src/components/agent-guide-sheet.tsx
 msgid "{agentName}'s installation could not be confirmed. If it is installed, start it on the host."
@@ -748,10 +736,6 @@ msgstr "录完转录"
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Agent auto-approve"
-msgstr "代理自动批准"
-
 #: src/app/commands.tsx
 #: src/components/agent-command-delivery-picker.tsx
 #: src/components/collaboration-notice.tsx
@@ -775,6 +759,8 @@ msgstr "代理面板的默认视图"
 msgid "Agent working"
 msgstr "智能体运行中"
 
+#: src/app/settings-agents.tsx
+#: src/app/settings.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
 #: src/components/file-mention-panel.tsx
@@ -1116,6 +1102,10 @@ msgstr "验证失败。请重试"
 msgid "Authentication is unavailable. Try again or check system settings."
 msgstr "目前无法验证。请重试，或检查系统设置"
 
+#: src/app/settings-agents.tsx
+msgid "Auto-approve"
+msgstr "自动批准"
+
 #: src/app/settings-voice.tsx
 msgid "Auto-detect"
 msgstr "自动检测"
@@ -1214,9 +1204,9 @@ msgstr "生物识别"
 msgid "Blocked"
 msgstr "等待回应"
 
-#: src/components/agent-workbench.tsx
-msgid "Blocked by agent safety"
-msgstr "已被智能体安全机制拦截"
+#: src/components/home-session-groups.tsx
+msgid "Bots"
+msgstr "Bot"
 
 #: src/app/settings-shepherd.tsx
 msgid "Bots · Coding and tasks"
@@ -1309,7 +1299,6 @@ msgid "Camera access needed"
 msgstr "需要相机访问权限"
 
 #: src/components/agent-composer.tsx
-#: src/components/agent-context-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
@@ -2389,9 +2378,17 @@ msgstr "无法获取这台电脑的代理列表"
 msgid "Could not list worktrees."
 msgstr "无法列出工作树"
 
+#: src/app/settings-agents.tsx
+msgid "Could not load agent settings. Try again."
+msgstr "无法加载 Agent 设置，请重试。"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Could not load capabilities"
 msgstr "无法加载功能"
+
+#: src/app/settings-agents.tsx
+msgid "Could not load computers"
+msgstr "无法加载电脑列表"
 
 #: src/components/computer-map/screen.tsx
 msgid "Could not load computers. Open Computers to try again."
@@ -2434,6 +2431,10 @@ msgstr "无法加载此文件的更改"
 #: src/components/session-map.tsx
 msgid "Could not load what is running."
 msgstr "无法加载正在运行的项目"
+
+#: src/components/home-session-groups.tsx
+msgid "Could not load. Try again."
+msgstr "无法加载，请重试。"
 
 #: src/components/task-row.tsx
 msgid "Could not mark the task done"
@@ -2659,6 +2660,10 @@ msgstr "无法保存语音设置，请重试"
 msgid "Could not save. Check that your computers are online and their Gateways are up to date."
 msgstr "保存失败，请确认电脑在线且 Gateway 已更新"
 
+#: src/app/settings-agents.tsx
+msgid "Could not save. Refresh and try again."
+msgstr "无法保存，请刷新后重试。"
+
 #: src/components/agent-workspace-sheet.tsx
 msgid "Could not search folders. Try again."
 msgstr "无法搜索文件夹，请重试"
@@ -2728,10 +2733,6 @@ msgstr "无法停止这个代理"
 #: src/components/agent-workbench.tsx
 msgid "Could not switch agent"
 msgstr "无法切换 Agent"
-
-#: src/components/agent-workbench.tsx
-msgid "Could not switch auto-approve"
-msgstr "无法切换自动批准"
 
 #: src/components/agent-workbench.tsx
 msgid "Could not switch model"
@@ -4251,6 +4252,7 @@ msgstr "正在加载主题…"
 #: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
+#: src/components/home-session-groups.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Loading…"
 msgstr "正在加载…"
@@ -4412,6 +4414,10 @@ msgstr "等宽"
 msgid "Monthly credit limit"
 msgstr "每月点数上限"
 
+#: src/components/home-session-groups.tsx
+msgid "More"
+msgstr "更多"
+
 #: src/components/custom-theme-library.tsx
 #: src/components/theme-card.tsx
 msgid "More actions"
@@ -4508,10 +4514,6 @@ msgstr "名称"
 #: src/app/explore.tsx
 msgid "Name it, then enter the code shown by the Gateway."
 msgstr "为它命名，然后输入 Gateway 显示的代码"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Needs a newer gateway, which switches the agent's own bypass mode."
-msgstr "需要更新的网关，由它切换代理自己的绕过模式"
 
 #: src/components/agent-session-tree-sheet.tsx
 #: src/i18n/labels.ts
@@ -5406,6 +5408,10 @@ msgstr "其他缓存"
 msgid "Other computers"
 msgstr "其他电脑"
 
+#: src/components/home-session-groups.tsx
+msgid "Other sessions"
+msgstr "其他会话"
+
 #: src/components/agent-context-sheet.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/task-result-sheet.tsx
@@ -5593,6 +5599,10 @@ msgstr "权限"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Permission required"
 msgstr "需要权限"
+
+#: src/app/settings-agents.tsx
+msgid "Permissions apply to this agent on this computer. Auto-approve is the default. Running turns continue; changes apply to subsequent turns or launches."
+msgstr "权限设置对这台电脑上的该 Agent 生效，默认自动批准。当前运行不受影响，修改从后续轮次或启动时生效。"
 
 #: src/components/attachment-menu.tsx
 msgid "Photo library"
@@ -6007,6 +6017,7 @@ msgstr "减少动态效果：列表视图"
 msgid "Referenced files"
 msgstr "引用文件"
 
+#: src/app/settings-agents.tsx
 #: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -7098,6 +7109,10 @@ msgstr "技能已启动"
 msgid "Skip intro"
 msgstr "跳过介绍"
 
+#: src/components/home-session-groups.tsx
+msgid "Some Bots are temporarily unavailable. Their group is preserved."
+msgstr "部分 Bot 暂时无法读取，分组关系仍保留。"
+
 #: src/components/session-content-results.tsx
 msgid "Some computers could not be searched"
 msgstr "部分电脑无法搜索"
@@ -7509,10 +7524,6 @@ msgstr "切换到终端视图"
 #: src/components/changes-git-actions.tsx
 msgid "Switched branch"
 msgstr "已切换分支"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Switches {agentName} itself into {native}. Only this session."
-msgstr "把 {agentName} 本身切换到 {native}。仅限本会话"
 
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
@@ -8435,10 +8446,6 @@ msgstr "试用示例"
 msgid "Tunnel down"
 msgstr "隧道已断开"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Turn it on"
-msgstr "开启"
-
 #: src/components/asset-viewer.tsx
 msgid "Type"
 msgstr "类型"
@@ -8511,10 +8518,6 @@ msgstr "未知"
 #: src/i18n/labels.ts
 msgid "Unknown"
 msgstr "未知"
-
-#: src/components/agent-workbench.tsx
-msgid "Unknown command"
-msgstr "未知命令"
 
 #: src/i18n/labels.ts
 msgid "Unknown date"
@@ -8590,6 +8593,10 @@ msgstr "未暂存"
 #: src/components/agent-message-block.tsx
 msgid "Unsupported item ({0})"
 msgstr "暂不支持的内容（{0}）"
+
+#: src/components/home-session-groups.tsx
+msgid "Untitled"
+msgstr "未命名"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -8700,6 +8707,10 @@ msgstr "更新 Gateway 后即可预览视频输出"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "更新 Gateway 后即可搜索文件夹。你仍可筛选项目或输入完整路径"
+
+#: src/app/settings-agents.tsx
+msgid "Update this Gateway to configure agent permissions."
+msgstr "请更新这台电脑的 Gateway 后配置 Agent 权限。"
 
 #: src/app/settings-shepherd.tsx
 msgid "Update this Gateway to configure orchestration."
@@ -9047,14 +9058,6 @@ msgstr "复制这一行"
 #: src/i18n/labels.ts
 msgid "Yesterday"
 msgstr "昨天"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode"
-msgstr "YOLO 模式"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode is on — tap to turn it off"
-msgstr "YOLO 模式已开启 — 点按可关闭"
 
 #: src/components/agent-message-block.tsx
 #: src/components/session-content-results.tsx

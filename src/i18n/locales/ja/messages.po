@@ -259,14 +259,6 @@ msgstr "{0}分"
 msgid "{0}m ago"
 msgstr "{0}分前"
 
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} answers each request; it has no bypass mode."
-msgstr "{agentName} は要求ごとに応答し、バイパスモードはありません"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} auto-approves only when started with {native}; a running session cannot be switched."
-msgstr "{agentName} は {native} 付きで起動したときだけ自動承認します。実行中のセッションは切り替えられません"
-
 #: src/components/agent-workbench.tsx
 msgid "{agentName} cannot preview a rollback. This removes the message and everything after it, the whole turn, and it cannot be undone."
 msgstr "{agentName} はロールバックをプレビューできません。このメッセージ以降、ターン全体が削除され、元に戻せません"
@@ -323,10 +315,6 @@ msgstr "このホストで {agentName} が見つかりませんでした。イ�
 #: src/components/new-task-action.tsx
 msgid "{agentName} was not found. Tap for installation instructions"
 msgstr "{agentName} が見つかりませんでした。タップしてインストール手順を表示"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} will run tools without asking, in its own {native} mode. Nothing is checked on the way."
-msgstr "{agentName} は自身の {native} モードで、確認なしにツールを実行します。途中で何も検査されません"
 
 #: src/components/agent-guide-sheet.tsx
 msgid "{agentName}'s installation could not be confirmed. If it is installed, start it on the host."
@@ -748,10 +736,6 @@ msgstr "録音後に変換"
 msgid "Agent"
 msgstr "エージェント"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Agent auto-approve"
-msgstr "エージェントの自動承認"
-
 #: src/app/commands.tsx
 #: src/components/agent-command-delivery-picker.tsx
 #: src/components/collaboration-notice.tsx
@@ -775,6 +759,8 @@ msgstr "エージェントのパネルの初期表示"
 msgid "Agent working"
 msgstr "エージェント作業中"
 
+#: src/app/settings-agents.tsx
+#: src/app/settings.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
 #: src/components/file-mention-panel.tsx
@@ -1116,6 +1102,10 @@ msgstr "認証に失敗しました。もう一度お試しください"
 msgid "Authentication is unavailable. Try again or check system settings."
 msgstr "認証を利用できません。もう一度試すか、システム設定を確認してください"
 
+#: src/app/settings-agents.tsx
+msgid "Auto-approve"
+msgstr "自動承認"
+
 #: src/app/settings-voice.tsx
 msgid "Auto-detect"
 msgstr "自動検出"
@@ -1214,9 +1204,9 @@ msgstr "生体認証"
 msgid "Blocked"
 msgstr "応答待ち"
 
-#: src/components/agent-workbench.tsx
-msgid "Blocked by agent safety"
-msgstr "エージェントの安全機能がブロックしました"
+#: src/components/home-session-groups.tsx
+msgid "Bots"
+msgstr "Bot"
 
 #: src/app/settings-shepherd.tsx
 msgid "Bots · Coding and tasks"
@@ -1309,7 +1299,6 @@ msgid "Camera access needed"
 msgstr "カメラへのアクセスが必要です"
 
 #: src/components/agent-composer.tsx
-#: src/components/agent-context-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
@@ -2389,9 +2378,17 @@ msgstr "このコンピュータのエージェント一覧を取得できませ
 msgid "Could not list worktrees."
 msgstr "ワークツリーを取得できませんでした"
 
+#: src/app/settings-agents.tsx
+msgid "Could not load agent settings. Try again."
+msgstr "エージェント設定を読み込めません。再試行してください。"
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Could not load capabilities"
 msgstr "機能を読み込めませんでした"
+
+#: src/app/settings-agents.tsx
+msgid "Could not load computers"
+msgstr "コンピューターを読み込めません"
 
 #: src/components/computer-map/screen.tsx
 msgid "Could not load computers. Open Computers to try again."
@@ -2434,6 +2431,10 @@ msgstr "このファイルの変更を読み込めませんでした"
 #: src/components/session-map.tsx
 msgid "Could not load what is running."
 msgstr "実行中のものを読み込めませんでした"
+
+#: src/components/home-session-groups.tsx
+msgid "Could not load. Try again."
+msgstr "読み込めません。再試行してください。"
 
 #: src/components/task-row.tsx
 msgid "Could not mark the task done"
@@ -2659,6 +2660,10 @@ msgstr "音声設定を保存できません。もう一度お試しください
 msgid "Could not save. Check that your computers are online and their Gateways are up to date."
 msgstr "保存できませんでした。パソコンの接続と Gateway の更新を確認してください"
 
+#: src/app/settings-agents.tsx
+msgid "Could not save. Refresh and try again."
+msgstr "保存できません。更新して再試行してください。"
+
 #: src/components/agent-workspace-sheet.tsx
 msgid "Could not search folders. Try again."
 msgstr "フォルダを検索できませんでした。もう一度お試しください"
@@ -2728,10 +2733,6 @@ msgstr "このエージェントを停止できませんでした"
 #: src/components/agent-workbench.tsx
 msgid "Could not switch agent"
 msgstr "エージェントを切り替えられませんでした"
-
-#: src/components/agent-workbench.tsx
-msgid "Could not switch auto-approve"
-msgstr "自動承認を切り替えられませんでした"
 
 #: src/components/agent-workbench.tsx
 msgid "Could not switch model"
@@ -4251,6 +4252,7 @@ msgstr "テーマを読み込んでいます…"
 #: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
+#: src/components/home-session-groups.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Loading…"
 msgstr "読み込み中…"
@@ -4412,6 +4414,10 @@ msgstr "等幅"
 msgid "Monthly credit limit"
 msgstr "月間クレジット上限"
 
+#: src/components/home-session-groups.tsx
+msgid "More"
+msgstr "もっと見る"
+
 #: src/components/custom-theme-library.tsx
 #: src/components/theme-card.tsx
 msgid "More actions"
@@ -4508,10 +4514,6 @@ msgstr "名前"
 #: src/app/explore.tsx
 msgid "Name it, then enter the code shown by the Gateway."
 msgstr "名前を付けて、Gateway に表示されたコードを入力してください"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Needs a newer gateway, which switches the agent's own bypass mode."
-msgstr "エージェント自身のバイパスモードを切り替えるには、新しいゲートウェイが必要です"
 
 #: src/components/agent-session-tree-sheet.tsx
 #: src/i18n/labels.ts
@@ -5406,6 +5408,10 @@ msgstr "その他のキャッシュ"
 msgid "Other computers"
 msgstr "ほかのコンピュータ"
 
+#: src/components/home-session-groups.tsx
+msgid "Other sessions"
+msgstr "その他のセッション"
+
 #: src/components/agent-context-sheet.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/task-result-sheet.tsx
@@ -5593,6 +5599,10 @@ msgstr "権限"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Permission required"
 msgstr "権限が必要です"
+
+#: src/app/settings-agents.tsx
+msgid "Permissions apply to this agent on this computer. Auto-approve is the default. Running turns continue; changes apply to subsequent turns or launches."
+msgstr "権限はこのコンピューターのこのエージェントに適用され、既定では自動承認です。実行中の処理は継続し、変更は次のターンまたは起動から適用されます。"
 
 #: src/components/attachment-menu.tsx
 msgid "Photo library"
@@ -6007,6 +6017,7 @@ msgstr "視差効果を減らす：リスト表示"
 msgid "Referenced files"
 msgstr "参照ファイル"
 
+#: src/app/settings-agents.tsx
 #: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -7098,6 +7109,10 @@ msgstr "スキルを開始しました"
 msgid "Skip intro"
 msgstr "紹介をスキップ"
 
+#: src/components/home-session-groups.tsx
+msgid "Some Bots are temporarily unavailable. Their group is preserved."
+msgstr "一部の Bot は一時的に利用できません。グループは保持されます。"
+
 #: src/components/session-content-results.tsx
 msgid "Some computers could not be searched"
 msgstr "一部のコンピューターを検索できませんでした"
@@ -7509,10 +7524,6 @@ msgstr "ターミナル表示に切り替える"
 #: src/components/changes-git-actions.tsx
 msgid "Switched branch"
 msgstr "ブランチを切り替えました"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Switches {agentName} itself into {native}. Only this session."
-msgstr "{agentName} 自体を {native} に切り替えます。このセッションのみ"
 
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
@@ -8435,10 +8446,6 @@ msgstr "デモを試す"
 msgid "Tunnel down"
 msgstr "トンネル切断"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Turn it on"
-msgstr "オンにする"
-
 #: src/components/asset-viewer.tsx
 msgid "Type"
 msgstr "種類"
@@ -8511,10 +8518,6 @@ msgstr "不明"
 #: src/i18n/labels.ts
 msgid "Unknown"
 msgstr "不明"
-
-#: src/components/agent-workbench.tsx
-msgid "Unknown command"
-msgstr "不明なコマンド"
 
 #: src/i18n/labels.ts
 msgid "Unknown date"
@@ -8590,6 +8593,10 @@ msgstr "未ステージ"
 #: src/components/agent-message-block.tsx
 msgid "Unsupported item ({0})"
 msgstr "未対応の項目 ({0})"
+
+#: src/components/home-session-groups.tsx
+msgid "Untitled"
+msgstr "無題"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -8700,6 +8707,10 @@ msgstr "動画出力をプレビューするには Gateway を更新してくだ
 #: src/components/agent-workspace-sheet.tsx
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "フォルダを検索するには Gateway を更新してください。プロジェクトの絞り込みやフルパスの入力は引き続き利用できます"
+
+#: src/app/settings-agents.tsx
+msgid "Update this Gateway to configure agent permissions."
+msgstr "エージェント権限を設定するには、この Gateway を更新してください。"
 
 #: src/app/settings-shepherd.tsx
 msgid "Update this Gateway to configure orchestration."
@@ -9047,14 +9058,6 @@ msgstr "この行をヤンク"
 #: src/i18n/labels.ts
 msgid "Yesterday"
 msgstr "昨日"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode"
-msgstr "YOLOモード"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode is on — tap to turn it off"
-msgstr "YOLOモードがオンです — タップしてオフにする"
 
 #: src/components/agent-message-block.tsx
 #: src/components/session-content-results.tsx

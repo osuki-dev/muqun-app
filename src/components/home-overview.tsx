@@ -909,10 +909,12 @@ export function HomeOverview({
   // Expose it only to this explicit QA Home, without changing persisted records.
   const homeServers = useMemo(
     () =>
-      stageProgressFixture === 'linked' && isDemoRecord(record) && record
+      (stageProgressFixture === 'linked' || homeContinueFixture === 'groups') &&
+      isDemoRecord(record) &&
+      record
         ? [...records.filter((server) => server.serverId !== record.serverId), record]
         : records,
-    [records, record, stageProgressFixture]
+    [records, record, stageProgressFixture, homeContinueFixture]
   );
   const launchController = useHomeLaunchController({
     servers: homeServers,
@@ -1263,6 +1265,7 @@ export function HomeOverview({
         sessionEntries={sessionsInCards ? recentEntries : undefined}
         renderSessions={(serverId, entries) => (
           <HomeComputerSessions
+            groupProjects={!stageLayout}
             key={serverId}
             serverId={serverId}
             entries={entries}
@@ -1300,6 +1303,7 @@ export function HomeOverview({
   const recentSection =
     !loading && !hydrationError && (stageLayout || recentShown.length > 0) ? (
       <HomeRecentSessions
+        groupProjects={!stageLayout}
         key={stageLayout ? launchController.chosen?.serverId : 'overview'}
         compact={classicLayout}
         pad={isPad}

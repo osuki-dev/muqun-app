@@ -259,14 +259,6 @@ msgstr "{0}분"
 msgid "{0}m ago"
 msgstr "{0}분 전"
 
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} answers each request; it has no bypass mode."
-msgstr "{agentName}은(는) 요청마다 응답하며 바이패스 모드가 없습니다"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} auto-approves only when started with {native}; a running session cannot be switched."
-msgstr "{agentName}은(는) {native}(으)로 시작했을 때만 자동 승인합니다. 실행 중인 세션은 전환할 수 없습니다"
-
 #: src/components/agent-workbench.tsx
 msgid "{agentName} cannot preview a rollback. This removes the message and everything after it, the whole turn, and it cannot be undone."
 msgstr "{agentName}은(는) 롤백을 미리 볼 수 없습니다. 이 메시지와 그 이후의 모든 내용, 즉 턴 전체가 삭제되며 되돌릴 수 없습니다"
@@ -323,10 +315,6 @@ msgstr "이 호스트에서 {agentName}을(를) 찾을 수 없습니다. 설치�
 #: src/components/new-task-action.tsx
 msgid "{agentName} was not found. Tap for installation instructions"
 msgstr "{agentName}을(를) 찾을 수 없습니다. 탭하여 설치 방법 보기"
-
-#: src/components/agent-context-sheet.tsx
-msgid "{agentName} will run tools without asking, in its own {native} mode. Nothing is checked on the way."
-msgstr "{agentName}이(가) 자체 {native} 모드에서 묻지 않고 도구를 실행합니다. 도중에 아무것도 검사하지 않습니다"
 
 #: src/components/agent-guide-sheet.tsx
 msgid "{agentName}'s installation could not be confirmed. If it is installed, start it on the host."
@@ -748,10 +736,6 @@ msgstr "녹음 후 변환"
 msgid "Agent"
 msgstr "에이전트"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Agent auto-approve"
-msgstr "에이전트 자동 승인"
-
 #: src/app/commands.tsx
 #: src/components/agent-command-delivery-picker.tsx
 #: src/components/collaboration-notice.tsx
@@ -775,6 +759,8 @@ msgstr "에이전트 패널 기본 보기"
 msgid "Agent working"
 msgstr "에이전트 작업 중"
 
+#: src/app/settings-agents.tsx
+#: src/app/settings.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/app-drawer-content.tsx
 #: src/components/file-mention-panel.tsx
@@ -1116,6 +1102,10 @@ msgstr "인증에 실패했습니다. 다시 시도하세요"
 msgid "Authentication is unavailable. Try again or check system settings."
 msgstr "지금은 인증을 사용할 수 없습니다. 다시 시도하거나 시스템 설정을 확인하세요"
 
+#: src/app/settings-agents.tsx
+msgid "Auto-approve"
+msgstr "자동 승인"
+
 #: src/app/settings-voice.tsx
 msgid "Auto-detect"
 msgstr "자동 감지"
@@ -1214,9 +1204,9 @@ msgstr "생체 인식"
 msgid "Blocked"
 msgstr "응답 대기"
 
-#: src/components/agent-workbench.tsx
-msgid "Blocked by agent safety"
-msgstr "에이전트 안전 기능이 차단함"
+#: src/components/home-session-groups.tsx
+msgid "Bots"
+msgstr "Bot"
 
 #: src/app/settings-shepherd.tsx
 msgid "Bots · Coding and tasks"
@@ -1309,7 +1299,6 @@ msgid "Camera access needed"
 msgstr "카메라 접근 권한 필요"
 
 #: src/components/agent-composer.tsx
-#: src/components/agent-context-sheet.tsx
 #: src/components/agent-sessions-sheet.tsx
 #: src/components/agent-workbench.tsx
 #: src/components/agent-worktree-sheet.tsx
@@ -2389,9 +2378,17 @@ msgstr "이 컴퓨터의 에이전트 목록을 가져오지 못했습니다"
 msgid "Could not list worktrees."
 msgstr "작업 트리를 불러올 수 없습니다"
 
+#: src/app/settings-agents.tsx
+msgid "Could not load agent settings. Try again."
+msgstr "에이전트 설정을 불러올 수 없습니다. 다시 시도하세요."
+
 #: src/components/settings-server-capabilities.tsx
 msgid "Could not load capabilities"
 msgstr "기능을 불러올 수 없습니다"
+
+#: src/app/settings-agents.tsx
+msgid "Could not load computers"
+msgstr "컴퓨터를 불러올 수 없습니다"
 
 #: src/components/computer-map/screen.tsx
 msgid "Could not load computers. Open Computers to try again."
@@ -2434,6 +2431,10 @@ msgstr "이 파일의 변경 사항을 불러오지 못했습니다"
 #: src/components/session-map.tsx
 msgid "Could not load what is running."
 msgstr "실행 중인 것을 불러오지 못했습니다"
+
+#: src/components/home-session-groups.tsx
+msgid "Could not load. Try again."
+msgstr "불러올 수 없습니다. 다시 시도하세요."
 
 #: src/components/task-row.tsx
 msgid "Could not mark the task done"
@@ -2659,6 +2660,10 @@ msgstr "음성 설정을 저장할 수 없습니다. 다시 시도하세요"
 msgid "Could not save. Check that your computers are online and their Gateways are up to date."
 msgstr "저장하지 못했습니다. 컴퓨터가 온라인이고 Gateway가 최신인지 확인하세요"
 
+#: src/app/settings-agents.tsx
+msgid "Could not save. Refresh and try again."
+msgstr "저장할 수 없습니다. 새로 고침 후 다시 시도하세요."
+
 #: src/components/agent-workspace-sheet.tsx
 msgid "Could not search folders. Try again."
 msgstr "폴더를 검색할 수 없습니다. 다시 시도하세요"
@@ -2728,10 +2733,6 @@ msgstr "이 에이전트를 중지하지 못했습니다"
 #: src/components/agent-workbench.tsx
 msgid "Could not switch agent"
 msgstr "에이전트를 전환하지 못했습니다"
-
-#: src/components/agent-workbench.tsx
-msgid "Could not switch auto-approve"
-msgstr "자동 승인을 전환하지 못했습니다"
 
 #: src/components/agent-workbench.tsx
 msgid "Could not switch model"
@@ -4251,6 +4252,7 @@ msgstr "테마를 불러오는 중…"
 #: src/app/settings-shepherd.tsx
 #: src/app/settings-voice.tsx
 #: src/components/home-composer-dock.tsx
+#: src/components/home-session-groups.tsx
 #: src/components/transcript-block-image.tsx
 msgid "Loading…"
 msgstr "불러오는 중…"
@@ -4412,6 +4414,10 @@ msgstr "고정폭"
 msgid "Monthly credit limit"
 msgstr "월간 크레딧 한도"
 
+#: src/components/home-session-groups.tsx
+msgid "More"
+msgstr "더 보기"
+
 #: src/components/custom-theme-library.tsx
 #: src/components/theme-card.tsx
 msgid "More actions"
@@ -4508,10 +4514,6 @@ msgstr "이름"
 #: src/app/explore.tsx
 msgid "Name it, then enter the code shown by the Gateway."
 msgstr "이름을 지정한 뒤 Gateway에 표시된 코드를 입력하세요"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Needs a newer gateway, which switches the agent's own bypass mode."
-msgstr "에이전트 자체의 바이패스 모드를 전환하려면 더 새로운 게이트웨이가 필요합니다"
 
 #: src/components/agent-session-tree-sheet.tsx
 #: src/i18n/labels.ts
@@ -5406,6 +5408,10 @@ msgstr "기타 캐시"
 msgid "Other computers"
 msgstr "다른 컴퓨터"
 
+#: src/components/home-session-groups.tsx
+msgid "Other sessions"
+msgstr "기타 세션"
+
 #: src/components/agent-context-sheet.tsx
 #: src/components/agent-muqun-tool-body.tsx
 #: src/components/task-result-sheet.tsx
@@ -5593,6 +5599,10 @@ msgstr "권한"
 #: src/components/home-stage/stage-needs-card.tsx
 msgid "Permission required"
 msgstr "권한 필요"
+
+#: src/app/settings-agents.tsx
+msgid "Permissions apply to this agent on this computer. Auto-approve is the default. Running turns continue; changes apply to subsequent turns or launches."
+msgstr "권한은 이 컴퓨터의 해당 에이전트에 적용되며 기본값은 자동 승인입니다. 실행 중인 작업은 계속되고 변경 사항은 다음 턴 또는 실행부터 적용됩니다."
 
 #: src/components/attachment-menu.tsx
 msgid "Photo library"
@@ -6007,6 +6017,7 @@ msgstr "동작 줄이기: 목록 보기"
 msgid "Referenced files"
 msgstr "참조 파일"
 
+#: src/app/settings-agents.tsx
 #: src/app/settings-shepherd.tsx
 #: src/components/agent-background-tray.tsx
 #: src/components/agent-subagent-detail-sheet.tsx
@@ -7098,6 +7109,10 @@ msgstr "스킬을 시작했습니다"
 msgid "Skip intro"
 msgstr "소개 건너뛰기"
 
+#: src/components/home-session-groups.tsx
+msgid "Some Bots are temporarily unavailable. Their group is preserved."
+msgstr "일부 Bot을 일시적으로 사용할 수 없습니다. 그룹은 유지됩니다."
+
 #: src/components/session-content-results.tsx
 msgid "Some computers could not be searched"
 msgstr "일부 컴퓨터를 검색할 수 없습니다"
@@ -7509,10 +7524,6 @@ msgstr "터미널 보기로 전환"
 #: src/components/changes-git-actions.tsx
 msgid "Switched branch"
 msgstr "브랜치 전환됨"
-
-#: src/components/agent-context-sheet.tsx
-msgid "Switches {agentName} itself into {native}. Only this session."
-msgstr "{agentName} 자체를 {native}(으)로 전환합니다. 이 세션만"
 
 #: src/components/virtual-keyboard.tsx
 msgid "Symbols"
@@ -8435,10 +8446,6 @@ msgstr "데모 사용해 보기"
 msgid "Tunnel down"
 msgstr "터널 끊김"
 
-#: src/components/agent-context-sheet.tsx
-msgid "Turn it on"
-msgstr "켜기"
-
 #: src/components/asset-viewer.tsx
 msgid "Type"
 msgstr "종류"
@@ -8511,10 +8518,6 @@ msgstr "알 수 없음"
 #: src/i18n/labels.ts
 msgid "Unknown"
 msgstr "알 수 없음"
-
-#: src/components/agent-workbench.tsx
-msgid "Unknown command"
-msgstr "알 수 없는 명령"
 
 #: src/i18n/labels.ts
 msgid "Unknown date"
@@ -8590,6 +8593,10 @@ msgstr "스테이징 안 됨"
 #: src/components/agent-message-block.tsx
 msgid "Unsupported item ({0})"
 msgstr "지원하지 않는 항목 ({0})"
+
+#: src/components/home-session-groups.tsx
+msgid "Untitled"
+msgstr "제목 없음"
 
 #: src/components/agent-composer.tsx
 #: src/components/agent-session-tree-sheet.tsx
@@ -8700,6 +8707,10 @@ msgstr "동영상 출력을 미리 보려면 Gateway를 업데이트하세요"
 #: src/components/agent-workspace-sheet.tsx
 msgid "Update the Gateway to search folders. You can still filter projects or enter a full path."
 msgstr "폴더를 검색하려면 Gateway를 업데이트하세요. 프로젝트 필터링이나 전체 경로 입력은 계속 사용할 수 있습니다"
+
+#: src/app/settings-agents.tsx
+msgid "Update this Gateway to configure agent permissions."
+msgstr "에이전트 권한을 설정하려면 이 Gateway를 업데이트하세요."
 
 #: src/app/settings-shepherd.tsx
 msgid "Update this Gateway to configure orchestration."
@@ -9047,14 +9058,6 @@ msgstr "이 줄 복사"
 #: src/i18n/labels.ts
 msgid "Yesterday"
 msgstr "어제"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode"
-msgstr "YOLO 모드"
-
-#: src/components/agent-composer.tsx
-msgid "YOLO mode is on — tap to turn it off"
-msgstr "YOLO 모드가 켜져 있습니다 — 탭하여 끄기"
 
 #: src/components/agent-message-block.tsx
 #: src/components/session-content-results.tsx

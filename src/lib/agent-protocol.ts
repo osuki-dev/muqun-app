@@ -289,7 +289,13 @@ export interface AgentSessionInfo {
   cost?: number;
   tokens?: TokensUsage;
   context_usage?: AgentContextUsage;
-  git_info?: { sha?: string; branch?: string; origin_url?: string };
+  git_info?: {
+    sha?: string;
+    branch?: string;
+    origin_url?: string;
+    repo_root?: string;
+    worktree?: string;
+  };
   agent_name?: string;
   agent_role?: string;
   limit?: ContextLimit;
@@ -346,6 +352,8 @@ export function parseAgentSessionInfo(value: unknown): AgentSessionInfo | null {
       ...(sha ? { sha } : {}),
       ...(branch ? { branch } : {}),
       ...(origin ? { origin_url: origin } : {}),
+      ...(pickString(git, ['repo_root']) ? { repo_root: pickString(git, ['repo_root']) } : {}),
+      ...(pickString(git, ['worktree']) ? { worktree: pickString(git, ['worktree']) } : {}),
     };
   }
   const agentName = pickString(rec, ['agent_name']);
@@ -2502,47 +2510,6 @@ export function parseAgentFeatures(value: unknown): AgentFeatures {
     accountLimits: flag('accountLimits'),
     promptSuggestions: flag('promptSuggestions'),
     extra,
-  };
-}
-
-/**
- * The agent's own "approve everything" control, as discovery states it in
- * `features.autoApprove`.
- *
- * `session`: switchable on a live session through the agent's own protocol
- * (`POST …/auto-approve`). `launch`: a process flag or environment of the
- * agent, so a running session cannot be switched. `none`: the agent answers
- * each request and has no such mode. `unknown`: a gateway that predates the
- * flag, which can switch nothing either.
- */
-export interface NativeAutoApprove {
-  scope: 'session' | 'launch' | 'none' | 'unknown';
-  /** The agent's own name for the control: a mode id, flag or setting. */
-  native?: string;
-}
-
-export function nativeAutoApprove(features: Pick<AgentFeatures, 'extra'>): NativeAutoApprove {
-  const rec = asRecord(features.extra.autoApprove);
-  const scope = asString(rec?.scope);
-  if (scope !== 'session' && scope !== 'launch' && scope !== 'none') return { scope: 'unknown' };
-  const found: NativeAutoApprove = { scope };
-  const native = asString(rec?.native);
-  if (native) found.native = native;
-  return found;
-}
-
-/** `GET`/`POST …/auto-approve`: whether the session runs in the agent's own bypass mode. */
-export interface AutoApproveState {
-  /** `null` where the agent has no session-scoped control. */
-  enabled: boolean | null;
-  native: string | null;
-}
-
-export function parseAutoApproveState(value: unknown): AutoApproveState {
-  const rec = asRecord(value);
-  return {
-    enabled: typeof rec?.enabled === 'boolean' ? rec.enabled : null,
-    native: asString(rec?.native) ?? null,
   };
 }
 

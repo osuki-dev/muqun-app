@@ -113,9 +113,6 @@ import {
   abortAgentSession,
   switchAgentModel,
   switchAgentMode,
-  getAgentAutoApprove,
-  setAgentAutoApprove,
-  nativeAutoApprove,
   replyAgentPermission,
   replyAgentForm,
   getAgentVcsDiff,
@@ -198,12 +195,7 @@ import {
   shownModeId,
 } from '@/lib/agent-session-defaults';
 import { engineFailureAction } from '@/lib/agent-engine-text';
-import { dangerousPermissionReason, yoloDecision } from '@/lib/agent-permission-safety';
-import {
-  PermissionReplyGate,
-  samePermissionReplyOwner,
-  type PermissionReplyOwner,
-} from '@/lib/agent-permission-replies';
+import { PermissionReplyGate } from '@/lib/agent-permission-replies';
 import { mergeAgentSessionUpdate } from '@/lib/agent-protocol';
 import {
   agentRevertPath,
@@ -1455,54 +1447,11 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     }),
     [serverId, sessionId, activeAgentId, activeAsid, gatewayGeneration, permissionRecord]
   );
-  // The auto-approve switch is the agent's own bypass mode, switched by the
-  // gateway for this session; it exists only where the agent has such a
-  // session-scoped control (`features.autoApprove`).
-  const autoApprove = useMemo(() => nativeAutoApprove(agentFeatures), [agentFeatures]);
-  const canAutoApprove = Boolean(
-    activeAsid &&
-    permissionRecord?.serverId === serverId &&
-    canInteractNatively &&
-    agentFeatures.toolApprovals &&
-    autoApprove.scope === 'session'
-  );
   const [permissionReplies] = useState(() => new PermissionReplyGate());
-  const [yoloOwner, setYoloOwner] = useState<PermissionReplyOwner | null>(null);
-  const yoloMode = canAutoApprove && samePermissionReplyOwner(yoloOwner, permissionOwner);
-  const readAutoPermission = useLatestReader({
-    owner: permissionOwner,
-    allowed: canAutoApprove,
-    enabled: yoloMode,
-    asid: activeAsid,
-    generation: gatewayGeneration,
-  });
+  const readPermissionEnvironment = useLatestReader({ owner: permissionOwner });
   useEffect(() => {
     permissionReplies.enter(permissionOwner);
-    if (!canAutoApprove || !samePermissionReplyOwner(yoloOwner, permissionOwner))
-      setYoloOwner(null);
-  }, [permissionReplies, permissionOwner, canAutoApprove, yoloOwner]);
-  // The switch shows what the agent reports for this session, read on open;
-  // it is never assumed from what was last tapped.
-  useEffect(() => {
-    if (!canAutoApprove || !activeAsid) return;
-    let cancelled = false;
-    const owner = permissionOwner;
-    getAgentAutoApprove(activeAsid)
-      .then((state) => {
-        if (!cancelled) setYoloOwner(state.enabled === true ? owner : null);
-      })
-      .catch((err) => console.warn('Could not read auto-approve state:', err));
-    return () => {
-      cancelled = true;
-    };
-  }, [canAutoApprove, activeAsid, permissionOwner]);
-  const setYoloMode = useCallback(
-    (next: boolean) => {
-      const environment = readAutoPermission();
-      setYoloOwner(next && environment.allowed ? environment.owner : null);
-    },
-    [readAutoPermission]
-  );
+  }, [permissionReplies, permissionOwner]);
   // The model the workbench has actually settled on, tracked in a ref so the
   // catalog's async default cannot clobber the session model the server
   // restored: whichever source writes first wins, but a session's own model
@@ -2143,68 +2092,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     void listRef.current?.scrollToEnd({ animated: false });
   }, []);
 
-  // Only this authorized session's current pending requests may be auto-answered.
-  const handleAutoPermission = useCallback(
-    (req: PermissionRequest) => {
-      const environment = readAutoPermission();
-      if (
-        !environment.enabled ||
-        req.asid !== environment.asid ||
-        useGatewayConnectionStore.getState().record !== environment.owner.connection ||
-        useGatewayGeneration.getState().byServer[serverId] !== environment.generation ||
-        !nativeAgentInteraction(readRuntime())
-      )
-        return;
-      const decision = yoloDecision(req);
-      if (!decision) return;
-      const sourceAsid = activeAsidRef.current;
-      const directory = activeDirectoryRef.current;
-      const capturedOwner = captureWorkbenchOwner(sourceAsid, directory);
-      if (!sourceAsid || !ownsWorkbench(capturedOwner)) return;
-      const ticket = permissionReplies.begin(environment.owner, req, true);
-      if (!ticket) return;
-      const target = homeTargetFor(req.asid, directory);
-      void replyAgentPermission(sessionId, req.asid, req.id, decision)
-        .then(() => {
-          permissionReplies.finish(ticket, true);
-          if (target) {
-            useHomeAttention.getState().resolve(target, req.id);
-            permissionTargetsRef.current.delete(req.id);
-          }
-          if (!ownsWorkbench(capturedOwner)) return;
-          setPermissions((previous) => previous.filter((permission) => permission.id !== req.id));
-          if (dangerousPermissionReason(req))
-            showToast({
-              variant: 'danger',
-              title: t`Blocked by agent safety`,
-              message: req.resources[0] ?? t`Unknown command`,
-            });
-        })
-        .catch((err) => {
-          permissionReplies.finish(ticket, false);
-          console.warn('YOLO permission reply failed:', err);
-          if (ownsWorkbench(capturedOwner))
-            showToast({
-              variant: 'danger',
-              title: t`Could not reply`,
-              message: agentErrorRef.current(err),
-            });
-        });
-    },
-    [
-      readAutoPermission,
-      permissionReplies,
-      readRuntime,
-      captureWorkbenchOwner,
-      homeTargetFor,
-      ownsWorkbench,
-      sessionId,
-      serverId,
-      showToast,
-      t,
-    ]
-  );
-
   /**
    * "Read, at this moment" -- the gateway's own answer, put where the dot is
    * drawn from.
@@ -2592,19 +2479,12 @@ export const AgentWorkbench = memo(function AgentWorkbench({
               if (mode === 'enter' && request !== snapshotReadRef.current) setLoading(false);
 
               const pendingPermissions = permissionReplies.replace(
-                readAutoPermission().owner,
+                readPermissionEnvironment().owner,
                 snap.permissions.map((permission) =>
                   permission.asid ? permission : { ...permission, asid }
                 )
               );
               setPermissions(pendingPermissions);
-              if (
-                !snap.history_retained &&
-                readAutoPermission().enabled &&
-                nativeAgentInteraction(info?.runtime)
-              ) {
-                for (const permission of pendingPermissions) handleAutoPermission(permission);
-              }
               setForms(snap.forms);
               /**
                * Raised to the snapshot's point, not assigned to it -- and a catch-up
@@ -2767,9 +2647,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       readRuntime,
       applyViewed,
       follow,
-      handleAutoPermission,
       permissionReplies,
-      readAutoPermission,
+      readPermissionEnvironment,
       homeTargetFor,
       readSessionInfo,
       noteWorkspaceMissing,
@@ -3107,7 +2986,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
           const request = event.request.asid
             ? event.request
             : { ...event.request, asid: eventAsid || '' };
-          if (!permissionReplies.add(readAutoPermission().owner, request)) break;
+          if (!permissionReplies.add(readPermissionEnvironment().owner, request)) break;
           const target =
             forActiveSession && eventAsid === activeAsidRef.current
               ? homeTargetFor(eventAsid, activeDirectoryRef.current)
@@ -3119,7 +2998,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
           setPermissions((prev) =>
             prev.some((p) => p.id === request.id) ? prev : [...prev, request]
           );
-          if (readAutoPermission().enabled) handleAutoPermission(request);
           break;
         }
 
@@ -3130,7 +3008,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
           if (target) {
             useHomeAttention.getState().resolve(target, event.request_id, Date.now());
           }
-          permissionReplies.resolve(readAutoPermission().owner, {
+          permissionReplies.resolve(readPermissionEnvironment().owner, {
             asid: event.asid || activeAsid || '',
             id: event.request_id,
           });
@@ -3230,9 +3108,8 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       refreshShells,
       refreshDiffs,
       applyViewed,
-      handleAutoPermission,
       permissionReplies,
-      readAutoPermission,
+      readPermissionEnvironment,
       homeTargetFor,
       syncHomeRecentTitle,
       syncHomeRecentObservation,
@@ -4259,7 +4136,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         capturedTarget ?? (sourceAsid === asid ? homeTargetFor(asid, directory) : null);
       const capturedOwner = captureWorkbenchOwner(sourceAsid, directory);
       if (!ownsWorkbench(capturedOwner)) return;
-      const environment = readAutoPermission();
+      const environment = readPermissionEnvironment();
       if (useGatewayConnectionStore.getState().record !== environment.owner.connection) return;
       const ticket = permissionReplies.begin(environment.owner, request, false);
       if (!ticket) return;
@@ -4290,7 +4167,7 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     [
       readRuntime,
       permissionReplies,
-      readAutoPermission,
+      readPermissionEnvironment,
       captureWorkbenchOwner,
       homeTargetFor,
       ownsWorkbench,
@@ -4300,52 +4177,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       t,
     ]
   );
-
-  // One switch in flight at a time: the agent answers, then the switch moves.
-  const yoloSwitchingRef = useRef(false);
-  const handleToggleYoloMode = useCallback(() => {
-    const environment = readAutoPermission();
-    if (
-      !samePermissionReplyOwner(permissionOwner, environment.owner) ||
-      useGatewayConnectionStore.getState().record !== permissionOwner.connection ||
-      !environment.asid ||
-      yoloSwitchingRef.current
-    )
-      return;
-    yoloSwitchingRef.current = true;
-    const next = !environment.enabled;
-    setAgentAutoApprove(environment.asid, next)
-      .then((state) => {
-        if (samePermissionReplyOwner(readAutoPermission().owner, environment.owner))
-          setYoloMode(state.enabled === true);
-      })
-      .catch((err) => {
-        showToast({
-          variant: 'danger',
-          title: t`Could not switch auto-approve`,
-          message: agentErrorRef.current(err),
-        });
-      })
-      .finally(() => {
-        yoloSwitchingRef.current = false;
-      });
-  }, [permissionOwner, setYoloMode, readAutoPermission, showToast, t]);
-
-  /**
-   * Switching auto-approval on answers what is already waiting.
-   *
-   * The switch used to apply only to the next request: a reader who turned
-   * it on because a prompt was in the way found that prompt still there, and
-   * the badge saying the opposite. `handleAutoPermission` keeps every check
-   * of its own -- owner, session, native interaction, the decision -- so
-   * what it leaves alone here it would have left alone on arrival too.
-   */
-  const answerWaitingPermissions = useEffectEvent(() => {
-    for (const permission of permissions) handleAutoPermission(permission);
-  });
-  useEffect(() => {
-    if (yoloMode) answerWaitingPermissions();
-  }, [yoloMode]);
 
   const handleFormSubmit = useCallback(
     async (formId: string, answers: Record<string, unknown>) => {
@@ -6298,8 +6129,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       contextLimit,
       selectedAgent: activeAgent,
       showReasoning,
-      yoloMode,
-      autoApprove,
       todos: activeTodos ?? EMPTY_TODOS,
       inbox,
       compaction:
@@ -6334,8 +6163,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
     contextLimit,
     activeAgent,
     showReasoning,
-    yoloMode,
-    autoApprove,
     activeTodos,
     inbox,
     compaction,
@@ -6367,7 +6194,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         void handleMoveSession(directory);
       },
       toggleReasoning: handleToggleReasoning,
-      toggleYolo: canAutoApprove ? handleToggleYoloMode : undefined,
       compactContext:
         canInteractNatively && agentFeatures.compaction ? handleCompactContext : undefined,
       clearContext: handleClearContext,
@@ -6382,8 +6208,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
       handleSelectWorkspace,
       handleMoveSession,
       handleToggleReasoning,
-      handleToggleYoloMode,
-      canAutoApprove,
       canInteractNatively,
       agentFeatures.compaction,
       handleCompactContext,
@@ -6869,7 +6693,6 @@ export const AgentWorkbench = memo(function AgentWorkbench({
         }
         canSendWhileRunning={agentFeatures.inbox || agentFeatures.extra.promptSteering === true}
         canMentionFiles={agentFeatures.extra.fileMentions !== false}
-        onTurnOffYolo={!loading && yoloMode ? handleToggleYoloMode : undefined}
         sessionStrip={rootStrip.nodes}
         selectedRootAsid={rootStrip.selectedRootAsid}
         onOpenSessionTree={openSessionTree}
