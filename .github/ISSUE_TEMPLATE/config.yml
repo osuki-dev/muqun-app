@@ -14,7 +14,7 @@ contact_links:
     about: Covers most of what goes wrong before an issue is worth opening.
 
   - name: Gateway issues (muqun-gateway)
-    url: https://github.com/osuki-dev/muqun-gateway/issues
+    url: https://github.com/osuki-dev/muqun-desktop/issues
     about: The Rust Gateway itself — installing it, tmux and Herdr backends, its API and its commands.
 
   - name: Purchases, refunds and private enquiries
